@@ -7,7 +7,46 @@
     "Artistes" : {
 
     },
+    "Aucun format audio compatible n'est disponible pour ce titre." : {
+
+    },
+    "Ce titre est privé." : {
+
+    },
+    "Ce titre est réservé aux membres de la chaîne." : {
+
+    },
+    "Ce titre est soumis à une limite d'âge et ne peut pas être lu." : {
+
+    },
+    "Ce titre n'est pas disponible dans ton pays." : {
+
+    },
+    "Ce titre n'est pas disponible." : {
+
+    },
+    "Contenu introuvable." : {
+
+    },
+    "Impossible de récupérer le flux audio pour le moment." : {
+
+    },
+    "La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire." : {
+
+    },
+    "Le serveur met trop de temps à répondre." : {
+
+    },
+    "Le service a répondu avec une erreur (%lld)." : {
+
+    },
+    "Les diffusions en direct ne sont pas prises en charge." : {
+
+    },
     "Melo" : {
+
+    },
+    "Pas de connexion Internet." : {
 
     },
     "Playlists" : {
@@ -26,6 +65,12 @@
 
     },
     "Tout" : {
+
+    },
+    "Trop de requêtes. Réessaie dans quelques instants." : {
+
+    },
+    "Une erreur inattendue est survenue." : {
 
     },
     "Vidéos" : {
