@@ -1,0 +1,381 @@
+import AVFoundation
+import Observation
+
+/// Single source of truth for playback.
+///
+/// Owns the `AVPlayer`, the `PlaybackQueue`, and wires the audio session,
+/// Now Playing info and remote commands. Views never talk to AVFoundation directly:
+/// they go through `PlayerViewModel`, which reads this object's state.
+@MainActor
+@Observable
+final class PlayerService {
+    enum Status: Equatable {
+        case idle
+ case loading
+        case playing
+        case paused
+        case failed(String)
+    }
+
+    // MARK: - Observable state
+
+    private(set) var queue = PlaybackQueue()
+    private(set) var status: Status = .idle
+    /// Updated twice a second while playing (enough for the progress bar, cheap for the UI).
+    private(set) var currentTime: TimeInterval = 0
+    private(set) var duration: TimeInterval?
+    private(set) var isBuffering = false
+
+    var currentTrack: Track? { queue.current }
+    var isPlaying: Bool { status == .playing }
+
+    /// Called once per started track (after a few seconds of listening), for the history.
+    @ObservationIgnored var onTrackStarted: ((Track) -> Void)?
+
+    // MARK: - Dependencies
+
+    @ObservationIgnored private let source: any MusicSourceService
+    @ObservationIgnored private let player = AVPlayer()
+    @ObservationIgnored private let audioSession: AudioSessionManager
+    @ObservationIgnored private let nowPlaying: NowPlayingManager
+    @ObservationIgnored private let remoteCommands = RemoteCommandManager()
+
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var prefetchTask: Task<Void, Never>?
+    @ObservationIgnored private var timeObserver: Any?
+    @ObservationIgnored private var itemObservations: [NSKeyValueObservation] = []
+    @ObservationIgnored private var playerObservations: [NSKeyValueObservation] = []
+    @ObservationIgnored private var endObserver: (any NSObjectProtocol)?
+    /// Track id for which the stream URL was already refreshed once after an error.
+    @ObservationIgnored private var refreshedTrackID: String?
+    @ObservationIgnored private var resumeAfterInterruption = false
+    @ObservationIgnored private var historyRecordedFor: UUID?
+
+    /// "Previous" restarts the track instead when more than this has been played.
+    static let restartThreshold: TimeInterval = 3
+    /// A track counts as "listened" (history) after this many seconds.
+    static let historyThreshold: TimeInterval = 10
+
+    init(source: any MusicSourceService, imageLoader: ImageLoader = .shared) {
+        self.source = source
+ self.audioSession = AudioSessionManager()
+ self.nowPlaying = NowPlayingManager(imageLoader: imageLoader)
+        player.automaticallyWaitsToMinimizeStalling = true
+ player.actionAtItemEnd = .pause
+        configureObservers()
+    }
+
+    // MARK: - Queue commands
+
+    /// Replaces the queue and plays `tracks[index]`.
+    func play(_ tracks: [Track], startAt index: Int = 0, shuffled: Bool = false) {
+ guard !tracks.isEmpty else { return }
+        queue.replace(with: tracks, startAt: index, shuffled: shuffled)
+ loadCurrent(autoplay: true)
+    }
+
+    func play(_ track: Track) {
+        play([track])
+    }
+
+    func playNext(_ tracks: [Track]) {
+        let wasEmpty = queue.isEmpty
+ queue.playNext(tracks)
+        if wasEmpty { loadCurrent(autoplay: true) } else { didChangeQueue() }
+    }
+
+    func addToQueue(_ tracks: [Track]) {
+        let wasEmpty = queue.isEmpty
+        queue.append(tracks)
+ if wasEmpty { loadCurrent(autoplay: true) } else { didChangeQueue() }
+    }
+
+    func removeFromQueue(_ ids: Set<UUID>) {
+ queue.remove(ids)
+ didChangeQueue()
+    }
+
+    func moveUpcoming(fromOffsets source: IndexSet, toOffset destination: Int) {
+        queue.moveUpcoming(fromOffsets: source, toOffset: destination)
+ didChangeQueue()
+    }
+
+    func jump(to id: UUID) {
+        guard queue.jump(to: id) != nil else { return }
+        loadCurrent(autoplay: true)
+    }
+
+    // MARK: - Transport commands
+
+    func togglePlayPause() {
+        isPlaying ? pause() : resume()
+    }
+
+    func resume() {
+        switch status {
+ case .paused:
+     audioSession.activate()
+     player.play()
+        case .idle, .failed:
+     // Nothing loaded yet (or last load failed): (re)load the current track.
+     if currentTrack != nil { loadCurrent(autoplay: true) }
+        case .loading, .playing:
+     break
+        }
+    }
+
+    func pause() {
+ if status == .loading {
+     loadTask?.cancel()
+     status = .paused
+        }
+        player.pause()
+    }
+
+    func next() {
+ guard queue.advance(automatic: false) != nil else { return }
+ loadCurrent(autoplay: true)
+    }
+
+    func previous() {
+        if currentTime > Self.restartThreshold || queue.currentIndex == 0 && queue.repeatMode == .off {
+     seek(to: 0)
+     return
+ }
+ queue.goBack()
+ loadCurrent(autoplay: true)
+    }
+
+    func seek(to time: TimeInterval) {
+        let target = max(0, min(time, duration ?? time))
+ currentTime = target
+        player.seek(to: CMTime(seconds: target, preferredTimescale: 600),
+toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+     Task { @MainActor in self?.publishNowPlaying() }
+ }
+    }
+
+    func setShuffled(_ shuffled: Bool) {
+        queue.setShuffled(shuffled)
+ didChangeQueue()
+    }
+
+    func cycleRepeatMode() {
+ queue.repeatMode = queue.repeatMode.next
+        didChangeQueue()
+    }
+
+    func stop() {
+        loadTask?.cancel()
+        prefetchTask?.cancel()
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        queue.clear()
+ status = .idle
+ currentTime = 0
+ duration = nil
+        nowPlaying.clear()
+    }
+
+    // MARK: - Loading
+
+    private func loadCurrent(autoplay: Bool, forceRefresh: Bool = false, resumeAt position: TimeInterval = 0) {
+        loadTask?.cancel()
+        prefetchTask?.cancel()
+        guard let item = queue.currentItem else { stop(); return }
+ let track = item.track
+
+        if !forceRefresh { refreshedTrackID = nil }
+ if historyRecordedFor != item.id { historyRecordedFor = nil }
+        player.pause()
+ status = .loading
+        currentTime = position
+        duration = track.duration
+        nowPlaying.setTrack(track, duration: track.duration)
+        updateRemoteCommands()
+
+ loadTask = Task { [weak self, source] in
+     do {
+  let stream = try await source.stream(for: track.id, forceRefresh: forceRefresh)
+  guard !Task.isCancelled, let self, self.queue.currentItem?.id == item.id else { return }
+  self.start(stream, autoplay: autoplay, at: position)
+     } catch is CancellationError {
+  return
+     } catch {
+  guard !Task.isCancelled, let self, self.queue.currentItem?.id == item.id else { return }
+  self.handleLoadFailure(MusicSourceError.from(error), track: track)
+     }
+ }
+    }
+
+    private func start(_ stream: StreamInfo, autoplay: Bool, at position: TimeInterval) {
+ let asset = AVURLAsset(url: stream.url)
+ let item = AVPlayerItem(asset: asset)
+        // Small buffer: we stream, we never keep the file.
+        item.preferredForwardBufferDuration = 30
+ observe(item)
+        player.replaceCurrentItem(with: item)
+        if position > 0 {
+     player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
+ }
+        if autoplay {
+     audioSession.activate()
+     player.play()
+ } else {
+     status = .paused
+        }
+        prefetchNext()
+    }
+
+    /// Resolves the next track's URL in advance so it starts instantly.
+    private func prefetchNext() {
+ prefetchTask?.cancel()
+        guard let next = queue.nextTrack, next.id != currentTrack?.id else { return }
+        prefetchTask = Task { [source] in
+     try? await Task.sleep(for: .seconds(2)) // let the current track start first
+     guard !Task.isCancelled else { return }
+     _ = try? await source.stream(for: next.id)
+        }
+    }
+
+    private func handleLoadFailure(_ error: MusicSourceError, track: Track) {
+ status = .failed(error.errorDescription ?? "")
+        // A track that cannot be played (blocked, private…) should not stop the whole queue.
+        if case .streamUnavailable = error, queue.hasNext {
+     Task { [weak self] in
+  try? await Task.sleep(for: .seconds(2))
+  guard let self, self.currentTrack?.id == track.id, case .failed = self.status else { return }
+  self.next()
+     }
+ }
+    }
+
+    /// The player failed while playing: stream URLs expire, so refresh once and resume.
+    private func handlePlaybackError(_ error: (any Error)?) {
+ guard let track = currentTrack else { return }
+ if refreshedTrackID != track.id {
+     refreshedTrackID = track.id
+     loadCurrent(autoplay: true, forceRefresh: true, resumeAt: currentTime)
+ } else {
+     handleLoadFailure(.streamUnavailable(.unavailable), track: track)
+        }
+    }
+
+    private func trackDidFinish() {
+ if queue.advance(automatic: true) != nil {
+     loadCurrent(autoplay: true)
+ } else {
+     // End of the queue: go back to the start, paused.
+     player.pause()
+     seek(to: 0)
+     status = .paused
+     publishNowPlaying()
+        }
+    }
+
+    private func didChangeQueue() {
+ updateRemoteCommands()
+        prefetchNext()
+    }
+
+    // MARK: - Observation
+
+    private func configureObservers() {
+ timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600),
+       queue: .main) { [weak self] time in
+     MainActor.assumeIsolated { self?.tick(time.seconds) }
+ }
+
+ playerObservations = [
+     player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
+         let status = player.timeControlStatus
+  Task { @MainActor in self?.timeControlStatusChanged(status) }
+     },
+        ]
+
+        audioSession.onEvent = { [weak self] event in self?.handle(event) }
+        remoteCommands.register(.init(
+            play: { [weak self] in self?.resume() },
+     pause: { [weak self] in self?.pause() },
+     togglePlayPause: { [weak self] in self?.togglePlayPause() },
+            next: { [weak self] in self?.next() },
+     previous: { [weak self] in self?.previous() },
+            seek: { [weak self] in self?.seek(to: $0) }
+        ))
+ updateRemoteCommands()
+    }
+
+    private func observe(_ item: AVPlayerItem) {
+ itemObservations = [
+     item.observe(\.status, options: [.new]) { [weak self] item, _ in
+  let status = item.status
+  let error = item.error
+  Task { @MainActor in
+      if status == .failed { self?.handlePlaybackError(error) }
+  }
+     },
+     item.observe(\.duration, options: [.new]) { [weak self] item, _ in
+  let seconds = item.duration.seconds
+  Task { @MainActor in
+      guard let self, seconds.isFinite, seconds > 0 else { return }
+      self.duration = seconds
+      self.publishNowPlaying()
+  }
+     },
+        ]
+
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
+     object: item, queue: .main) { [weak self] _ in
+     MainActor.assumeIsolated { self?.trackDidFinish() }
+ }
+    }
+
+    private func tick(_ seconds: TimeInterval) {
+ guard seconds.isFinite, status == .playing || status == .paused else { return }
+        currentTime = seconds
+ if seconds >= Self.historyThreshold, let item = queue.currentItem, historyRecordedFor != item.id {
+     historyRecordedFor = item.id
+     onTrackStarted?(item.track)
+        }
+    }
+
+    private func timeControlStatusChanged(_ timeControl: AVPlayer.TimeControlStatus) {
+        guard player.currentItem != nil else { return }
+ isBuffering = timeControl == .waitingToPlayAtSpecifiedRate
+        switch timeControl {
+ case .playing:
+     status = .playing
+ case .paused:
+     // Keep "loading" (new item being prepared) and "failed" (error message shown).
+     if status == .playing { status = .paused }
+ case .waitingToPlayAtSpecifiedRate:
+     if status != .playing { status = .loading }
+        @unknown default: break
+        }
+ publishNowPlaying()
+    }
+
+    private func handle(_ event: AudioSessionManager.Event) {
+        switch event {
+        case .interruptionBegan:
+     resumeAfterInterruption = isPlaying
+     status = .paused
+ case .interruptionEnded(let shouldResume):
+     if shouldResume && resumeAfterInterruption { resume() }
+     resumeAfterInterruption = false
+        case .outputLost:
+     pause()
+        case .mediaServicesReset:
+     if currentTrack != nil { loadCurrent(autoplay: false, resumeAt: currentTime) }
+        }
+    }
+
+    private func publishNowPlaying() {
+        nowPlaying.updatePlayback(elapsed: currentTime, duration: duration, isPlaying: isPlaying)
+    }
+
+    private func updateRemoteCommands() {
+        remoteCommands.setNavigationEnabled(next: queue.hasNext, previous: currentTrack != nil)
+    }
+}
