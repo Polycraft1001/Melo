@@ -1,6 +1,36 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "Albums" : {
+
+    },
+    "Artistes" : {
+
+    },
+    "Melo" : {
+
+    },
+    "Playlists" : {
+
+    },
+    "Répéter la file" : {
+
+    },
+    "Répéter le titre" : {
+
+    },
+    "Répétition désactivée" : {
+
+    },
+    "Titres" : {
+
+    },
+    "Tout" : {
+
+    },
+    "Vidéos" : {
+
+    }
   },
   "version" : "1.0"
 }
