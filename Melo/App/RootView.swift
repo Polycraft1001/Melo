@@ -1,0 +1,76 @@
+import SwiftUI
+
+/// Tab bar + persistent mini player + full player presentation.
+struct RootView: View {
+    enum Tab: Hashable {
+        case home, search, library, settings
+    }
+
+    @Environment(AppEnvironment.self) private var environment
+    @Environment(PlayerViewModel.self) private var player
+    @Environment(AppearanceSettings.self) private var appearance
+    @State private var selectedTab: Tab = .home
+
+    /// Space reserved at the bottom of scroll views so the mini player never hides content.
+    private static let miniPlayerInset: CGFloat = 68
+
+    var body: some View {
+ @Bindable var player = player
+ @Bindable var environment = environment
+ TabView(selection: $selectedTab) {
+     tabContent(HomeView(selectedTab: $selectedTab))
+  .tabItem { Label("Accueil", systemImage: "house.fill") }
+  .tag(Tab.home)
+     tabContent(SearchView())
+  .tabItem { Label("Rechercher", systemImage: "magnifyingglass") }
+  .tag(Tab.search)
+     tabContent(LibraryView())
+  .tabItem { Label("Bibliothèque", systemImage: "square.stack.fill") }
+  .tag(Tab.library)
+     tabContent(SettingsView())
+  .tabItem { Label("Réglages", systemImage: "gearshape.fill") }
+  .tag(Tab.settings)
+ }
+ .tint(appearance.resolvedAccent)
+ .preferredColorScheme(appearance.theme.colorScheme)
+ .animation(.spring(response: 0.4, dampingFraction: 0.85), value: player.hasTrack)
+ .fullScreenCover(isPresented: $player.isFullPlayerPresented) {
+     FullPlayerView()
+ }
+ .sheet(isPresented: Binding(get: { !environment.hasAcceptedDisclaimer }, set: { _ in })) {
+     DisclaimerView { environment.hasAcceptedDisclaimer = true }
+  .tint(appearance.resolvedAccent)
+ }
+ .onChange(of: player.track?.id, initial: true) { player.updateArtworkColor() }
+    }
+
+    /// Each tab gets the mini player pinned above the tab bar.
+    private func tabContent(_ content: some View) -> some View {
+ content
+     .safeAreaInset(edge: .bottom, spacing: 0) {
+  MiniPlayerView()
+     }
+    }
+}
+
+#Preview {
+    let environment = AppEnvironment.preview()
+    RootView()
+ .meloEnvironment(environment)
+        .onAppear { environment.playerViewModel.play(PreviewData.tracks) }
+}
+
+extension View {
+    /// Injects every dependency the views read from the environment.
+    func meloEnvironment(_ environment: AppEnvironment) -> some View {
+ self
+     .environment(environment)
+     .environment(environment.appearance)
+     .environment(environment.library)
+     .environment(environment.playerViewModel)
+     .environment(environment.searchViewModel)
+     .environment(environment.libraryViewModel)
+     .environment(environment.homeViewModel)
+     .modelContainer(environment.container)
+    }
+}

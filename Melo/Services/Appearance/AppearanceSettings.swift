@@ -63,7 +63,7 @@ final class AppearanceSettings {
         defaults.set(value, forKey: key.rawValue)
     }
 
-    private static func load<T: RawRepresentable>(_ defaults: UserDefaults, _ key: Key) -> T? where T.RawValue == String {
+    nonisolated private static func load<T: RawRepresentable>(_ defaults: UserDefaults, _ key: Key) -> T? where T.RawValue == String {
  defaults.string(forKey: key.rawValue).flatMap(T.init(rawValue:))
     }
 }
