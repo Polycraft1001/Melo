@@ -8,6 +8,7 @@ struct TrackActions: ViewModifier {
 
     @Environment(PlayerViewModel.self) private var player
     @Environment(LibraryRepository.self) private var library
+    @Environment(AppEnvironment.self) private var environment
     @State private var isPickingPlaylist = false
 
     func body(content: Content) -> some View {
@@ -15,7 +16,7 @@ struct TrackActions: ViewModifier {
      .contextMenu {
   menuItems
      } preview: {
-  TrackPreview(track: track)
+  TrackPreview(track: track).meloEnvironment(environment)
      }
      .swipeActions(edge: .leading, allowsFullSwipe: true) {
   Button {
@@ -39,7 +40,7 @@ struct TrackActions: ViewModifier {
   .tint(.orange)
      }
      .sheet(isPresented: $isPickingPlaylist) {
-  AddToPlaylistSheet(tracks: [track])
+  AddToPlaylistSheet(tracks: [track]).meloEnvironment(environment)
      }
     }
 

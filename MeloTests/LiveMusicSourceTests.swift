@@ -30,4 +30,22 @@ struct LiveMusicSourceTests {
  #expect(!second.items.isEmpty)
         #expect(Set(first.items.map(\.id)).isDisjoint(with: second.items.map(\.id)))
     }
+
+    /// End-to-end: search, then let PlayerService really start the audio.
+    @MainActor
+    @Test func playerReallyStartsPlaying() async throws {
+ let result = try await source.search("daft punk one more time", category: .songs)
+ let track = try #require(result.tracks.first)
+ let player = PlayerService(source: source)
+ player.play(track)
+
+ var reached = false
+ for _ in 0..<120 { // up to 60 s
+     try await Task.sleep(for: .milliseconds(500))
+     if case .failed(let message) = player.status { Issue.record("Playback failed: \(message)"); break }
+     if player.status == .playing && player.currentTime > 1 { reached = true; break }
+ }
+ #expect(reached, "status: \(player.status), time: \(player.currentTime)")
+ player.stop()
+    }
 }

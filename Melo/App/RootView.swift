@@ -35,7 +35,8 @@ struct RootView: View {
  .preferredColorScheme(appearance.theme.colorScheme)
  .animation(.spring(response: 0.4, dampingFraction: 0.85), value: player.hasTrack)
  .fullScreenCover(isPresented: $player.isFullPlayerPresented) {
-     FullPlayerView()
+     // Presentations do not always inherit the environment: inject it again.
+     FullPlayerView().meloEnvironment(environment)
  }
  .sheet(isPresented: Binding(get: { !environment.hasAcceptedDisclaimer }, set: { _ in })) {
      DisclaimerView { environment.hasAcceptedDisclaimer = true }

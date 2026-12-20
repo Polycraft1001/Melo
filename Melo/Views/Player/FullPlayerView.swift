@@ -33,10 +33,12 @@ struct FullPlayerView: View {
  .tint(appearance.playerBackground.forcesDarkScheme ? .white : appearance.resolvedAccent)
  .offset(y: dragOffset)
  .gesture(dismissGesture)
-        .sheet(isPresented: $player.isQueuePresented) {
-     QueueView()
+ .sheet(isPresented: $player.isQueuePresented) {
+     QueueView().meloEnvironment(environment)
  }
     }
+
+    @Environment(AppEnvironment.self) private var environment
 
     // MARK: - Parts
 

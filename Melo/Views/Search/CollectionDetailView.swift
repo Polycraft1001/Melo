@@ -57,9 +57,11 @@ struct CollectionDetailView: View {
   .accessibilityLabel(Text("Plus d'options"))
      }
  }
- .sheet(isPresented: $isSaving) { AddToPlaylistSheet(tracks: viewModel.tracks) }
+ .sheet(isPresented: $isSaving) { AddToPlaylistSheet(tracks: viewModel.tracks).meloEnvironment(environment) }
  .task { await viewModel.load() }
     }
+
+    @Environment(AppEnvironment.self) private var environment
 }
 
 /// Header shared by remote collections and local playlists.

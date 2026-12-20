@@ -1,13 +1,129 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ sur %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ sur %2$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld h %lld min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld h %2$lld min"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+
+    },
+    "%lld titres" : {
+
+    },
+    "À propos" : {
+
+    },
+    "À propos de Melo" : {
+
+    },
+    "À suivre" : {
+
+    },
+    "Accueil" : {
+
+    },
+    "AirPlay" : {
+
+    },
+    "Ajouter à la file" : {
+
+    },
+    "Ajouter à une playlist" : {
+
+    },
+    "Ajouter aux favoris" : {
+
+    },
+    "Album" : {
+
+    },
     "Albums" : {
+
+    },
+    "Aléatoire" : {
+
+    },
+    "Ambre" : {
+
+    },
+    "Ancré" : {
+
+    },
+    "Annuler" : {
+
+    },
+    "Aperçu de l'apparence" : {
+
+    },
+    "Appuie sur le cœur dans le lecteur pour retrouver tes titres ici." : {
+
+    },
+    "Arrêter la lecture" : {
+
+    },
+    "Arrondie" : {
+
+    },
+    "Artiste" : {
 
     },
     "Artistes" : {
 
     },
+    "Aucun favori" : {
+
+    },
     "Aucun format audio compatible n'est disponible pour ce titre." : {
+
+    },
+    "Aucun résultat" : {
+
+    },
+    "Aujourd'hui" : {
+
+    },
+    "Automatique" : {
+
+    },
+    "Avertissement" : {
+
+    },
+    "Bibliothèque" : {
+
+    },
+    "Bienvenue sur Melo" : {
+
+    },
+    "Bon après-midi" : {
+
+    },
+    "Bonjour" : {
+
+    },
+    "Bonsoir" : {
+
+    },
+    "Carrée" : {
 
     },
     "Ce titre est privé." : {
@@ -25,10 +141,133 @@
     "Ce titre n'est pas disponible." : {
 
     },
+    "Cette playlist est vide. Ajoute des titres depuis la recherche avec un appui long." : {
+
+    },
+    "Chargement" : {
+
+    },
+    "Charger plus de résultats" : {
+
+    },
+    "Cherche un titre pour commencer. Tes écoutes, favoris et playlists apparaîtront ici." : {
+
+    },
+    "Cherche un titre, un artiste, un album ou une playlist." : {
+
+    },
+    "Clair" : {
+
+    },
+    "Compacte" : {
+
+    },
+    "Confidentialité" : {
+
+    },
+    "Confortable" : {
+
+    },
     "Contenu introuvable." : {
 
     },
+    "Corail" : {
+
+    },
+    "Couleur d'accent" : {
+
+    },
+    "Couleur fixe dans toute l'app." : {
+
+    },
+    "Créer" : {
+
+    },
+    "Dégradé" : {
+
+    },
+    "Densité des listes" : {
+
+    },
+    "Données" : {
+
+    },
+    "Écoutés récemment" : {
+
+    },
+    "Effacer" : {
+
+    },
+    "Effacer l'historique" : {
+
+    },
+    "Effacer l'historique d'écoute" : {
+
+    },
+    "Effacer tout l'historique ?" : {
+
+    },
+    "En lecture" : {
+
+    },
+    "Enregistrer dans une playlist" : {
+
+    },
+    "Essaie avec d'autres mots ou un autre filtre." : {
+
+    },
+    "Explicite" : {
+
+    },
+    "Explorer" : {
+
+    },
+    "Favoris" : {
+
+    },
+    "Fermer le lecteur" : {
+
+    },
+    "File d'attente" : {
+
+    },
+    "Filtrer les favoris" : {
+
+    },
+    "Flottant" : {
+
+    },
+    "Fond du lecteur" : {
+
+    },
+    "Graphite" : {
+
+    },
+    "Hier" : {
+
+    },
+    "Historique" : {
+
+    },
+    "Historique vide" : {
+
+    },
     "Impossible de récupérer le flux audio pour le moment." : {
+
+    },
+    "Indigo" : {
+
+    },
+    "Interaction" : {
+
+    },
+    "Interface" : {
+
+    },
+    "J'ai compris" : {
+
+    },
+    "La couleur s'adapte à la pochette du titre en cours." : {
 
     },
     "La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire." : {
@@ -40,16 +279,143 @@
     "Le service a répondu avec une erreur (%lld)." : {
 
     },
+    "Lecture" : {
+
+    },
+    "Lecture aléatoire activée" : {
+
+    },
+    "Lecture aléatoire désactivée" : {
+
+    },
+    "Lecture en cours : %@, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lecture en cours : %1$@, %2$@"
+          }
+        }
+      }
+    },
     "Les diffusions en direct ne sont pas prises en charge." : {
+
+    },
+    "Les titres écoutés plus de quelques secondes apparaîtront ici." : {
+
+    },
+    "Les titres ne sont pas supprimés de tes favoris." : {
+
+    },
+    "Lire ensuite" : {
+
+    },
+    "Logiciels libres" : {
 
     },
     "Melo" : {
 
     },
+    "Melo lit la musique en streaming direct : aucun fichier audio n'est téléchargé ni conservé sur ton appareil." : {
+
+    },
+    "Melo n'est pas affilié à YouTube, YouTube Music ni Google. Les contenus appartiennent à leurs ayants droit respectifs." : {
+
+    },
+    "Menthe" : {
+
+    },
+    "Mes playlists" : {
+
+    },
+    "Mini-lecteur" : {
+
+    },
+    "Mode" : {
+
+    },
+    "Nom" : {
+
+    },
+    "Nouvelle playlist" : {
+
+    },
+    "Océan" : {
+
+    },
+    "OK" : {
+
+    },
+    "Options de la playlist" : {
+
+    },
+    "Oups" : {
+
+    },
+    "Ouvre le lecteur" : {
+
+    },
+    "Partager" : {
+
+    },
     "Pas de connexion Internet." : {
 
     },
+    "Pause" : {
+
+    },
+    "Playlist" : {
+
+    },
     "Playlists" : {
+
+    },
+    "Plus d'options" : {
+
+    },
+    "Pochette" : {
+
+    },
+    "Pochette floutée" : {
+
+    },
+    "Pochettes" : {
+
+    },
+    "Position de lecture" : {
+
+    },
+    "Précédent" : {
+
+    },
+    "Rechercher" : {
+
+    },
+    "Recherches récentes" : {
+
+    },
+    "Réessayer" : {
+
+    },
+    "Réglages" : {
+
+    },
+    "Réinitialiser" : {
+
+    },
+    "Réinitialiser l'apparence" : {
+
+    },
+    "Réinitialiser l'apparence ?" : {
+
+    },
+    "Renommer" : {
+
+    },
+    "Renommer la playlist" : {
+
+    },
+    "Réorganiser" : {
 
     },
     "Répéter la file" : {
@@ -61,19 +427,94 @@
     "Répétition désactivée" : {
 
     },
+    "Retirer de l'historique" : {
+
+    },
+    "Retirer de la playlist" : {
+
+    },
+    "Retirer des favoris" : {
+
+    },
+    "Retours haptiques" : {
+
+    },
+    "Rien d'autre dans la file. Ajoute des titres avec « Lire ensuite » ou « Ajouter à la file »." : {
+
+    },
+    "Ronde" : {
+
+    },
+    "Rose" : {
+
+    },
+    "Sombre" : {
+
+    },
+    "Suivant" : {
+
+    },
+    "Supprimer" : {
+
+    },
+    "Supprimer « %@ » ?" : {
+
+    },
+    "Supprimer la playlist" : {
+
+    },
+    "Ta musique, en streaming, sans téléchargement." : {
+
+    },
+    "Tes favoris, playlists et ton historique restent sur ton iPhone. Melo n'a pas de compte et ne collecte aucune donnée personnelle." : {
+
+    },
+    "Tes incontournables" : {
+
+    },
+    "Tes playlists" : {
+
+    },
+    "Thème" : {
+
+    },
     "Titres" : {
+
+    },
+    "Titres, artistes, albums…" : {
 
     },
     "Tout" : {
 
     },
+    "Tout voir" : {
+
+    },
     "Trop de requêtes. Réessaie dans quelques instants." : {
+
+    },
+    "Trouve ta musique" : {
 
     },
     "Une erreur inattendue est survenue." : {
 
     },
+    "Uni" : {
+
+    },
+    "Version %@" : {
+
+    },
     "Vidéos" : {
+
+    },
+    "Vider le cache des images" : {
+
+    },
+    "Violet" : {
+
+    },
+    "YouTubeKit" : {
 
     }
   },
