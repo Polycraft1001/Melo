@@ -31,7 +31,7 @@ final class AppEnvironment {
  playerViewModel = PlayerViewModel(service: player, library: library, appearance: appearance)
  searchViewModel = SearchViewModel(source: source)
  libraryViewModel = LibraryViewModel(library: library)
- homeViewModel = HomeViewModel(library: library)
+ homeViewModel = HomeViewModel(library: library, source: source)
  hasAcceptedDisclaimer = UserDefaults.standard.bool(forKey: "disclaimer.accepted")
     }
 
