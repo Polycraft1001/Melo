@@ -209,11 +209,14 @@ toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
     }
 
     private func start(_ stream: StreamInfo, autoplay: Bool, at position: TimeInterval) {
- let asset = AVURLAsset(url: stream.url)
- let item = AVPlayerItem(asset: asset)
-        // Small buffer: we stream, we never keep the file.
+ // Precise duration is not needed to start: avoids extra work before the first bytes play.
+        let asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+        let item = AVPlayerItem(asset: asset)
+ // Small buffer: we stream, we never keep the file.
         item.preferredForwardBufferDuration = 30
- observe(item)
+        observe(item)
+ // Start as soon as a little audio is buffered instead of waiting for a "safe" buffer.
+ player.automaticallyWaitsToMinimizeStalling = false
         player.replaceCurrentItem(with: item)
         if position > 0 {
      player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
@@ -224,18 +227,45 @@ toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
  } else {
      status = .paused
         }
-        prefetchNext()
+        // Once started, let AVPlayer protect against stalls again.
+        Task { [weak self] in
+     try? await Task.sleep(for: .seconds(5))
+            self?.player.automaticallyWaitsToMinimizeStalling = true
+        }
+        prefetchUpcoming()
     }
 
-    /// Resolves the next track's URL in advance so it starts instantly.
-    private func prefetchNext() {
- prefetchTask?.cancel()
-        guard let next = queue.nextTrack, next.id != currentTrack?.id else { return }
+    /// Resolves the next tracks' URLs in advance so they start instantly.
+    private func prefetchUpcoming() {
+        prefetchTask?.cancel()
+ let ids = upcomingIDs(limit: 2)
+ guard !ids.isEmpty else { return }
         prefetchTask = Task { [source] in
-     try? await Task.sleep(for: .seconds(2)) // let the current track start first
+     try? await Task.sleep(for: .seconds(1)) // let the current track grab the bandwidth first
      guard !Task.isCancelled else { return }
-     _ = try? await source.stream(for: next.id)
+     await source.prefetch(ids)
         }
+    }
+
+    private func upcomingIDs(limit: Int) -> [String] {
+        var ids: [String] = []
+        if let next = queue.nextTrack, next.id != currentTrack?.id { ids.append(next.id) }
+ for item in queue.upcoming where ids.count < limit && !ids.contains(item.track.id) {
+     ids.append(item.track.id)
+ }
+        return ids
+    }
+
+    /// Called when a list of tracks appears: resolve the first ones before the user taps.
+    func prefetch(_ tracks: [Track]) {
+        let ids = tracks.prefix(2).map(\.id)
+        guard !ids.isEmpty else { return }
+        Task { [source] in await source.prefetch(ids) }
+    }
+
+    /// Warms the stream extractor right after launch.
+    func warmUp() {
+ Task(priority: .utility) { [source] in await source.warmUp() }
     }
 
     private func handleLoadFailure(_ error: MusicSourceError, track: Track) {
@@ -275,7 +305,7 @@ toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
 
     private func didChangeQueue() {
  updateRemoteCommands()
-        prefetchNext()
+        prefetchUpcoming()
     }
 
     // MARK: - Observation

@@ -54,8 +54,25 @@ final class YouTubeMusicSource: MusicSourceService {
 
     func stream(for trackID: String, forceRefresh: Bool) async throws -> StreamInfo {
         let resolver = resolver
+        // A forced refresh means the fast URL was rejected (403): this time honor
+        // YouTube's availability delay.
         return try await cache.stream(for: trackID, forceRefresh: forceRefresh) {
-            try await resolver.resolve(trackID: trackID)
+     try await resolver.resolve(trackID: trackID, honorAvailability: forceRefresh)
+ }
+    }
+
+    func prefetch(_ trackIDs: [String]) async {
+ let resolver = resolver
+        await withTaskGroup(of: Void.self) { group in
+     for id in trackIDs.prefix(2) {
+  group.addTask { [cache] in
+      _ = try? await cache.stream(for: id) { try await resolver.resolve(trackID: id) }
+         }
+     }
         }
+    }
+
+    func warmUp() async {
+        await resolver.warmUp()
     }
 }

@@ -69,6 +69,23 @@ final class PlayerViewModel {
  service.play(tracks, startAt: Int.random(in: tracks.indices), shuffled: true)
     }
 
+    /// Whether `tracks` is the collection currently playing (for play/pause buttons on pages).
+    func isPlaying(_ tracks: [Track]) -> Bool {
+        guard isPlaying, let id = track?.id else { return false }
+ return tracks.contains { $0.id == id }
+    }
+
+    /// Play button of a collection page: toggles if it is already playing, otherwise starts it.
+    func playOrToggle(_ tracks: [Track]) {
+        if let id = track?.id, tracks.contains(where: { $0.id == id }) {
+     togglePlayPause()
+        } else {
+     play(tracks)
+        }
+    }
+
+    func prefetch(_ tracks: [Track]) { service.prefetch(tracks) }
+
     func togglePlayPause() { service.togglePlayPause() }
     func next() { service.next() }
     func previous() { service.previous() }

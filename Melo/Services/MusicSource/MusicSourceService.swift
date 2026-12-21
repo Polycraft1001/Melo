@@ -27,10 +27,19 @@ protocol MusicSourceService: Sendable {
     /// Implementations cache URLs until they expire. Pass `forceRefresh: true` when
     /// the player got an HTTP error (403/410) on a cached URL.
     func stream(for trackID: String, forceRefresh: Bool) async throws -> StreamInfo
+
+    /// Resolves stream URLs in advance (upcoming tracks, visible results). Best effort.
+    func prefetch(_ trackIDs: [String]) async
+
+    /// Prepares expensive one-time state (e.g. player JS) right after launch.
+    func warmUp() async
 }
 
 extension MusicSourceService {
     func stream(for trackID: String) async throws -> StreamInfo {
         try await stream(for: trackID, forceRefresh: false)
     }
+
+    func prefetch(_ trackIDs: [String]) async {}
+    func warmUp() async {}
 }

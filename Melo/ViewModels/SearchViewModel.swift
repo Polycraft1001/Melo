@@ -61,8 +61,8 @@ final class SearchViewModel {
  suggestionTask?.cancel()
  searchTask?.cancel()
  loadMoreTask?.cancel()
-        if query != text { query = text }
         submittedQuery = text
+        if query != text { query = text }
  suggestions = []
  rememberSearch(text)
 
@@ -76,6 +76,8 @@ final class SearchViewModel {
   guard !Task.isCancelled else { return }
   self.result = page
   self.state = page.isEmpty ? .empty : .loaded
+      // Resolve the top results now: most taps are on the first rows.
+      Task { await source.prefetch(page.tracks.prefix(2).map(\.id)) }
      } catch is CancellationError {
      } catch {
   guard !Task.isCancelled else { return }
