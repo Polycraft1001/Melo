@@ -12,7 +12,7 @@ App iOS (SwiftUI) de streaming musical : recherche et lecture directe depuis You
 
 - Swift 5.9+ (projet en mode Swift 5, **vérification complète de la concurrence**), iOS 17 minimum, iPhone uniquement.
 - SwiftUI, MVVM avec `@Observable`, AVPlayer, MediaPlayer (Now Playing, commandes à distance), SwiftData.
-- Dépendance SPM unique : [`alexeichhorn/YouTubeKit`](https://github.com/alexeichhorn/YouTubeKit) (`minorVersion 0.4.12`) pour extraire les URL de flux.
+- Flux audio : **HLS via le client InnerTube `VISIONOS`** (voir « Performance »), avec en secours la dépendance SPM [`alexeichhorn/YouTubeKit`](https://github.com/alexeichhorn/YouTubeKit) (`minorVersion 0.4.12`).
 - Code en anglais, textes de l'interface en français (prêts pour la traduction, langues fr/en déclarées dans `Info.plist`).
 
 ## Générer et compiler
@@ -58,9 +58,12 @@ xcodebuild test -project Melo.xcodeproj -scheme Melo \
 | `LibraryRepositoryTests` | SwiftData en mémoire (favoris, playlists, historique, réglages) |
 | `UISmokeTests` | chaque écran se rend sans crash ; lancer une lecture depuis la racine ne crashe pas |
 | `LiveMusicSourceTests` | *(réseau)* recherche réelle + `playerReallyStartsPlaying` |
-| `StartupTimingTests` | *(réseau)* mesure du temps de résolution d'un flux |
+| `InnerTubeStreamResolverTests` | parsing de la réponse `player` VISIONOS, choix de la piste audio HLS, `visitorData` |
+| `PlaylistImportTests` | détection des liens, parsing Spotify (fixture réelle réduite), Deezer, liste texte, score de correspondance |
+| `StartupTimingTests` | *(réseau)* résolution rapide, démarrage AVPlayer + seek, comparaison YouTubeKit |
+| `LiveImportTests` | *(réseau)* album Spotify réel lu et retrouvé sur YouTube Music, playlist Deezer réelle |
 
-État au commit `49cf93a` : 57 tests hors réseau OK ; tests réseau OK.
+État au commit `0c4adaa` : 78 tests hors réseau OK ; 8 tests réseau OK.
 
 ## Architecture
 
@@ -72,11 +75,13 @@ Melo/
 │    AppearanceOptions (thème, accent, fonds, coins, densité…), BrowseCategory (tuiles de genres)
 ├─ Services/
 │  ├─ MusicSource/ MusicSourceService (protocole), YouTubeMusicSource, InnerTubeClient, InnerTubeParser, JSONNode,
-│  │        StreamResolver (YouTubeKit), StreamURLCache (actor), MusicSourceError, MockMusicSource
+│  │        InnerTubeStreamResolver (HLS VISIONOS, rapide) + VisitorDataProvider,
+│  │        StreamResolver (YouTubeKit, secours), StreamURLCache (actor), MusicSourceError, MockMusicSource
 │  ├─ Player/      PlaybackQueue (struct pure), PlayerService (@MainActor @Observable, AVPlayer),
 │  │ AudioSessionManager, NowPlayingManager, RemoteCommandManager
 │  ├─ Storage/     SwiftData : FavoriteTrack, StoredPlaylist, PlaylistEntry (position), HistoryEntry, MeloSchema,
 │  │ LibraryRepository
+│  ├─ Import/      PlaylistImportParser (ImportSource, parseurs, TrackMatcher), PlaylistImporter + ImportViewModel
 │  ├─ Images/      ImageLoader (actor, NSCache + URLCache), ArtworkPalette (couleur dominante)
 │  └─ Appearance/  AppearanceSettings
 ├─ ViewModels/     Search, Player, Library, CollectionDetail, Home
@@ -86,11 +91,16 @@ Melo/
 └─ Resources/      Info.plist, assets
 ```
 
-### Design (refonte « style Spotify »)
+### Design (style « terminal », inspiré d'autismclient.com)
 
-- `Views/Components/Theme.swift` : `Palette` (fond `#121212`, surface `#1E1E1E`, élevé `#2A2A2A`, texte secondaire `#B3B3B3`), `Color(hex:)`, `Color(light:dark:)`, modificateurs `.meloListStyle()` et `.meloRow()`.
-- Par défaut : thème sombre, accent vert `#1DB954`, fond du lecteur en dégradé.
-- Composants : `TrackRow` (pochette carrée, badge E, menu « … »), `CollectionHeader` + `BigPlayButton`, `Chip`, `ArtworkCard` (option `circular`), `BrowseGrid`, `ArtworkGradientBackground`, `LikedArtwork`, `HistoryArtwork`.
+Choisi par l'utilisateur après une refonte « Spotify » qu'il n'a pas aimée. Repris des variables CSS du site :
+
+- `Views/Components/Theme.swift` → `Palette` : fond `#0B0C10`, rangées `#101116`, en-têtes `#181A20`, champs `#111217`, accent cramoisi `#FF3B3B`, bouton plein `#8F1F24`, bordure `#B32B2B`, bordure douce `#662C2C99`, voile rouge `#FF2A2A24`, lueur `#FF3B3B59`, couleurs de catégories (`#FF6464`, `#74E8FF`, `#FFD86A`, `#80B9FF`, `#FF92D4`).
+- **Angles droits partout** (`--radius: 0`), bordures de 1 px, lueur rouge sur les éléments actifs.
+- Titres en **majuscules monospace** avec un grand interlettrage (`.meloHeading()`, `Font.mono(_:)`), en-têtes de section `// TITRE` suivis d'un filet rouge. Le site utilise une police Minecraft : elle a été remplacée par la monospace système, pour la lisibilité et pour éviter les problèmes de licence.
+- Modificateurs et composants : `.meloPanel(highlighted:)`, `.meloListStyle()`, `.meloRow()`, `SelectionBar` (barre rouge à gauche du titre en cours), `MeloButtonStyle` (principal ou secondaire), `BigPlayButton`, `Chip`, `ArtworkCard`, `SymbolArtwork` / `LikedArtwork` / `HistoryArtwork`, `BrowseGrid`, `LoadingDots`, `ScanningBar`.
+- Valeurs par défaut : thème sombre, accent `.crimson`, pochettes carrées. Les anciens accents (vert, etc.) restent dans les réglages.
+- **Écrans encore à passer au nouveau style** : `FullPlayerView`, `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `AboutView`. Ils utilisent la palette, mais pas encore les bordures et la typographie.
 - Guide UI : skill `ui-ux-pro-max` (checklist `references/pro-rules.md`).
 
 ## Pièges connus (à lire avant de modifier)
@@ -100,7 +110,9 @@ Melo/
 3. **Processus de test bloqué** : si `xcodebuild test` répond « bundle identifier is being used by another running app », un ancien processus Melo attaché au débogueur tourne encore. `kill -9` ne suffit pas : faire Stop dans Xcode (`Cmd+.`) ou quitter Xcode.
 4. **`pruneHistory`** : utiliser `fetchLimit` en ordre croissant ; `fetchOffset` sans limite supprimait tout l'historique.
 5. **iPhone réel avec profil gratuit** : limite de 3 apps signées ; en libérer une pour installer Melo.
-6. Les URL de flux expirent (paramètre `expire`) : `StreamInfo` garde une marge de 5 min, `StreamURLCache` re-résout au besoin, `stream(for:forceRefresh:)` force une nouvelle résolution après une erreur de lecture.
+6. **HLS + `automaticallyWaitsToMinimizeStalling = false`** : un `play()` envoyé avant `.readyToPlay` est **ignoré** par AVPlayer. `PlayerService` le renvoie grâce à `playWhenReady`, et relance aussi la lecture après un seek. Sans ça, le morceau reste muet indéfiniment (bug vu en test).
+7. **Politique de sécurité de la machine** : les commandes qui envoient un téléchargement dans `python3` via un pipe sont refusées. Il faut enregistrer d'abord dans un fichier, puis le lire.
+8. Les URL de flux expirent (paramètre `expire`) : `StreamInfo` garde une marge de 5 min, `StreamURLCache` re-résout au besoin, `stream(for:forceRefresh:)` force une nouvelle résolution après une erreur de lecture.
 
 ## Notes InnerTube (YouTube Music)
 
@@ -115,28 +127,70 @@ Melo/
 - Pages album/playlist : `musicResponsiveHeaderRenderer`. Les browse id de playlists sont préfixés `VL`.
 - Si YouTube change le format, régénérer les fixtures et adapter `InnerTubeParser` (les tests le signaleront).
 
-## Notes YouTubeKit
+## Notes YouTubeKit (secours)
 
 - `Stream` expose `url`, `fileExtension`, `bitrate`, `averageBitrate`, `isNativelyPlayable`, `availableAt`, `waitUntilAvailable()`. `itag.audioBitrate` est interne.
 - Extraction `ExtractionMethod.local` uniquement (remote volontairement désactivé).
-- `availableAt` ≈ durée de la pub pré-roll : on **n'attend pas** par défaut (`StreamResolver.resolve(trackID:honorAvailability:)`), sauf lors d'un rafraîchissement forcé.
+- Lent (~9 s par titre) : chaque extraction télécharge et exécute le player JS de YouTube (~2 Mo). Des PR en amont proposent de mettre en cache le solveur (alexeichhorn/YouTubeKit #137, #152). D'autres corrigent les cassures du player de fin 2026 (#154, #155, issue #157) : surveiller les versions > 0.4.12.
 
-## Performance du démarrage
+## Performance de la lecture
 
-Mesure (`StartupTimingTests`, Mac, connexion de dev) : **~8 s pour résoudre un flux** avec YouTubeKit, warm-up compris ; une fois l'URL obtenue, le serveur répond immédiatement (HTTP 206). Le goulot est donc l'**extraction YouTubeKit**, pas `availableAt` ni AVPlayer.
+### Mesures (Mac, déc. 2026, `StartupTimingTests`)
 
-Ce qui est en place pour le masquer :
-- warm-up au lancement (`MeloApp` → `player.warmUp()`) ;
-- préchargement des 2 premiers résultats de recherche et des titres suivants de la file (`prefetchUpcoming()`, 2 en parallèle max) ;
-- `AVURLAsset` sans durée précise, `automaticallyWaitsToMinimizeStalling = false` pendant les 5 premières secondes.
+| Étape | Avant (YouTubeKit) | Maintenant (HLS VISIONOS) |
+|---|---|---|
+| Obtenir le flux | ~8-9 s | **0,12-0,4 s** |
+| Appui → son (test AVPlayer) | ~10 s | **0,8-1,2 s** |
+| Recherche + lecture complète (`playerReallyStartsPlaying`) | ~26 s | **2,5 s** |
+| Seek au milieu du morceau | lent (reprise d'extraction possible) | **~0,9 s** |
 
-Pistes : identifier l'étape lente de YouTubeKit (téléchargement du player JS, déchiffrement de signature), mettre en cache le player JS entre deux résolutions, ou résoudre via un autre client InnerTube (ex. client iOS/Android qui renvoie des URL directes).
+### Comment ça marche
+
+1. `InnerTubeStreamResolver` envoie `POST https://www.youtube.com/youtubei/v1/player` avec le client **`VISIONOS` 1.02** (constantes copiées de la table `INNERTUBE_CLIENTS` de yt-dlp, `REQUIRE_JS_PLAYER: False`). Aucun JavaScript à exécuter.
+2. Il faut un **`visitorData`** anonyme (`POST /youtubei/v1/visitor_id`), sinon la réponse est `LOGIN_REQUIRED`. Il est mis en cache par `VisitorDataProvider` (actor) et préchargé au lancement (`warmUp`).
+3. La réponse contient `hlsManifestUrl`. On télécharge le master et on donne à AVPlayer **uniquement la playlist audio** (groupe AAC-LC `mp4a.40.2` en priorité) : aucun segment vidéo n'est téléchargé.
+4. En cas d'échec (`LOGIN_REQUIRED`, absence de HLS…), on réessaie une fois avec un nouveau `visitorData`, puis on passe à **YouTubeKit**.
+
+### Ce qui a été testé et écarté
+
+- Les URL progressives (`url` des `adaptiveFormats`) des clients VISIONOS et ANDROID_VR ne servent que le **premier Mo** (HTTP 403 ensuite) : inutilisables pour un morceau entier. Le projet WaveList documente le même comportement.
+- ANDROID_VR : le PO token est parfois exigé, d'après yt-dlp et d'autres projets.
+- Le client iOS exige un PO token depuis 2026 (403).
+
+### Ressenti de vitesse
+
+- Préchargement : les 5 premiers résultats de recherche, les 3 premiers titres d'un album ou d'une playlist, et les titres suivants de la file.
+- Seek avec une tolérance de 0,5 s : AVPlayer saute au segment HLS le plus proche.
+- Retour visuel immédiat : « CHARGEMENT » avec des points clignotants et une barre de balayage dans le mini-lecteur, pour qu'une attente ne ressemble jamais à un blocage.
+
+### Risques
+
+YouTube change régulièrement ses clients. Si `fastResolutionTiming` échoue :
+- mettre à jour les constantes du client depuis yt-dlp (`yt_dlp/extractor/youtube/_base.py`, entrée `visionos`) ;
+- sinon l'app retombe automatiquement sur YouTubeKit (lent mais fonctionnel).
+
+## Import de playlists
+
+Accès : Bibliothèque → **Importer**. Étapes : coller → analyse → recherche sur YouTube Music (progression en direct, 4 recherches en parallèle) → aperçu (cases à décocher, ✓ / ? / ×) → création d'une playlist locale.
+
+| Source | Méthode | Limites |
+|---|---|---|
+| YouTube / YouTube Music | lien avec `list=` → `playlist(id:)` existant, pas de recherche nécessaire | playlists publiques ou non répertoriées |
+| Spotify (playlist, album) | page `open.spotify.com/embed/{playlist|album}/{id}`, JSON `__NEXT_DATA__` → `props.pageProps.state.data.entity.trackList[]` (`title`, `subtitle` = artistes, `duration` en ms). **Format vérifié en déc. 2026** (fixture réelle réduite dans `MeloTests/Fixtures`) | **100 titres max** (limite connue de la page embed, un avertissement s'affiche) ; mix personnels inaccessibles |
+| Deezer | API publique `api.deezer.com/playlist/{id}` + `/tracks?limit=100&index=…` (pagination par `next`) ; liens courts `deezer.page.link` suivis | 500 titres max (limite volontaire) |
+| Texte | une ligne par titre : `Artiste - Titre`, `Artiste – Titre`, `Artiste | Titre`, puces et numéros ignorés | — |
+
+Correspondance (`TrackMatcher`) : normalisation (minuscules, accents, `(feat. …)`, `- Remastered…`), similarité de mots (Dice). Score = titre 55 % + artiste 30 % + durée 15 %. Seuil « sûr » : 0,7.
+
+Projets consultés pour la méthode (aucun code copié, aucune dépendance ajoutée) : documentation de ScrapingBee/spotify-api, regi-lpf/s2y-spotify et rootscripts/riff sur la page embed Spotify et sa limite de 100 titres. Pour dépasser 100 titres, riff utilise le jeton anonyme de la page embed avec l'endpoint GraphQL interne `pathfinder` : non implémenté (fragile, non documenté).
 
 ## Feuille de route
 
-- [ ] Finir la refonte : `MiniPlayerView` (carte colorée), `FullPlayerView` (dégradé de la pochette), `LibraryView` (chips + « Titres likés »), `FavoritesView`, `LocalPlaylistView`, `HistoryView`, `SettingsView`, `QueueView`
-- [ ] Accélérer la résolution des flux (voir ci-dessus)
-- [ ] Import de playlists : lien YouTube/YouTube Music (`playlist(id:)`), Deezer (`api.deezer.com/playlist/{id}/tracks`), Spotify (page embed + `__NEXT_DATA__`, **format non vérifié**), liste texte « Artiste – Titre » ; écran de prévisualisation des correspondances avant enregistrement
+- [x] Démarrage rapide (HLS VISIONOS) + indicateurs de chargement
+- [x] Import de playlists (YouTube, Spotify ≤ 100, Deezer, texte)
+- [ ] Finir le style terminal : `FullPlayerView` (grand lecteur), `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `CollectionDetailView`
+- [ ] Import : remplacer manuellement une correspondance « ? » (l'API `ImportViewModel.replace` existe, pas l'UI) ; import Spotify > 100 titres ; ajout à une playlist existante
+- [ ] Mettre en cache les flux HLS déjà lus (lecture hors ligne courte)
 - [ ] Personnalisation : approche à redéfinir (thèmes complets ? accueil réorganisable ?)
 - [ ] Pages artiste
 - [ ] V2 : paroles, recommandations, minuterie de veille, égaliseur, fondu enchaîné, widgets + Live Activity, CarPlay, bannières pub via `AdProvider`
@@ -144,4 +198,5 @@ Pistes : identifier l'étape lente de YouTubeKit (téléchargement du player JS,
 ## Conventions
 
 - Commits petits, préfixés (`feat:`, `fix:`, `perf:`, `docs:`…), messages en français.
+- Les commits `fd93844` (import) et `0c4adaa` (style) ne compilent qu'ensemble : l'écran d'import utilise des composants du style.
 - Tout nouvel écran : un `#Preview` avec `.meloEnvironment(AppEnvironment.preview())` et une entrée dans `UISmokeTests`.
