@@ -4,6 +4,7 @@ import SwiftUI
 struct CollectionDetailView: View {
     @State private var viewModel: CollectionDetailViewModel
     @Environment(PlayerViewModel.self) private var player
+    @Environment(AppEnvironment.self) private var environment
     @State private var isSaving = false
 
     init(kind: CollectionDetailViewModel.Kind, source: any MusicSourceService) {
@@ -11,24 +12,25 @@ struct CollectionDetailView: View {
     }
 
     private var isAlbum: Bool {
- if case .album = viewModel.kind { true } else { false }
+        if case .album = viewModel.kind { true } else { false }
     }
 
     var body: some View {
  List {
      CollectionHeader(title: viewModel.title, subtitle: viewModel.subtitle,
         detail: [viewModel.detail, viewModel.totalDurationText].compactMap { $0 }.joined(separator: " · "),
-        artworkURL: viewModel.artworkURL, mosaic: nil,
-        tracks: viewModel.tracks)
-  .listRowSeparator(.hidden)
+        artworkURL: viewModel.artworkURL,
+        tracks: viewModel.tracks,
+        extraActions: AnyView(saveButton))
   .listRowInsets(EdgeInsets())
+  .listRowBackground(Color.clear)
+  .listRowSeparator(.hidden)
 
      switch viewModel.state {
      case .loading:
-  ProgressView().frame(maxWidth: .infinity).padding().listRowSeparator(.hidden)
+  ProgressView().frame(maxWidth: .infinity).padding().meloRow()
      case .failed(let message):
-  StateView(kind: .error(message, retry: { Task { await viewModel.load() } }))
-      .listRowSeparator(.hidden)
+  StateView(kind: .error(message, retry: { Task { await viewModel.load() } })).meloRow()
      case .loaded:
   ForEach(Array(viewModel.tracks.enumerated()), id: \.offset) { index, track in
       Button { player.play(viewModel.tracks, startAt: index) } label: {
@@ -36,91 +38,46 @@ struct CollectionDetailView: View {
       }
       .buttonStyle(.plain)
       .trackActions(track)
+      .meloRow()
   }
      }
  }
- .listStyle(.plain)
+ .meloListStyle()
+ .background { ArtworkGradientBackground(url: viewModel.artworkURL) }
+ .navigationTitle(viewModel.title)
  .navigationBarTitleDisplayMode(.inline)
- .toolbar {
-     ToolbarItem(placement: .primaryAction) {
-  Menu {
-      Button { player.addToQueue(viewModel.tracks) } label: {
-   Label("Ajouter à la file", systemImage: "text.badge.plus")
-      }
-      Button { isSaving = true } label: {
-   Label("Enregistrer dans une playlist", systemImage: "music.note.list")
-      }
-  } label: {
-      Image(systemName: "ellipsis.circle")
-  }
-  .disabled(viewModel.tracks.isEmpty)
-  .accessibilityLabel(Text("Plus d'options"))
-     }
- }
+ .toolbarBackground(.hidden, for: .navigationBar)
  .sheet(isPresented: $isSaving) { AddToPlaylistSheet(tracks: viewModel.tracks).meloEnvironment(environment) }
- .task { await viewModel.load() }
+ .task {
+     await viewModel.load()
+     player.prefetch(viewModel.tracks)
+ }
     }
 
-    @Environment(AppEnvironment.self) private var environment
-}
-
-/// Header shared by remote collections and local playlists.
-struct CollectionHeader: View {
-    let title: String
-    let subtitle: String
-    let detail: String
-    let artworkURL: URL?
-    let mosaic: [URL]?
-    let tracks: [Track]
-
-    @Environment(PlayerViewModel.self) private var player
-
-    var body: some View {
- VStack(spacing: 14) {
-     Group {
-  if let mosaic {
-      PlaylistMosaicView(urls: mosaic, size: 220)
-  } else {
-      ArtworkView(url: artworkURL, size: 220)
-  }
+    private var saveButton: some View {
+ HStack(spacing: 20) {
+     Button { isSaving = true } label: {
+  Image(systemName: "plus.circle")
+      .font(.title2)
+      .frame(width: 44, height: 44)
      }
-     .shadow(color: .black.opacity(0.2), radius: 16, y: 8)
-
-     VStack(spacing: 4) {
-  Text(title).font(.title2.bold()).multilineTextAlignment(.center)
-  if !subtitle.isEmpty {
-      Text(subtitle).font(.headline).foregroundStyle(.tint)
-  }
-  if !detail.isEmpty {
-      Text(detail).font(.caption).foregroundStyle(.secondary)
-  }
+     .accessibilityLabel(Text("Enregistrer dans une playlist"))
+     Button { player.addToQueue(viewModel.tracks) } label: {
+  Image(systemName: "text.badge.plus")
+      .font(.title2)
+      .frame(width: 44, height: 44)
      }
-     .accessibilityElement(children: .combine)
-
-     HStack(spacing: 12) {
-  Button { player.play(tracks) } label: {
-      Label("Lecture", systemImage: "play.fill").frame(maxWidth: .infinity)
-  }
-  Button { player.shufflePlay(tracks) } label: {
-      Label("Aléatoire", systemImage: "shuffle").frame(maxWidth: .infinity)
-  }
-     }
-     .buttonStyle(.bordered)
-     .controlSize(.large)
-     .font(.headline)
-     .disabled(tracks.isEmpty)
+     .accessibilityLabel(Text("Ajouter à la file"))
  }
- .padding()
- .frame(maxWidth: .infinity)
+ .foregroundStyle(Palette.textSecondary)
+ .disabled(viewModel.tracks.isEmpty)
     }
 }
 
 #Preview {
     let environment = AppEnvironment.preview()
     NavigationStack {
- CollectionDetailView(kind: .album(PreviewData.album), source: environment.source)
+        CollectionDetailView(kind: .album(PreviewData.album), source: environment.source)
     }
-    .environment(environment.appearance)
-    .environment(environment.playerViewModel)
-    .environment(environment.library)
+    .meloEnvironment(environment)
 }

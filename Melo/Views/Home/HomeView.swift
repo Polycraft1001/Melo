@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home tab: greeting, recent plays, favorites, playlists. Shortcuts when empty.
+/// Home tab, Spotify style: greeting, 2-column shortcut grid, horizontal shelves, browse tiles.
 struct HomeView: View {
     @Environment(HomeViewModel.self) private var home
     @Environment(PlayerViewModel.self) private var player
@@ -8,176 +8,218 @@ struct HomeView: View {
     @Binding var selectedTab: RootView.Tab
 
     var body: some View {
- NavigationStack {
+        NavigationStack {
      ScrollView {
-  VStack(alignment: .leading, spacing: 28) {
+  VStack(alignment: .leading, spacing: 32) {
+      header
       if home.isEmpty {
-   emptyState
+   welcome
       } else {
+   if !home.shortcuts.isEmpty { shortcutsGrid }
    if !home.recentTracks.isEmpty {
-quickPicks
+trackShelf(title: "Écoutés récemment", tracks: home.recentTracks)
    }
    if !home.topTracks.isEmpty {
-carousel(title: "Tes incontournables", tracks: home.topTracks)
-   }
-   if !home.favorites.isEmpty {
-carousel(title: "Favoris", tracks: home.favorites)
-   }
-   if !home.playlists.isEmpty {
-playlistsCarousel
-   }
+       trackShelf(title: "Tes incontournables", tracks: home.topTracks)
+          }
+   if !home.playlists.isEmpty { playlistsShelf }
       }
-      genreChips
+      browseGrid
   }
-  .padding(.vertical)
+  .padding(.bottom, 24)
      }
-     .navigationTitle(Text(home.greeting))
+     .background(Palette.background)
+     .toolbar(.hidden, for: .navigationBar)
      .navigationDestination(for: StoredPlaylist.self) { LocalPlaylistView(playlist: $0) }
- }
+        }
     }
 
     // MARK: - Sections
 
-    /// Two-column grid of recent tracks, like a "resume listening" shelf.
-    private var quickPicks: some View {
- VStack(alignment: .leading, spacing: 12) {
-     SectionHeader(title: "Écoutés récemment")
-     let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-     LazyVGrid(columns: columns, spacing: 10) {
-  ForEach(home.recentTracks.prefix(6)) { track in
-      Button { player.play(home.recentTracks, startAt: home.recentTracks.firstIndex(of: track) ?? 0) } label: {
-   HStack(spacing: 10) {
-ArtworkView(url: track.artworkURL, size: 52, cornerStyle: .square)
-Text(track.title)
-    .font(.footnote.weight(.semibold))
-    .lineLimit(2)
-    .multilineTextAlignment(.leading)
-Spacer(minLength: 0)
-   }
-   .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.quaternary.opacity(0.6)))
-   .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-   .accessibilityElement(children: .combine)
-      }
-      .buttonStyle(PressableButtonStyle(scale: 0.97))
-      .foregroundStyle(.primary)
-      .trackActions(track)
-  }
-     }
-     .padding(.horizontal)
- }
+    private var header: some View {
+        Text(home.greeting)
+     .font(.title.bold())
+     .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 16)
+     .padding(.top, 12)
     }
 
-    private func carousel(title: LocalizedStringKey, tracks: [Track]) -> some View {
- VStack(alignment: .leading, spacing: 12) {
-     SectionHeader(title: title)
+    private var welcome: some View {
+ VStack(alignment: .leading, spacing: 8) {
+     Text("Bienvenue sur Melo")
+         .font(.headline)
+            Text("Cherche un titre, un artiste ou un album pour commencer. Tes écoutes, favoris et playlists apparaîtront ici.")
+  .font(.subheadline)
+         .foregroundStyle(Palette.textSecondary)
+     Button { selectedTab = .search } label: {
+         Label("Rechercher", systemImage: "magnifyingglass")
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(.black)
+      .padding(.horizontal, 18)
+      .frame(height: 40)
+      .background(Capsule().fill(.tint))
+            }
+     .buttonStyle(PressableButtonStyle())
+     .padding(.top, 6)
+ }
+        .padding(.horizontal, 16)
+    }
+
+    /// Spotify's 2×4 grid of quick-access tiles.
+    private var shortcutsGrid: some View {
+        let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+        return LazyVGrid(columns: columns, spacing: 8) {
+     ForEach(home.shortcuts) { shortcut in
+         shortcutTile(shortcut)
+     }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder private func shortcutTile(_ shortcut: HomeViewModel.Shortcut) -> some View {
+        switch shortcut {
+        case .favorites:
+            NavigationLink { FavoritesView() } label: {
+         ShortcutTile(title: String(localized: "Titres likés")) { LikedArtwork(size: 56) }
+     }
+     .buttonStyle(PressableButtonStyle(scale: 0.97))
+        case .playlist(let playlist):
+            NavigationLink(value: playlist) {
+  ShortcutTile(title: playlist.name) {
+      PlaylistMosaicView(urls: playlist.artworkURLs, size: 56)
+  }
+     }
+     .buttonStyle(PressableButtonStyle(scale: 0.97))
+        case .track(let track):
+     Button {
+         let tracks = home.recentTracks
+  player.play(tracks, startAt: tracks.firstIndex(of: track) ?? 0)
+     } label: {
+  ShortcutTile(title: track.title, isCurrent: player.track?.id == track.id) {
+      ArtworkView(url: track.artworkURL, size: 56, cornerStyle: .square)
+  }
+     }
+     .buttonStyle(PressableButtonStyle(scale: 0.97))
+     .trackActions(track)
+        }
+    }
+
+    private func trackShelf(title: LocalizedStringKey, tracks: [Track]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: title)
      ScrollView(.horizontal, showsIndicators: false) {
   LazyHStack(alignment: .top, spacing: 14) {
       ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
    Button { player.play(tracks, startAt: index) } label: {
-ArtworkCard(title: track.title, subtitle: track.artistName, artworkURL: track.artworkURL)
+       ArtworkCard(title: track.title, subtitle: track.artistName, artworkURL: track.artworkURL)
    }
-   .buttonStyle(PressableButtonStyle())
-   .trackActions(track)
+          .buttonStyle(PressableButtonStyle())
+          .trackActions(track)
       }
-  }
-  .padding(.horizontal)
+         }
+  .padding(.horizontal, 16)
      }
-     .scrollClipDisabled()
- }
+            .scrollClipDisabled()
+        }
     }
 
-    private var playlistsCarousel: some View {
- VStack(alignment: .leading, spacing: 12) {
+    private var playlistsShelf: some View {
+        VStack(alignment: .leading, spacing: 12) {
      SectionHeader(title: "Tes playlists", action: ("Tout voir", { selectedTab = .library }))
      ScrollView(.horizontal, showsIndicators: false) {
   LazyHStack(alignment: .top, spacing: 14) {
       ForEach(home.playlists) { playlist in
    NavigationLink(value: playlist) {
-ArtworkCard(title: playlist.name,
+       ArtworkCard(title: playlist.name,
      subtitle: String(localized: "\(playlist.trackCount) titres"),
      artworkURL: nil, mosaic: playlist.artworkURLs)
-   }
+          }
    .buttonStyle(PressableButtonStyle())
       }
-  }
-  .padding(.horizontal)
+         }
+  .padding(.horizontal, 16)
      }
-     .scrollClipDisabled()
- }
+            .scrollClipDisabled()
+        }
     }
 
-    private var emptyState: some View {
- VStack(alignment: .leading, spacing: 8) {
-     Image(systemName: "waveform")
-  .font(.system(size: 40, weight: .semibold))
-  .foregroundStyle(.tint)
-  .accessibilityHidden(true)
-     Text("Bienvenue sur Melo")
-  .font(.title.bold())
-     Text("Cherche un titre pour commencer. Tes écoutes, favoris et playlists apparaîtront ici.")
-  .foregroundStyle(.secondary)
-     Button {
-  selectedTab = .search
-     } label: {
-  Label("Rechercher", systemImage: "magnifyingglass")
-      .font(.headline)
-      .frame(maxWidth: .infinity)
-     }
-     .buttonStyle(.borderedProminent)
-     .controlSize(.large)
-     .padding(.top, 8)
- }
- .padding(.horizontal)
-    }
-
-    private var genreChips: some View {
+    private var browseGrid: some View {
  VStack(alignment: .leading, spacing: 12) {
-     SectionHeader(title: "Explorer")
-     let columns = [GridItem(.adaptive(minimum: 150), spacing: 10)]
-     LazyVGrid(columns: columns, spacing: 10) {
-  ForEach(Array(HomeViewModel.suggestedSearches.enumerated()), id: \.offset) { index, query in
-      Button {
-   selectedTab = .search
-   search.category = .songs
-   search.search(query)
-      } label: {
-   Text(query)
-.font(.headline)
-.foregroundStyle(.white)
-.frame(maxWidth: .infinity, minHeight: 64, alignment: .bottomLeading)
-.padding(12)
-.background(
-    LinearGradient(colors: [Self.chipColors[index % Self.chipColors.count],
-       Self.chipColors[index % Self.chipColors.count].opacity(0.7)],
-     startPoint: .topLeading, endPoint: .bottomTrailing),
-    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-      }
-      .buttonStyle(PressableButtonStyle(scale: 0.96))
-  }
+     SectionHeader(title: "Parcourir")
+     BrowseGrid(categories: home.browseCategories) { category in
+  selectedTab = .search
+         search.search(category.query)
      }
-     .padding(.horizontal)
- }
+            .padding(.horizontal, 16)
+        }
     }
+}
 
-    private static let chipColors: [Color] = [.pink, .orange, .indigo, .teal, .purple, .blue, .red, .green]
+/// Compact horizontal tile: artwork flush left, bold title, elevated background.
+private struct ShortcutTile<Artwork: View>: View {
+    let title: String
+    var isCurrent = false
+    @ViewBuilder let artwork: () -> Artwork
+
+    var body: some View {
+ HStack(spacing: 10) {
+     artwork()
+     Text(title)
+         .font(.footnote.weight(.bold))
+         .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+         .lineLimit(2)
+  .multilineTextAlignment(.leading)
+     Spacer(minLength: 0)
+        }
+        .frame(height: 56)
+        .background(Palette.elevated)
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+ .accessibilityElement(children: .combine)
+    }
+}
+
+/// Two-column grid of colored genre tiles with a tilted symbol, Spotify "Browse all" style.
+struct BrowseGrid: View {
+    let categories: [BrowseCategory]
+    let select: (BrowseCategory) -> Void
+
+    var body: some View {
+        let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+ LazyVGrid(columns: columns, spacing: 10) {
+     ForEach(categories) { category in
+  Button { select(category) } label: {
+      ZStack(alignment: .topLeading) {
+          Color(hex: category.colorHex)
+          Image(systemName: category.symbol)
+       .font(.system(size: 44, weight: .bold))
+       .foregroundStyle(.white.opacity(0.85))
+       .rotationEffect(.degrees(25))
+       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+       .offset(x: 10, y: 6)
+       .accessibilityHidden(true)
+          Text(category.title)
+       .font(.headline.weight(.bold))
+       .foregroundStyle(.white)
+       .padding(12)
+      }
+      .frame(height: 96)
+      .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+         }
+         .buttonStyle(PressableButtonStyle(scale: 0.96))
+         .accessibilityLabel(Text(category.title))
+     }
+        }
+    }
 }
 
 #Preview("Avec données") {
     let environment = AppEnvironment.preview()
     HomeView(selectedTab: .constant(.home))
- .environment(environment.appearance)
-        .environment(environment.playerViewModel)
- .environment(environment.homeViewModel)
- .environment(environment.searchViewModel)
- .environment(environment.library)
+ .meloEnvironment(environment)
 }
 
 #Preview("Vide") {
     let environment = AppEnvironment.preview(withSampleData: false)
     HomeView(selectedTab: .constant(.home))
-        .environment(environment.appearance)
- .environment(environment.playerViewModel)
- .environment(environment.homeViewModel)
- .environment(environment.searchViewModel)
- .environment(environment.library)
+        .meloEnvironment(environment)
 }

@@ -1,84 +1,132 @@
 import SwiftUI
 
-/// Standard song row: artwork, title, artist · duration, playing indicator, menu.
+/// Spotify-style song row: square artwork (or index), title, explicit badge + artist, "…" menu.
 struct TrackRow: View {
     let track: Track
     var subtitleOverride: String?
     var showsArtwork = true
     var index: Int?
+    var showsMenuButton = true
 
     @Environment(AppearanceSettings.self) private var appearance
     @Environment(PlayerViewModel.self) private var player
+    @Environment(LibraryRepository.self) private var library
+    @Environment(AppEnvironment.self) private var environment
+    @State private var isPickingPlaylist = false
 
     private var isCurrent: Bool { player.track?.id == track.id }
+    private var artworkSize: CGFloat { appearance.listDensity.artworkSize }
 
     var body: some View {
- HStack(spacing: 12) {
-     if let index {
-  Group {
-      if isCurrent {
-   NowPlayingIndicator(isAnimating: player.isPlaying)
-      } else {
-   Text("\(index)")
-.font(.subheadline.monospacedDigit())
-.foregroundStyle(.secondary)
-      }
-  }
-  .frame(minWidth: 24)
-     } else if showsArtwork {
-  ZStack {
-      ArtworkView(url: track.artworkURL, size: appearance.listDensity.artworkSize)
-      if isCurrent {
-   Rectangle().fill(.black.opacity(0.35))
-.frame(width: appearance.listDensity.artworkSize, height: appearance.listDensity.artworkSize)
-.clipShape(appearance.artworkCorners.shape(for: appearance.listDensity.artworkSize))
-   NowPlayingIndicator(isAnimating: player.isPlaying)
-.tint(.white)
-      }
-  }
-     }
+        HStack(spacing: 12) {
+     leading
 
-     VStack(alignment: .leading, spacing: 2) {
+     VStack(alignment: .leading, spacing: 3) {
   Text(track.title)
-      .font(.body)
-      .fontWeight(isCurrent ? .semibold : .regular)
+      .font(.body.weight(.medium))
       .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
       .lineLimit(1)
-  HStack(spacing: 4) {
-      if track.isExplicit {
-   Image(systemName: "e.square.fill")
-.font(.caption)
-.foregroundStyle(.secondary)
-.accessibilityLabel(Text("Explicite"))
-      }
+  HStack(spacing: 5) {
+      if track.isExplicit { ExplicitBadge() }
       Text(subtitle)
-   .font(.subheadline)
-   .foregroundStyle(.secondary)
+          .font(.subheadline)
+   .foregroundStyle(Palette.textSecondary)
    .lineLimit(1)
-  }
+         }
      }
      Spacer(minLength: 0)
+
+     if showsMenuButton { menuButton }
         }
  .padding(.vertical, appearance.listDensity.rowPadding)
  .contentShape(Rectangle())
- .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(track.accessibilityDescription))
  .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
+ .sheet(isPresented: $isPickingPlaylist) {
+            AddToPlaylistSheet(tracks: [track]).meloEnvironment(environment)
+        }
+    }
+
+    @ViewBuilder private var leading: some View {
+        if let index {
+     Group {
+  if isCurrent {
+      NowPlayingIndicator(isAnimating: player.isPlaying)
+  } else {
+      Text("\(index)")
+          .font(.subheadline.monospacedDigit())
+          .foregroundStyle(Palette.textSecondary)
+         }
+     }
+     .frame(minWidth: 24)
+        } else if showsArtwork {
+            ZStack {
+         ArtworkView(url: track.artworkURL, size: artworkSize, cornerStyle: .square)
+         if isCurrent {
+      Rectangle().fill(.black.opacity(0.4))
+   .frame(width: artworkSize, height: artworkSize)
+      NowPlayingIndicator(isAnimating: player.isPlaying)
+          .tint(.white)
+  }
+     }
+        }
+    }
+
+    private var menuButton: some View {
+        Menu {
+     Button { player.playNext(track) } label: {
+  Label("Lire ensuite", systemImage: "text.line.first.and.arrowtriangle.forward")
+            }
+     Button { player.addToQueue(track) } label: {
+         Label("Ajouter à la file", systemImage: "text.badge.plus")
+     }
+            Divider()
+     Button { library.toggleFavorite(track) } label: {
+         library.isFavorite(track.id)
+      ? Label("Retirer des favoris", systemImage: "heart.slash")
+      : Label("Ajouter aux favoris", systemImage: "heart")
+            }
+     Button { isPickingPlaylist = true } label: {
+         Label("Ajouter à une playlist", systemImage: "music.note.list")
+     }
+     ShareLink(item: URL(string: "https://music.youtube.com/watch?v=\(track.id)")!) {
+  Label("Partager", systemImage: "square.and.arrow.up")
+     }
+        } label: {
+     Image(systemName: "ellipsis")
+  .font(.body.weight(.semibold))
+  .foregroundStyle(Palette.textSecondary)
+  .frame(width: 36, height: 44)
+         .contentShape(Rectangle())
+ }
+        .accessibilityLabel(Text("Plus d'options"))
     }
 
     private var subtitle: String {
- if let subtitleOverride { return subtitleOverride }
- return [track.artistName, track.formattedDuration].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        if let subtitleOverride { return subtitleOverride }
+        return [track.artistName, track.formattedDuration].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+/// Small "E" badge shown before the artist of explicit tracks.
+struct ExplicitBadge: View {
+    var body: some View {
+        Text("E")
+            .font(.system(size: 9, weight: .bold))
+     .foregroundStyle(Palette.background)
+     .frame(width: 14, height: 14)
+     .background(RoundedRectangle(cornerRadius: 2).fill(Palette.textSecondary))
+     .accessibilityLabel(Text("Explicite"))
     }
 }
 
 #Preview {
     let environment = AppEnvironment.preview()
     List {
-        ForEach(PreviewData.tracks) { TrackRow(track: $0) }
- TrackRow(track: PreviewData.track, index: 1)
+        ForEach(PreviewData.tracks) { TrackRow(track: $0).meloRow() }
+        TrackRow(track: PreviewData.track, index: 1).meloRow()
     }
-    .listStyle(.plain)
-    .environment(environment.appearance)
-    .environment(environment.playerViewModel)
+    .meloListStyle()
+    .meloEnvironment(environment)
 }

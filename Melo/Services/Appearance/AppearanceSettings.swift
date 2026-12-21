@@ -40,9 +40,9 @@ final class AppearanceSettings {
 
     init(defaults: UserDefaults = .standard) {
  self.defaults = defaults
- theme = Self.load(defaults, .theme) ?? .system
- accent = Self.load(defaults, .accent) ?? .artwork
-        playerBackground = Self.load(defaults, .playerBackground) ?? .artworkBlur
+ theme = Self.load(defaults, .theme) ?? .dark
+ accent = Self.load(defaults, .accent) ?? .green
+        playerBackground = Self.load(defaults, .playerBackground) ?? .gradient
         artworkCorners = Self.load(defaults, .artworkCorners) ?? .rounded
  listDensity = Self.load(defaults, .listDensity) ?? .comfortable
         miniPlayerStyle = Self.load(defaults, .miniPlayerStyle) ?? .floating
@@ -50,9 +50,9 @@ final class AppearanceSettings {
     }
 
     func reset() {
-        theme = .system
- accent = .artwork
-        playerBackground = .artworkBlur
+        theme = .dark
+ accent = .green
+        playerBackground = .gradient
         artworkCorners = .rounded
         listDensity = .comfortable
         miniPlayerStyle = .floating
