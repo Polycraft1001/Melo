@@ -17,6 +17,54 @@ struct RootView: View {
     var body: some View {
  @Bindable var player = player
  @Bindable var environment = environment
+ tabs
+ .tint(appearance.resolvedAccent)
+ .preferredColorScheme(appearance.theme.colorScheme)
+ .animation(.spring(response: 0.4, dampingFraction: 0.85), value: player.hasTrack)
+ .fullScreenCover(isPresented: $player.isFullPlayerPresented) {
+     // Presentations do not always inherit the environment: inject it again.
+     FullPlayerView().meloEnvironment(environment)
+ }
+ .sheet(isPresented: Binding(get: { !environment.hasAcceptedDisclaimer }, set: { _ in })) {
+     DisclaimerView { environment.hasAcceptedDisclaimer = true }
+  .tint(appearance.resolvedAccent)
+ }
+ .onChange(of: player.track?.id, initial: true) { player.updateArtworkColor() }
+    }
+
+    /// iOS 26.1+: Liquid Glass tab bar, mini player as the glass bottom accessory,
+    /// detached search tab. Older systems keep the classic bar + pinned mini player.
+    @ViewBuilder private var tabs: some View {
+ if #available(iOS 26.1, *) {
+     glassTabs
+ } else {
+     classicTabs
+ }
+    }
+
+    @available(iOS 26.1, *)
+    private var glassTabs: some View {
+ TabView(selection: $selectedTab) {
+     SwiftUI.Tab("Accueil", systemImage: "house.fill", value: Tab.home) {
+  HomeView(selectedTab: $selectedTab)
+     }
+     SwiftUI.Tab("Bibliothèque", systemImage: "square.stack.fill", value: Tab.library) {
+  LibraryView()
+     }
+     SwiftUI.Tab("Réglages", systemImage: "gearshape.fill", value: Tab.settings) {
+  SettingsView()
+     }
+     SwiftUI.Tab("Rechercher", systemImage: "magnifyingglass", value: Tab.search, role: .search) {
+  SearchView()
+     }
+ }
+ .tabBarMinimizeBehavior(.onScrollDown)
+ .tabViewBottomAccessory(isEnabled: player.hasTrack) {
+     MiniPlayerAccessory()
+ }
+    }
+
+    private var classicTabs: some View {
  TabView(selection: $selectedTab) {
      tabContent(HomeView(selectedTab: $selectedTab))
   .tabItem { Label("Accueil", systemImage: "house.fill") }
@@ -31,18 +79,6 @@ struct RootView: View {
   .tabItem { Label("Réglages", systemImage: "gearshape.fill") }
   .tag(Tab.settings)
  }
- .tint(appearance.resolvedAccent)
- .preferredColorScheme(appearance.theme.colorScheme)
- .animation(.spring(response: 0.4, dampingFraction: 0.85), value: player.hasTrack)
- .fullScreenCover(isPresented: $player.isFullPlayerPresented) {
-     // Presentations do not always inherit the environment: inject it again.
-     FullPlayerView().meloEnvironment(environment)
- }
- .sheet(isPresented: Binding(get: { !environment.hasAcceptedDisclaimer }, set: { _ in })) {
-     DisclaimerView { environment.hasAcceptedDisclaimer = true }
-  .tint(appearance.resolvedAccent)
- }
- .onChange(of: player.track?.id, initial: true) { player.updateArtworkColor() }
     }
 
     /// Each tab gets the mini player pinned above the tab bar.

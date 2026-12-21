@@ -107,6 +107,78 @@ struct MiniPlayerView: View {
     }
 }
 
+/// Mini player inside the iOS 26 Liquid Glass bottom accessory: no own background
+/// (the system draws the glass capsule). Compact when the tab bar is minimized.
+@available(iOS 26.1, *)
+struct MiniPlayerAccessory: View {
+    @Environment(PlayerViewModel.self) private var player
+    @Environment(AppearanceSettings.self) private var appearance
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+
+    var body: some View {
+ if let track = player.track {
+     let inline = placement == .inline
+     HStack(spacing: 10) {
+  ArtworkView(url: track.artworkURL, size: inline ? 26 : 32, cornerStyle: .square)
+      .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+  VStack(alignment: .leading, spacing: 0) {
+      Text(track.title)
+   .font(.subheadline.weight(.semibold))
+   .lineLimit(1)
+      if !inline { status(for: track) }
+  }
+  .frame(maxWidth: .infinity, alignment: .leading)
+  .accessibilityElement(children: .combine)
+  .accessibilityLabel(Text("Lecture en cours : \(track.title), \(track.artistName)"))
+  .accessibilityHint(Text("Ouvre le lecteur"))
+  .accessibilityAddTraits(.isButton)
+
+  Button { player.togglePlayPause() } label: {
+      Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+   .font(.title3)
+   .contentTransition(.symbolEffect(.replace))
+   .frame(width: 36, height: 36)
+  }
+  .accessibilityLabel(Text(player.isPlaying ? "Pause" : "Lecture"))
+  .meloHaptic(player.isPlaying, enabled: appearance.hapticsEnabled)
+
+  if !inline {
+      Button { player.next() } label: {
+   Image(systemName: "forward.fill")
+       .font(.body)
+       .frame(width: 32, height: 36)
+      }
+      .disabled(!player.canGoNext)
+      .accessibilityLabel(Text("Suivant"))
+  }
+     }
+     .foregroundStyle(.primary)
+     .padding(.horizontal, 12)
+     .contentShape(Rectangle())
+     .onTapGesture { player.isFullPlayerPresented = true }
+     .contextMenu {
+  Button(role: .destructive) { player.stop() } label: {
+      Label("Arrêter la lecture", systemImage: "stop.fill")
+  }
+     }
+ }
+    }
+
+    @ViewBuilder private func status(for track: Track) -> some View {
+ if let error = player.errorMessage {
+     Text(error).font(.mono(.caption2)).foregroundStyle(Palette.accent).lineLimit(1)
+ } else if player.isLoading && !player.isPlaying {
+     HStack(spacing: 6) {
+  LoadingDots()
+  Text("Chargement").font(.mono(.caption2)).textCase(.uppercase).tracking(1)
+     }
+     .foregroundStyle(Palette.accent)
+ } else {
+     Text(track.artistName).font(.mono(.caption2)).foregroundStyle(.secondary).lineLimit(1)
+ }
+    }
+}
+
 /// Three blinking squares, terminal-style loading indicator.
 struct LoadingDots: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
