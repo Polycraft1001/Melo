@@ -44,6 +44,9 @@ final class PlayerService {
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var itemObservations: [NSKeyValueObservation] = []
+    /// With HLS and `automaticallyWaitsToMinimizeStalling == false`, a `play()` sent before
+    /// the item is ready is dropped by AVPlayer: it is sent again on `.readyToPlay`.
+    @ObservationIgnored private var playWhenReady = false
     @ObservationIgnored private var playerObservations: [NSKeyValueObservation] = []
     @ObservationIgnored private var endObserver: (any NSObjectProtocol)?
     /// Track id for which the stream URL was already refreshed once after an error.
@@ -125,6 +128,7 @@ final class PlayerService {
     }
 
     func pause() {
+        playWhenReady = false
  if status == .loading {
      loadTask?.cancel()
      status = .paused
@@ -149,9 +153,17 @@ final class PlayerService {
     func seek(to time: TimeInterval) {
         let target = max(0, min(time, duration ?? time))
  currentTime = target
+               // A small tolerance lets AVPlayer jump to the nearest HLS segment boundary
+        // instead of decoding up to the exact frame: seeking feels instant.
+        let tolerance = CMTime(seconds: 0.5, preferredTimescale: 600)
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600),
-toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
-     Task { @MainActor in self?.publishNowPlaying() }
+      toleranceBefore: tolerance, toleranceAfter: tolerance) { [weak self] _ in
+     Task { @MainActor in
+  guard let self else { return }
+  // HLS without automatic waiting can stop after a seek: resume if we were playing.
+  if self.status == .playing || self.status == .loading, self.player.rate == 0 { self.player.play() }
+  self.publishNowPlaying()
+     }
  }
     }
 
@@ -221,7 +233,8 @@ toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
         if position > 0 {
      player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
  }
-        if autoplay {
+               playWhenReady = autoplay
+ if autoplay {
      audioSession.activate()
      player.play()
  } else {
@@ -241,7 +254,7 @@ toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
  let ids = upcomingIDs(limit: 2)
  guard !ids.isEmpty else { return }
         prefetchTask = Task { [source] in
-     try? await Task.sleep(for: .seconds(1)) // let the current track grab the bandwidth first
+     try? await Task.sleep(for: .milliseconds(300)) // let the current track grab the bandwidth first
      guard !Task.isCancelled else { return }
      await source.prefetch(ids)
         }
@@ -258,7 +271,7 @@ toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
 
     /// Called when a list of tracks appears: resolve the first ones before the user taps.
     func prefetch(_ tracks: [Track]) {
-        let ids = tracks.prefix(2).map(\.id)
+        let ids = tracks.prefix(3).map(\.id)
         guard !ids.isEmpty else { return }
         Task { [source] in await source.prefetch(ids) }
     }
@@ -340,8 +353,14 @@ toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
      item.observe(\.status, options: [.new]) { [weak self] item, _ in
   let status = item.status
   let error = item.error
+  let itemID = ObjectIdentifier(item)
   Task { @MainActor in
-      if status == .failed { self?.handlePlaybackError(error) }
+      guard let self else { return }
+      if status == .failed { self.handlePlaybackError(error) }
+      if status == .readyToPlay, self.playWhenReady, self.player.currentItem.map(ObjectIdentifier.init) == itemID {
+   self.playWhenReady = false
+   if self.player.rate == 0 { self.player.play() }
+      }
   }
      },
      item.observe(\.duration, options: [.new]) { [weak self] item, _ in

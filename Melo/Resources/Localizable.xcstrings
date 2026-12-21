@@ -42,6 +42,9 @@
     "Accueil" : {
 
     },
+    "Afro" : {
+
+    },
     "AirPlay" : {
 
     },
@@ -67,6 +70,9 @@
 
     },
     "Ancré" : {
+
+    },
+    "Années 2000" : {
 
     },
     "Annuler" : {
@@ -150,10 +156,10 @@
     "Charger plus de résultats" : {
 
     },
-    "Cherche un titre pour commencer. Tes écoutes, favoris et playlists apparaîtront ici." : {
+    "Cherche un titre, un artiste ou un album pour commencer. Tes écoutes, favoris et playlists apparaîtront ici." : {
 
     },
-    "Cherche un titre, un artiste, un album ou une playlist." : {
+    "Chill" : {
 
     },
     "Clair" : {
@@ -192,6 +198,9 @@
     "Données" : {
 
     },
+    "E" : {
+
+    },
     "Écoutés récemment" : {
 
     },
@@ -207,6 +216,9 @@
     "Effacer tout l'historique ?" : {
 
     },
+    "Électro" : {
+
+    },
     "En lecture" : {
 
     },
@@ -217,9 +229,6 @@
 
     },
     "Explicite" : {
-
-    },
-    "Explorer" : {
 
     },
     "Favoris" : {
@@ -252,6 +261,9 @@
     "Historique vide" : {
 
     },
+    "Hits du moment" : {
+
+    },
     "Impossible de récupérer le flux audio pour le moment." : {
 
     },
@@ -267,6 +279,9 @@
     "J'ai compris" : {
 
     },
+    "Jazz" : {
+
+    },
     "La couleur s'adapte à la pochette du titre en cours." : {
 
     },
@@ -280,6 +295,9 @@
 
     },
     "Lecture" : {
+
+    },
+    "Lecture aléatoire" : {
 
     },
     "Lecture aléatoire activée" : {
@@ -308,6 +326,9 @@
 
     },
     "Lire ensuite" : {
+
+    },
+    "Lo-fi" : {
 
     },
     "Logiciels libres" : {
@@ -355,6 +376,12 @@
     "Ouvre le lecteur" : {
 
     },
+    "Parcourir" : {
+
+    },
+    "Parcourir tout" : {
+
+    },
     "Partager" : {
 
     },
@@ -382,10 +409,22 @@
     "Pochettes" : {
 
     },
+    "Pop" : {
+
+    },
     "Position de lecture" : {
 
     },
     "Précédent" : {
+
+    },
+    "Que veux-tu écouter ?" : {
+
+    },
+    "R&B" : {
+
+    },
+    "Rap français" : {
 
     },
     "Rechercher" : {
@@ -442,6 +481,9 @@
     "Rien d'autre dans la file. Ajoute des titres avec « Lire ensuite » ou « Ajouter à la file »." : {
 
     },
+    "Rock" : {
+
+    },
     "Ronde" : {
 
     },
@@ -451,6 +493,9 @@
     "Sombre" : {
 
     },
+    "Sport" : {
+
+    },
     "Suivant" : {
 
     },
@@ -458,6 +503,9 @@
 
     },
     "Supprimer « %@ » ?" : {
+
+    },
+    "Supprimer %@" : {
 
     },
     "Supprimer la playlist" : {
@@ -478,10 +526,13 @@
     "Thème" : {
 
     },
+    "Titre" : {
+
+    },
     "Titres" : {
 
     },
-    "Titres, artistes, albums…" : {
+    "Titres likés" : {
 
     },
     "Tout" : {
@@ -493,9 +544,6 @@
     "Trop de requêtes. Réessaie dans quelques instants." : {
 
     },
-    "Trouve ta musique" : {
-
-    },
     "Une erreur inattendue est survenue." : {
 
     },
@@ -503,6 +551,9 @@
 
     },
     "Version %@" : {
+
+    },
+    "Vert" : {
 
     },
     "Vidéos" : {
