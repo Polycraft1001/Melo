@@ -82,7 +82,7 @@ final class YouTubeMusicSource: MusicSourceService {
     func prefetch(_ trackIDs: [String]) async {
         let fast = fastResolver, slow = resolver
  await withTaskGroup(of: Void.self) { group in
-     for id in trackIDs.prefix(3) {
+     for id in trackIDs.prefix(5) {
   group.addTask { [cache] in
       _ = try? await cache.stream(for: id) {
    try await Self.resolve(id, fast: fast, slow: slow, afterFailure: false)

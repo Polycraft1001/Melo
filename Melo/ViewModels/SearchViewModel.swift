@@ -77,7 +77,7 @@ final class SearchViewModel {
   self.result = page
   self.state = page.isEmpty ? .empty : .loaded
       // Resolve the top results now: most taps are on the first rows.
-      Task { await source.prefetch(page.tracks.prefix(2).map(\.id)) }
+      Task { await source.prefetch(page.tracks.prefix(5).map(\.id)) }
      } catch is CancellationError {
      } catch {
   guard !Task.isCancelled else { return }

@@ -37,9 +37,12 @@ trackShelf(title: "Écoutés récemment", tracks: home.recentTracks)
     // MARK: - Sections
 
     private var header: some View {
-        Text(home.greeting)
-     .font(.title.bold())
-     .accessibilityAddTraits(.isHeader)
+               VStack(alignment: .leading, spacing: 4) {
+     Text("MELO").font(.mono(.caption, weight: .bold)).tracking(3).foregroundStyle(Palette.accent)
+     Text(home.greeting)
+  .meloHeading(.title2)
+  .accessibilityAddTraits(.isHeader)
+        }
             .padding(.horizontal, 16)
      .padding(.top, 12)
     }
@@ -171,9 +174,9 @@ private struct ShortcutTile<Artwork: View>: View {
   .multilineTextAlignment(.leading)
      Spacer(minLength: 0)
         }
-        .frame(height: 56)
-        .background(Palette.elevated)
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+ .frame(height: 56)
+ .meloPanel(highlighted: isCurrent)
+        .clipped()
  .accessibilityElement(children: .combine)
     }
 }
@@ -188,22 +191,27 @@ struct BrowseGrid: View {
  LazyVGrid(columns: columns, spacing: 10) {
      ForEach(categories) { category in
   Button { select(category) } label: {
+      let color = Palette.categoryColors[(categories.firstIndex(of: category) ?? 0) % Palette.categoryColors.count]
       ZStack(alignment: .topLeading) {
-          Color(hex: category.colorHex)
+   LinearGradient(colors: [color.opacity(0.18), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
           Image(systemName: category.symbol)
-       .font(.system(size: 44, weight: .bold))
-       .foregroundStyle(.white.opacity(0.85))
-       .rotationEffect(.degrees(25))
+       .font(.system(size: 40, weight: .bold))
+       .foregroundStyle(color.opacity(0.35))
        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-       .offset(x: 10, y: 6)
+       .padding(10)
        .accessibilityHidden(true)
-          Text(category.title)
-       .font(.headline.weight(.bold))
-       .foregroundStyle(.white)
-       .padding(12)
+   VStack(alignment: .leading, spacing: 2) {
+       Text(category.title)
+    .font(.mono(.subheadline, weight: .bold))
+    .textCase(.uppercase)
+    .foregroundStyle(color)
+Rectangle().fill(color).frame(width: 18, height: 2)
+   }
+          .padding(12)
       }
-      .frame(height: 96)
-      .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+      .frame(height: 88)
+      .meloPanel(fill: Palette.surface)
+      .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 2) }
          }
          .buttonStyle(PressableButtonStyle(scale: 0.96))
          .accessibilityLabel(Text(category.title))

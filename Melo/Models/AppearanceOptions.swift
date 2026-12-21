@@ -25,17 +25,18 @@ enum AppTheme: String, CaseIterable, Identifiable {
 }
 
 enum AccentChoice: String, CaseIterable, Identifiable {
-    case artwork, green, rose, coral, amber, mint, ocean, indigo, violet, graphite
+    case artwork, crimson, green, rose, coral, amber, mint, ocean, indigo, violet, graphite
 
     var id: String { rawValue }
 
-    static let defaultColor = Color(red: 0.114, green: 0.725, blue: 0.329) // #1DB954
+    static let defaultColor = Color(red: 1.0, green: 0.231, blue: 0.231) // #FF3B3B
 
     /// `nil` for `.artwork`: the color comes from the current cover.
     var color: Color? {
  switch self {
         case .artwork: nil
-        case .green: Self.defaultColor
+        case .crimson: Self.defaultColor
+        case .green: Color(red: 0.114, green: 0.725, blue: 0.329)
  case .rose: Color(red: 1.0, green: 0.25, blue: 0.4)
  case .coral: Color(red: 1.0, green: 0.45, blue: 0.3)
         case .amber: Color(red: 0.98, green: 0.7, blue: 0.1)
@@ -50,7 +51,8 @@ enum AccentChoice: String, CaseIterable, Identifiable {
     var title: LocalizedStringResource {
         switch self {
         case .artwork: "Pochette"
- case .green: "Vert"
+ case .crimson: "Cramoisi"
+        case .green: "Vert"
  case .rose: "Rose"
         case .coral: "Corail"
  case .amber: "Ambre"

@@ -32,38 +32,34 @@ struct ArtworkGradientBackground: View {
     }
 }
 
-/// Artwork of the "Liked songs" collection.
-struct LikedArtwork: View {
+/// Square symbol cover with a dark panel, colored border and glow (terminal style).
+struct SymbolArtwork: View {
     var size: CGFloat
+    let symbol: String
+    var color: Color = Palette.accent
 
     var body: some View {
  ZStack {
-     LinearGradient(colors: [Color(hex: 0x450AF5), Color(hex: 0x8E8EE5), Color(hex: 0xC4EFD9)],
-      startPoint: .topLeading, endPoint: .bottomTrailing)
-     Image(systemName: "heart.fill")
+     LinearGradient(colors: [color.opacity(0.35), Palette.playerBase], startPoint: .topLeading, endPoint: .bottomTrailing)
+     Image(systemName: symbol)
   .font(.system(size: size * 0.38, weight: .bold))
-  .foregroundStyle(.white)
+  .foregroundStyle(color)
+  .shadow(color: color.opacity(0.6), radius: size * 0.1)
  }
  .frame(width: size, height: size)
- .clipShape(RoundedRectangle(cornerRadius: max(3, size * 0.04), style: .continuous))
+ .overlay(Rectangle().strokeBorder(color.opacity(0.8), lineWidth: 1))
  .accessibilityHidden(true)
     }
+}
+
+/// Artwork of the "Liked songs" collection.
+struct LikedArtwork: View {
+    var size: CGFloat
+    var body: some View { SymbolArtwork(size: size, symbol: "heart.fill") }
 }
 
 /// Artwork of the history entry.
 struct HistoryArtwork: View {
     var size: CGFloat
-
-    var body: some View {
- ZStack {
-     LinearGradient(colors: [Color(hex: 0x1E3264), Color(hex: 0x0D73EC)],
-      startPoint: .topLeading, endPoint: .bottomTrailing)
-     Image(systemName: "clock.arrow.circlepath")
-  .font(.system(size: size * 0.38, weight: .bold))
-  .foregroundStyle(.white)
- }
- .frame(width: size, height: size)
- .clipShape(RoundedRectangle(cornerRadius: max(3, size * 0.04), style: .continuous))
- .accessibilityHidden(true)
-    }
+    var body: some View { SymbolArtwork(size: size, symbol: "clock.arrow.circlepath", color: Color(hex: 0x74E8FF)) }
 }

@@ -1,24 +1,23 @@
 import SwiftUI
 
-/// Persistent mini player above the tab bar. Tap → full player, swipe up too.
+/// Persistent mini player above the tab bar: square dark panel, 1 px red border,
+/// glowing crimson progress line. Tap → full player, swipe up too.
 struct MiniPlayerView: View {
     @Environment(PlayerViewModel.self) private var player
     @Environment(AppearanceSettings.self) private var appearance
 
     var body: some View {
- if let track = player.track {
+        if let track = player.track {
      let floating = appearance.miniPlayerStyle == .floating
      VStack(spacing: 0) {
   HStack(spacing: 12) {
-      ArtworkView(url: track.artworkURL, size: 44)
-      VStack(alignment: .leading, spacing: 1) {
+      ArtworkView(url: track.artworkURL, size: 44, cornerStyle: .square)
+   .overlay(Rectangle().strokeBorder(Palette.borderSoft, lineWidth: 1))
+      VStack(alignment: .leading, spacing: 2) {
    Text(track.title)
-.font(.subheadline.weight(.semibold))
+       .font(.subheadline.weight(.semibold))
 .lineLimit(1)
-   Text(player.errorMessage ?? track.artistName)
-.font(.caption)
-.foregroundStyle(player.errorMessage == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
-.lineLimit(1)
+   statusLine(for: track)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
@@ -27,41 +26,27 @@ struct MiniPlayerView: View {
       .accessibilityAddTraits(.isButton)
 
       playPauseButton
-      Button {
-   player.next()
-      } label: {
+      Button { player.next() } label: {
    Image(systemName: "forward.fill")
-.font(.title3)
+       .font(.title3)
 .frame(width: 44, height: 44)
       }
       .disabled(!player.canGoNext)
       .accessibilityLabel(Text("Suivant"))
   }
-  .padding(.horizontal, floating ? 10 : 16)
+  .padding(.horizontal, 10)
   .padding(.vertical, 8)
 
-  // Thin progress line.
-  GeometryReader { proxy in
-      Capsule()
-   .fill(.tint)
-   .frame(width: proxy.size.width * player.progress, height: 2)
-  }
-  .frame(height: 2)
-  .padding(.horizontal, floating ? 14 : 0)
-  .accessibilityHidden(true)
+  progressLine
      }
-     .foregroundStyle(.primary)
-     .background {
-  if floating {
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-   .fill(.regularMaterial)
-   .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
-  } else {
-      Rectangle().fill(.bar)
-  }
-     }
+     .foregroundStyle(.white)
+     .background(Palette.playerBase.opacity(0.96))
+     .overlay(Rectangle().strokeBorder(Palette.border.opacity(floating ? 1 : 0), lineWidth: 1))
+     .overlay(alignment: .top) { if !floating { Rectangle().fill(Palette.border).frame(height: 1) } }
+     .shadow(color: floating ? Palette.glow.opacity(0.6) : .clear, radius: 14)
      .padding(.horizontal, floating ? 8 : 0)
      .padding(.bottom, floating ? 4 : 0)
+     .environment(\.colorScheme, .dark)
      .contentShape(Rectangle())
      .onTapGesture { player.isFullPlayerPresented = true }
      .gesture(DragGesture(minimumDistance: 20).onEnded { value in
@@ -76,33 +61,96 @@ struct MiniPlayerView: View {
  }
     }
 
-    private var playPauseButton: some View {
- Button {
-     player.togglePlayPause()
-        } label: {
-     ZStack {
+    /// Artist, or an explicit "loading" state so a wait never looks like a freeze.
+    @ViewBuilder private func statusLine(for track: Track) -> some View {
+ if let error = player.errorMessage {
+     Text(error).font(.mono(.caption2)).foregroundStyle(Palette.accent).lineLimit(1)
+        } else if player.isLoading && !player.isPlaying {
+     HStack(spacing: 6) {
+  LoadingDots()
+  Text("Chargement").font(.mono(.caption2)).textCase(.uppercase).tracking(1)
+     }
+     .foregroundStyle(Palette.accent)
+        } else {
+     Text(track.artistName).font(.mono(.caption)).foregroundStyle(Palette.textSecondary).lineLimit(1)
+ }
+    }
+
+    /// Crimson progress with a glow; an animated scanning segment while loading.
+    private var progressLine: some View {
+        GeometryReader { proxy in
+     ZStack(alignment: .leading) {
+  Rectangle().fill(Palette.borderSoft)
   if player.isLoading && !player.isPlaying {
-      ProgressView()
+      ScanningBar(width: proxy.size.width)
   } else {
-      Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-   .font(.title2)
-   .contentTransition(.symbolEffect(.replace))
+      Rectangle()
+   .fill(Palette.accent)
+   .frame(width: proxy.size.width * player.progress)
+   .shadow(color: Palette.glow, radius: 4)
   }
      }
-     .frame(width: 44, height: 44)
- }
+        }
+ .frame(height: 2)
+ .accessibilityHidden(true)
+    }
+
+    private var playPauseButton: some View {
+ Button { player.togglePlayPause() } label: {
+     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+  .font(.title2)
+  .contentTransition(.symbolEffect(.replace))
+  .frame(width: 44, height: 44)
+        }
  .accessibilityLabel(Text(player.isPlaying ? "Pause" : "Lecture"))
- .meloHaptic(player.isPlaying, enabled: appearance.hapticsEnabled)
+        .meloHaptic(player.isPlaying, enabled: appearance.hapticsEnabled)
+    }
+}
+
+/// Three blinking squares, terminal-style loading indicator.
+struct LoadingDots: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+     let step = reduceMotion ? 3 : Int(context.date.timeIntervalSinceReferenceDate * 4) % 4
+     HStack(spacing: 3) {
+  ForEach(0..<3) { index in
+      Rectangle().frame(width: 4, height: 4).opacity(index < step ? 1 : 0.25)
+  }
+     }
+        }
+ .accessibilityHidden(true)
+    }
+}
+
+/// A short bright segment sweeping across a line while something loads.
+struct ScanningBar: View {
+    let width: CGFloat
+    @State private var phase: CGFloat = -0.3
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+ Rectangle()
+     .fill(Palette.accent)
+     .frame(width: width * 0.3)
+     .shadow(color: Palette.glow, radius: 4)
+     .offset(x: width * phase)
+     .opacity(reduceMotion ? 0.6 : 1)
+     .onAppear {
+  guard !reduceMotion else { phase = 0.35; return }
+  withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) { phase = 1 }
+     }
     }
 }
 
 #Preview {
     let environment = AppEnvironment.preview()
     VStack {
- Spacer()
- MiniPlayerView()
+        Spacer()
+        MiniPlayerView()
     }
-    .environment(environment.appearance)
-    .environment(environment.playerViewModel)
+    .background(Palette.background)
+    .meloEnvironment(environment)
     .onAppear { environment.playerViewModel.play(PreviewData.tracks) }
 }

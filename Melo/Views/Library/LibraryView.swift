@@ -1,60 +1,76 @@
 import SwiftUI
 
-/// Library tab: favorites, playlists, history.
+/// Library tab: liked tracks, history, import, playlists.
 struct LibraryView: View {
     @Environment(LibraryViewModel.self) private var library
+    @Environment(AppEnvironment.self) private var environment
+    @State private var isImporting = false
 
     var body: some View {
- @Bindable var library = library
+        @Bindable var library = library
  NavigationStack {
      List {
-  Section {
-      NavigationLink { FavoritesView() } label: {
-   sectionLabel(.favorites, color: .pink)
+  NavigationLink { FavoritesView() } label: {
+      CollectionRow(title: String(localized: "Titres likés"),
+      detail: String(localized: "\(library.count(for: .favorites)) titres")) {
+   LikedArtwork(size: 52)
       }
-      NavigationLink { HistoryView() } label: {
-   sectionLabel(.history, color: .blue)
+  }
+  .meloRow()
+  NavigationLink { HistoryView() } label: {
+      CollectionRow(title: String(localized: "Historique"),
+      detail: String(localized: "\(library.count(for: .history)) écoutes")) {
+   HistoryArtwork(size: 52)
       }
+  }
+  .meloRow()
+
+  SectionHeader(title: "Playlists")
+      .padding(.horizontal, -16)
+      .padding(.top, 16)
+      .meloRow(top: 8, bottom: 8)
+
+  HStack(spacing: 10) {
+      Button { library.startCreatingPlaylist() } label: {
+   Label("Nouvelle", systemImage: "plus").frame(maxWidth: .infinity)
+      }
+      .buttonStyle(MeloButtonStyle(primary: false))
+      Button { isImporting = true } label: {
+   Label("Importer", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+      }
+      .buttonStyle(MeloButtonStyle())
+  }
+  .meloRow(top: 4, bottom: 10, trailing: 16)
+
+  if library.playlists.isEmpty {
+      Text("Aucune playlist. Crée-en une ou importe-la depuis YouTube, Spotify ou Deezer.")
+   .font(.footnote)
+   .foregroundStyle(Palette.textSecondary)
+   .meloRow()
   }
 
-  Section {
-      Button { library.startCreatingPlaylist() } label: {
-   HStack(spacing: 12) {
-Image(systemName: "plus")
-    .font(.title3.weight(.semibold))
-    .frame(width: 52, height: 52)
-    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.quaternary))
-Text("Nouvelle playlist")
-   }
+  ForEach(library.playlists) { playlist in
+      NavigationLink(value: playlist) {
+   PlaylistRow(playlist: playlist)
       }
-      ForEach(library.playlists) { playlist in
-   NavigationLink(value: playlist) {
-PlaylistRow(playlist: playlist)
-   }
-   .contextMenu {
-Button { library.startRenaming(playlist) } label: {
-    Label("Renommer", systemImage: "pencil")
-}
-Button(role: .destructive) { library.delete(playlist) } label: {
-    Label("Supprimer", systemImage: "trash")
-}
-   }
-   .swipeActions {
-Button(role: .destructive) { library.delete(playlist) } label: {
-    Label("Supprimer", systemImage: "trash")
-}
-Button { library.startRenaming(playlist) } label: {
-    Label("Renommer", systemImage: "pencil")
-}
-.tint(.gray)
-   }
+      .meloRow()
+      .contextMenu {
+   Button { library.startRenaming(playlist) } label: { Label("Renommer", systemImage: "pencil") }
+   Button(role: .destructive) { library.delete(playlist) } label: { Label("Supprimer", systemImage: "trash") }
       }
-  } header: {
-      Text("Playlists")
+      .swipeActions {
+   Button(role: .destructive) { library.delete(playlist) } label: { Label("Supprimer", systemImage: "trash") }
+   Button { library.startRenaming(playlist) } label: { Label("Renommer", systemImage: "pencil") }
+       .tint(.gray)
+      }
   }
      }
+     .meloListStyle()
      .navigationTitle("Bibliothèque")
      .navigationDestination(for: StoredPlaylist.self) { LocalPlaylistView(playlist: $0) }
+     .sheet(isPresented: $isImporting) {
+  ImportPlaylistView().meloEnvironment(environment)
+     }
      .alert("Nouvelle playlist", isPresented: $library.isCreatingPlaylist) {
   TextField("Nom", text: $library.newPlaylistName)
   Button("Créer") { library.createPlaylist() }
@@ -68,22 +84,26 @@ Button { library.startRenaming(playlist) } label: {
   Button("Renommer") { library.confirmRename() }
   Button("Annuler", role: .cancel) {}
      }
- }
+        }
     }
+}
 
-    private func sectionLabel(_ section: LibraryViewModel.Section, color: Color) -> some View {
- HStack(spacing: 12) {
-     Image(systemName: section.systemImage)
-  .font(.body.weight(.semibold))
-  .foregroundStyle(.white)
-  .frame(width: 32, height: 32)
-  .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(color.gradient))
-     Text(section.title)
-     Spacer()
-     Text("\(library.count(for: section))")
-  .foregroundStyle(.secondary)
+/// Row with a custom artwork, a title and a monospaced detail line.
+private struct CollectionRow<Artwork: View>: View {
+    let title: String
+    let detail: String
+    @ViewBuilder let artwork: () -> Artwork
+
+    var body: some View {
+        HStack(spacing: 12) {
+     artwork()
+     VStack(alignment: .leading, spacing: 3) {
+  Text(title).font(.body.weight(.semibold)).lineLimit(1)
+  Text(detail).font(.mono(.caption)).foregroundStyle(Palette.textSecondary)
+     }
  }
- .accessibilityElement(children: .combine)
+ .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -94,23 +114,20 @@ struct PlaylistRow: View {
     var body: some View {
  HStack(spacing: 12) {
      PlaylistMosaicView(urls: playlist.artworkURLs, size: 52)
-     VStack(alignment: .leading, spacing: 2) {
-  Text(playlist.name).lineLimit(1)
-  Text("\(playlist.trackCount) titres")
-      .font(.subheadline)
-      .foregroundStyle(.secondary)
+  .overlay(Rectangle().strokeBorder(Palette.borderSoft, lineWidth: 1))
+     VStack(alignment: .leading, spacing: 3) {
+  Text(playlist.name).font(.body.weight(.semibold)).lineLimit(1)
+  Text("Playlist · \(playlist.trackCount) titres")
+      .font(.mono(.caption))
+      .foregroundStyle(Palette.textSecondary)
      }
  }
- .padding(.vertical, appearance.listDensity.rowPadding)
- .accessibilityElement(children: .combine)
+        .padding(.vertical, appearance.listDensity.rowPadding)
+        .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
-    let environment = AppEnvironment.preview()
     LibraryView()
-        .environment(environment.appearance)
-        .environment(environment.playerViewModel)
- .environment(environment.libraryViewModel)
-        .environment(environment.library)
+        .meloEnvironment(AppEnvironment.preview())
 }

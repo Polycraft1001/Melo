@@ -41,6 +41,8 @@ struct UISmokeTests {
      AnyView(NavigationStack { CollectionDetailView(kind: .album(PreviewData.album), source: environment.source) }),
      AnyView(SearchView()),
      AnyView(LibraryView()),
+     AnyView(ImportPlaylistView()),
+     AnyView(MiniPlayerView()),
      AnyView(SettingsView()),
      AnyView(AddToPlaylistSheet(tracks: PreviewData.tracks)),
  ]
