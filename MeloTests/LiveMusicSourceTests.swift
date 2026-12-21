@@ -49,3 +49,30 @@ struct LiveMusicSourceTests {
  player.stop()
     }
 }
+
+/// Real imports (network). Opt-in like the other live tests.
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["MELO_LIVE_TESTS"] == "1"))
+struct LiveImportTests {
+    let importer = PlaylistImporter(source: YouTubeMusicSource())
+
+    @Test(.timeLimit(.minutes(1)))
+    func spotifyAlbumIsReadAndMatched() async throws {
+        let parsed = try await importer.read(.spotify(kind: "album", id: "4m2880jivSbbyEGAKfITCa"))
+        #expect(parsed.name == "Random Access Memories")
+        #expect(parsed.tracks.count == 13)
+ var good = 0
+        for wanted in parsed.tracks.prefix(4) {
+     let match = await importer.match(wanted)
+     if match.confidence == .good { good += 1 }
+     print("[IMPORT] \(wanted.artist) – \(wanted.title) → \(match.track?.artistName ?? "∅") – \(match.track?.title ?? "∅") (\(String(format: "%.2f", match.score)))")
+        }
+        #expect(good >= 3)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func deezerPlaylistIsRead() async throws {
+        let parsed = try await importer.read(.deezerPlaylist(id: "908622995"))
+        #expect(parsed.tracks.count >= 20)
+ print("[IMPORT] Deezer « \(parsed.name) » : \(parsed.tracks.count) titres")
+    }
+}
