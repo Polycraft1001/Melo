@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "? %@ · %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "? %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "//" : {
+
+    },
+    "// ERREUR" : {
+
+    },
+    "// LIMITES" : {
+
+    },
+    "// SOURCE" : {
+
+    },
     "%@ sur %@" : {
       "localizations" : {
         "fr" : {
@@ -12,6 +34,9 @@
       }
     },
     "%lld" : {
+
+    },
+    "%lld écoutes" : {
 
     },
     "%lld h %lld min" : {
@@ -28,6 +53,32 @@
 
     },
     "%lld titres" : {
+
+    },
+    "%lld titres trouvés sur %lld · %lld sélectionnés" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld titres trouvés sur %2$lld · %3$lld sélectionnés"
+          }
+        }
+      }
+    },
+    "→ %@ · %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "→ %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "× erreur réseau" : {
+
+    },
+    "× introuvable" : {
 
     },
     "À propos" : {
@@ -69,6 +120,9 @@
     "Ambre" : {
 
     },
+    "Analyser" : {
+
+    },
     "Ancré" : {
 
     },
@@ -103,6 +157,12 @@
 
     },
     "Aucun résultat" : {
+
+    },
+    "Aucun titre reconnu. Écris un titre par ligne, par exemple « Daft Punk - One More Time »." : {
+
+    },
+    "Aucune playlist. Crée-en une ou importe-la depuis YouTube, Spotify ou Deezer." : {
 
     },
     "Aujourd'hui" : {
@@ -147,6 +207,9 @@
     "Ce titre n'est pas disponible." : {
 
     },
+    "Cette playlist est vide ou privée." : {
+
+    },
     "Cette playlist est vide. Ajoute des titres depuis la recherche avec un appui long." : {
 
     },
@@ -163,6 +226,12 @@
 
     },
     "Clair" : {
+
+    },
+    "Colle un lien de playlist YouTube, YouTube Music, Spotify ou Deezer, ou une liste de titres (un par ligne, « Artiste - Titre »)." : {
+
+    },
+    "Coller" : {
 
     },
     "Compacte" : {
@@ -186,7 +255,13 @@
     "Couleur fixe dans toute l'app." : {
 
     },
+    "Cramoisi" : {
+
+    },
     "Créer" : {
+
+    },
+    "Créer la playlist (%lld)" : {
 
     },
     "Dégradé" : {
@@ -234,6 +309,9 @@
     "Favoris" : {
 
     },
+    "Fermer" : {
+
+    },
     "Fermer le lecteur" : {
 
     },
@@ -262,6 +340,12 @@
 
     },
     "Hits du moment" : {
+
+    },
+    "https://open.spotify.com/playlist/…" : {
+
+    },
+    "Importer" : {
 
     },
     "Impossible de récupérer le flux audio pour le moment." : {
@@ -306,6 +390,9 @@
     "Lecture aléatoire désactivée" : {
 
     },
+    "Lecture de la playlist" : {
+
+    },
     "Lecture en cours : %@, %@" : {
       "localizations" : {
         "fr" : {
@@ -328,6 +415,9 @@
     "Lire ensuite" : {
 
     },
+    "Liste de titres" : {
+
+    },
     "Lo-fi" : {
 
     },
@@ -335,6 +425,9 @@
 
     },
     "Melo" : {
+
+    },
+    "MELO" : {
 
     },
     "Melo lit la musique en streaming direct : aucun fichier audio n'est téléchargé ni conservé sur ton appareil." : {
@@ -355,7 +448,16 @@
     "Mode" : {
 
     },
+    "Modifier le lien" : {
+
+    },
     "Nom" : {
+
+    },
+    "Nom de la playlist" : {
+
+    },
+    "Nouvelle" : {
 
     },
     "Nouvelle playlist" : {
@@ -394,6 +496,18 @@
     "Playlist" : {
 
     },
+    "Playlist · %lld titres" : {
+
+    },
+    "Playlist Deezer introuvable. Vérifie qu'elle est publique." : {
+
+    },
+    "Playlist importée" : {
+
+    },
+    "Playlist Spotify introuvable. Vérifie qu'elle est publique (les mix personnels comme « Daily Mix » ne sont pas lisibles)." : {
+
+    },
     "Playlists" : {
 
     },
@@ -425,6 +539,9 @@
 
     },
     "Rap français" : {
+
+    },
+    "Recherche sur YouTube Music" : {
 
     },
     "Rechercher" : {
@@ -494,6 +611,12 @@
 
     },
     "Sport" : {
+
+    },
+    "Spotify : playlists et albums publics, 100 premiers titres. Les mix personnels (Daily Mix, Découvertes de la semaine) ne sont pas accessibles. Deezer : playlists publiques." : {
+
+    },
+    "Spotify n'affiche publiquement que les 100 premiers titres : la suite n'a pas pu être lue." : {
 
     },
     "Suivant" : {

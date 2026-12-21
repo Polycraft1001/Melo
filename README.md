@@ -72,7 +72,7 @@ Melo/
 ├─ App/     MeloApp, AppEnvironment (conteneur de dépendances .live()/.preview()), RootView (TabView 4 onglets,
 │    mini-lecteur en safeAreaInset, lecteur en fullScreenCover, extension .meloEnvironment(env))
 ├─ Models/  Track, Artist, Album, Playlist, SearchCategory, SearchResult/SearchItem, StreamInfo, RepeatMode,
-│    AppearanceOptions (thème, accent, fonds, coins, densité…), BrowseCategory (tuiles de genres)
+│    AppearanceOptions (thème, accent, fonds, coins, densité…), BrowseCategory (tuiles de genres, onglet Rechercher)
 ├─ Services/
 │  ├─ MusicSource/ MusicSourceService (protocole), YouTubeMusicSource, InnerTubeClient, InnerTubeParser, JSONNode,
 │  │        InnerTubeStreamResolver (HLS VISIONOS, rapide) + VisitorDataProvider,
@@ -101,6 +101,8 @@ Choisi par l'utilisateur après une refonte « Spotify » qu'il n'a pas aimée. 
 - Modificateurs et composants : `.meloPanel(highlighted:)`, `.meloListStyle()`, `.meloRow()`, `SelectionBar` (barre rouge à gauche du titre en cours), `MeloButtonStyle` (principal ou secondaire), `BigPlayButton`, `Chip`, `ArtworkCard`, `SymbolArtwork` / `LikedArtwork` / `HistoryArtwork`, `BrowseGrid`, `LoadingDots`, `ScanningBar`.
 - Valeurs par défaut : thème sombre, accent `.crimson`, pochettes carrées. Les anciens accents (vert, etc.) restent dans les réglages.
 - **Écrans encore à passer au nouveau style** : `FullPlayerView`, `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `AboutView`. Ils utilisent la palette, mais pas encore les bordures et la typographie.
+- **Barre d'onglets** (`App/RootView.swift`) : sur iOS 26.1 et plus, `TabView` avec l'API `Tab`, donc **Liquid Glass** natif. L'onglet Rechercher utilise `role: .search` (bulle de verre séparée à droite), la barre se réduit quand on fait défiler vers le bas (`tabBarMinimizeBehavior(.onScrollDown)`) et le mini-lecteur devient l'accessoire de verre au-dessus de la barre (`tabViewBottomAccessory(isEnabled:)`, vue `MiniPlayerAccessory`, version compacte quand la barre est réduite). Sur iOS 17 à 26.0, l'ancienne barre reste en place, avec `MiniPlayerView` épinglé au-dessus. Le seuil est 26.1 parce que `isEnabled:` n'existe pas en 26.0 (sans lui, une capsule vide resterait affichée sans lecture en cours).
+- **Accueil** (`HomeView` + `HomeViewModel`) : construit uniquement à partir des écoutes, sans grille de genres. Il contient la carte « Reprendre » (dernier titre), les raccourcis (6 au maximum), « Tes artistes » (classement selon l'historique et les likes, artiste principal sans les « feat. » ; un appui lance un mix aléatoire de ses titres), « Parce que tu écoutes X » (recherche des titres des 2 artistes les plus écoutés, en excluant ceux déjà entendus, rechargée si le top change ou par un tirer-pour-rafraîchir), puis Incontournables, Récents et Playlists. Au premier lancement, deux boutons proposent Rechercher et Importer. `BrowseGrid` sert encore dans l'onglet Rechercher.
 - Guide UI : skill `ui-ux-pro-max` (checklist `references/pro-rules.md`).
 
 ## Pièges connus (à lire avant de modifier)
