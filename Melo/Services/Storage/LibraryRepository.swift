@@ -89,6 +89,31 @@ final class LibraryRepository {
  reloadPlaylists()
     }
 
+    /// Adds only the tracks not already in the playlist (nor repeated in `tracks`).
+    /// Returns how many were added.
+    @discardableResult
+    func addMissing(_ tracks: [Track], to playlist: StoredPlaylist) -> Int {
+        var known = Set(playlist.entries.map(\.trackID))
+        let missing = tracks.filter { known.insert($0.id).inserted }
+        add(missing, to: playlist)
+ return missing.count
+    }
+
+    /// Entries that repeat an earlier track of the playlist (same YouTube id), in playlist order.
+    func duplicateEntries(in playlist: StoredPlaylist) -> [PlaylistEntry] {
+        var seen = Set<String>()
+        return playlist.sortedEntries.filter { !seen.insert($0.trackID).inserted }
+    }
+
+    /// Removes repeated tracks, keeping the first occurrence. Returns how many were removed.
+    @discardableResult
+    func removeDuplicates(in playlist: StoredPlaylist) -> Int {
+        let duplicates = duplicateEntries(in: playlist)
+        guard !duplicates.isEmpty else { return 0 }
+ removeEntries(duplicates, from: playlist)
+        return duplicates.count
+    }
+
     func removeEntries(_ entries: [PlaylistEntry], from playlist: StoredPlaylist) {
         let ids = Set(entries.map(\.persistentModelID))
         for entry in playlist.entries where ids.contains(entry.persistentModelID) {

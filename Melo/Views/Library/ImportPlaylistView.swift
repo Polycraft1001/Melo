@@ -159,10 +159,20 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
     private var previewStep: some View {
         VStack(spacing: 0) {
      VStack(alignment: .leading, spacing: 10) {
-  TextField("Nom de la playlist", text: $viewModel.playlistName)
-      .font(.headline)
-      .padding(10)
-      .meloPanel(fill: Palette.field)
+  Picker("Destination", selection: $viewModel.targetPlaylistID) {
+      Text("Nouvelle playlist").tag(UUID?.none)
+      ForEach(viewModel.existingPlaylists, id: \.playlistID) { playlist in
+   Text(playlist.name).tag(UUID?.some(playlist.playlistID))
+      }
+  }
+  .pickerStyle(.menu)
+  .tint(Palette.accent)
+  if viewModel.targetPlaylistID == nil {
+      TextField("Nom de la playlist", text: $viewModel.playlistName)
+   .font(.headline)
+   .padding(10)
+   .meloPanel(fill: Palette.field)
+  }
   Text("\(viewModel.foundCount) titres trouvés sur \(viewModel.matches.count) · \(viewModel.selectedTracks.count) sélectionnés")
       .font(.mono(.caption))
       .foregroundStyle(Palette.textSecondary)
@@ -179,12 +189,22 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
      Button {
   if viewModel.save() != nil { close() }
      } label: {
-  Text("Créer la playlist (\(viewModel.selectedTracks.count))").frame(maxWidth: .infinity)
+  Text(saveTitle).frame(maxWidth: .infinity)
      }
      .buttonStyle(MeloButtonStyle())
-     .disabled(viewModel.selectedTracks.isEmpty)
+     .disabled(viewModel.targetPlaylistID == nil ? viewModel.selectedTracks.isEmpty : viewModel.newTrackCount == 0)
      .padding(16)
  }
+    }
+
+    private var saveTitle: String {
+        guard viewModel.targetPlaylistID != nil else {
+     return String(localized: "Créer la playlist (\(viewModel.selectedTracks.count))")
+        }
+ let skipped = viewModel.selectedTracks.count - viewModel.newTrackCount
+        return skipped > 0
+     ? String(localized: "Ajouter \(viewModel.newTrackCount) titres (\(skipped) déjà présents)")
+     : String(localized: "Ajouter \(viewModel.newTrackCount) titres")
     }
 
     private var matchList: some View {

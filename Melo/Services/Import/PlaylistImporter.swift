@@ -270,9 +270,31 @@ final class ImportViewModel {
         return try await importer.candidates(for: match.wanted, query: query)
     }
 
-    /// Saves the selected tracks as a new local playlist.
+    /// `nil`: create a new playlist; otherwise add to this existing one (tracks already in it are skipped).
+    var targetPlaylistID: UUID?
+    var existingPlaylists: [StoredPlaylist] { library.playlists }
+    private var targetPlaylist: StoredPlaylist? {
+        targetPlaylistID.flatMap { id in library.playlists.first { $0.playlistID == id } }
+    }
+    /// Selected tracks that the target playlist does not contain yet.
+    var newTrackCount: Int {
+ guard let playlist = targetPlaylist else { return selectedTracks.count }
+        var known = Set(playlist.entries.map(\.trackID))
+ return selectedTracks.filter { known.insert($0.id).inserted }.count
+    }
+
+    /// Saves the selected tracks as a new local playlist, or adds the missing ones to the target playlist.
     @discardableResult
     func save() -> StoredPlaylist? {
+ guard !selectedTracks.isEmpty else { return nil }
+        if let playlist = targetPlaylist {
+     library.addMissing(selectedTracks, to: playlist)
+     return playlist
+        }
+        return createPlaylist()
+    }
+
+    private func createPlaylist() -> StoredPlaylist? {
  let tracks = selectedTracks
         guard !tracks.isEmpty else { return nil }
         let name = playlistName.trimmingCharacters(in: .whitespacesAndNewlines)
