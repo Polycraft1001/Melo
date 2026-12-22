@@ -20,7 +20,7 @@ struct LyricsView: View {
  NavigationStack {
      content
   .frame(maxWidth: .infinity, maxHeight: .infinity)
-  .background(Palette.background)
+  .background { ThemeBackground() }
   .navigationTitle(player.track?.title ?? String(localized: "Paroles"))
   .navigationBarTitleDisplayMode(.inline)
   .toolbar {

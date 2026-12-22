@@ -5,6 +5,15 @@ import Observation
 @MainActor
 @Observable
 final class AppearanceSettings {
+    /// Complete visual theme. Use `apply(_:)` to change it.
+    private(set) var skin: AppSkin {
+        didSet {
+     store(skin.rawValue, .skin)
+            ThemeStore.shared.skin = skin
+     Theme.applyNavigationBarFonts()
+        }
+    }
+    /// Light/dark mode.
     var theme: AppTheme { didSet { store(theme.rawValue, .theme) } }
     var accent: AccentChoice { didSet { store(accent.rawValue, .accent) } }
     var playerBackground: PlayerBackgroundStyle { didSet { store(playerBackground.rawValue, .playerBackground) } }
@@ -29,6 +38,7 @@ final class AppearanceSettings {
     @ObservationIgnored private let defaults: UserDefaults
 
     private enum Key: String {
+        case skin = "appearance.skin"
         case theme = "appearance.theme"
  case accent = "appearance.accent"
         case playerBackground = "appearance.playerBackground"
@@ -40,20 +50,37 @@ final class AppearanceSettings {
 
     init(defaults: UserDefaults = .standard) {
  self.defaults = defaults
- theme = Self.load(defaults, .theme) ?? .dark
- accent = Self.load(defaults, .accent) ?? .melon
-        playerBackground = Self.load(defaults, .playerBackground) ?? .gradient
-        artworkCorners = Self.load(defaults, .artworkCorners) ?? .rounded
+        // First launch with themes: colors and shapes chosen for the old design no longer apply.
+        if defaults.string(forKey: Key.skin.rawValue) == nil {
+     for key in [Key.accent, .artworkCorners, .playerBackground] { defaults.removeObject(forKey: key.rawValue) }
+            defaults.set(AppSkin.vinyl.rawValue, forKey: Key.skin.rawValue)
+        }
+        let skin: AppSkin = Self.load(defaults, .skin) ?? .vinyl
+        self.skin = skin
+ theme = Self.load(defaults, .theme) ?? skin.preferredMode
+ accent = Self.load(defaults, .accent) ?? .theme
+        playerBackground = Self.load(defaults, .playerBackground) ?? .theme
+        artworkCorners = Self.load(defaults, .artworkCorners) ?? .theme
  listDensity = Self.load(defaults, .listDensity) ?? .comfortable
         miniPlayerStyle = Self.load(defaults, .miniPlayerStyle) ?? .floating
         hapticsEnabled = defaults.object(forKey: Key.haptics.rawValue) as? Bool ?? true
+        ThemeStore.shared.skin = skin
+ Theme.applyNavigationBarFonts()
     }
 
+    /// Switches theme, with the mode, accent and shapes it was designed for.
+    func apply(_ skin: AppSkin) {
+        self.skin = skin
+        theme = skin.preferredMode
+        accent = .theme
+ playerBackground = .theme
+ artworkCorners = .theme
+        SharedTheme.save(skin.rawValue)
+    }
+
+    /// Default options of the current theme.
     func reset() {
-        theme = .dark
- accent = .melon
-        playerBackground = .gradient
-        artworkCorners = .rounded
+        apply(skin)
         listDensity = .comfortable
         miniPlayerStyle = .floating
  hapticsEnabled = true

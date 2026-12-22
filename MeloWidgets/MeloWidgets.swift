@@ -11,11 +11,25 @@ struct MeloWidgetsBundle: WidgetBundle {
     }
 }
 
-// MARK: - Palette (melon identity, same values as the app)
+// MARK: - Palette (dark colors of the theme chosen in the app)
 
 private enum WidgetPalette {
-    static let background = Color(red: 12 / 255, green: 23 / 255, blue: 18 / 255)
-    static let accent = Color(red: 1, green: 150 / 255, blue: 100 / 255)
+    static var background: Color {
+ switch SharedTheme.current {
+        case "poster": Color(red: 20 / 255, green: 20 / 255, blue: 20 / 255)
+ case "arcade": Color(red: 8 / 255, green: 6 / 255, blue: 26 / 255)
+ case "aurora": Color(red: 10 / 255, green: 18 / 255, blue: 36 / 255)
+        default: Color(red: 26 / 255, green: 18 / 255, blue: 13 / 255)
+        }
+    }
+    static var accent: Color {
+ switch SharedTheme.current {
+        case "poster": Color(red: 1, green: 106 / 255, blue: 85 / 255)
+ case "arcade": Color(red: 1, green: 92 / 255, blue: 200 / 255)
+        case "aurora": Color(red: 143 / 255, green: 240 / 255, blue: 208 / 255)
+        default: Color(red: 233 / 255, green: 162 / 255, blue: 59 / 255)
+ }
+    }
     static let secondary = Color.white.opacity(0.6)
 }
 

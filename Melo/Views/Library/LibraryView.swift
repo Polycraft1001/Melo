@@ -79,6 +79,7 @@ struct LibraryView: View {
      .meloListStyle()
      .navigationTitle("Bibliothèque")
      .navigationDestination(for: StoredPlaylist.self) { LocalPlaylistView(playlist: $0) }
+  .musicDestinations()
      .sheet(isPresented: $isImporting) {
   ImportPlaylistView().meloEnvironment(environment)
      }

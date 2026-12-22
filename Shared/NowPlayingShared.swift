@@ -1,6 +1,7 @@
 import ActivityKit
 import AppIntents
 import Foundation
+import WidgetKit
 
 /// Shared by the app and the widget extension: Live Activity model, intents and app-group store.
 
@@ -14,6 +15,20 @@ struct NowPlayingAttributes: ActivityAttributes {
         var startedAt: Date
         var elapsed: Double
         var duration: Double?
+    }
+}
+
+/// Theme chosen in the app (`AppSkin` raw value), read by the widgets.
+enum SharedTheme {
+    private static let key = "widget.theme"
+
+    static var current: String {
+ UserDefaults(suiteName: WidgetTrack.appGroup)?.string(forKey: key) ?? "vinyl"
+    }
+
+    static func save(_ theme: String) {
+        UserDefaults(suiteName: WidgetTrack.appGroup)?.set(theme, forKey: key)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }
 

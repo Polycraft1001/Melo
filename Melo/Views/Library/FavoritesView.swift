@@ -29,7 +29,7 @@ library.library.setFavorite(track, false)
   .searchable(text: $library.favoritesFilter, prompt: Text("Filtrer les favoris"))
      }
  }
- .background(Palette.background)
+ .background { ThemeBackground() }
  .navigationTitle("Favoris")
     }
 }

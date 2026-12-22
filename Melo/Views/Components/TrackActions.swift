@@ -10,6 +10,7 @@ struct TrackActions: ViewModifier {
     @Environment(LibraryRepository.self) private var library
     @Environment(AppEnvironment.self) private var environment
     @State private var isPickingPlaylist = false
+    @State private var artistRoute: ArtistRoute?
 
     func body(content: Content) -> some View {
  content
@@ -41,7 +42,8 @@ struct TrackActions: ViewModifier {
      }
      .sheet(isPresented: $isPickingPlaylist) {
   AddToPlaylistSheet(tracks: [track]).meloEnvironment(environment)
-     }
+        }
+        .sheet(item: $artistRoute) { ArtistSheet(route: $0).meloEnvironment(environment) }
     }
 
     @ViewBuilder private var menuItems: some View {
@@ -50,6 +52,9 @@ struct TrackActions: ViewModifier {
  } label: {
      Label("Lancer la radio", systemImage: "dot.radiowaves.left.and.right")
  }
+        if let route = ArtistRoute(track) {
+            Button { artistRoute = route } label: { Label("Voir l'artiste", systemImage: "person.crop.circle") }
+        }
  Button {
      player.playNext(track)
  } label: {

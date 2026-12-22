@@ -20,7 +20,9 @@ struct SettingsView: View {
    .listRowBackground(Color.clear)
   }
 
-  Section("Thème") {
+  Section("Thème") { SkinPicker() }
+
+  Section("Couleurs") {
       Picker("Mode", selection: $appearance.theme) {
    ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
       }
@@ -88,7 +90,7 @@ Text(playback.fadeDuration == 0 ? String(localized: "Désactivé") : String(loca
   .listRowBackground(Palette.surface)
      }
      .scrollContentBackground(.hidden)
-     .background(Palette.background)
+     .background { ThemeBackground() }
      .navigationTitle("Réglages")
      .confirmationDialog("Réinitialiser l'apparence ?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
   Button("Réinitialiser", role: .destructive) {

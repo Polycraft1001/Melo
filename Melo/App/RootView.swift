@@ -18,7 +18,8 @@ struct RootView: View {
  @Bindable var player = player
  @Bindable var environment = environment
  tabs
- .tint(appearance.resolvedAccent)
+        .id(appearance.skin) // rebuilds the bars, whose fonts are set by UIKit
+        .tint(appearance.resolvedAccent)
  .preferredColorScheme(appearance.theme.colorScheme)
  .animation(.spring(response: 0.4, dampingFraction: 0.85), value: player.hasTrack)
  .fullScreenCover(isPresented: $player.isFullPlayerPresented) {

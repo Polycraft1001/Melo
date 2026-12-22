@@ -8,6 +8,7 @@ struct FullPlayerView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var dragOffset: CGFloat = 0
     @State private var isShowingLyrics = false
+    @State private var artistRoute: ArtistRoute?
 
     var body: some View {
  @Bindable var player = player
@@ -20,7 +21,10 @@ struct FullPlayerView: View {
   Spacer(minLength: 16)
   VStack(spacing: dynamicTypeSize.isAccessibilitySize ? 16 : 24) {
       titleRow
-      PlaybackTimes()
+      VStack(spacing: 0) {
+   ThemeScrubber()
+   PlaybackTimes()
+      }
       transportControls
       secondaryControls
   }
@@ -34,6 +38,7 @@ struct FullPlayerView: View {
  .tint(appearance.playerBackground.forcesDarkScheme ? .white : appearance.resolvedAccent)
  .offset(y: dragOffset)
  .gesture(dismissGesture)
+ .sheet(item: $artistRoute) { ArtistSheet(route: $0).meloEnvironment(environment) }
  .sheet(isPresented: $isShowingLyrics) {
      LyricsView().meloEnvironment(environment)
  }
@@ -91,9 +96,7 @@ struct FullPlayerView: View {
     }
 
     private func artwork(size: CGFloat) -> some View {
- ArtworkView(url: player.track?.artworkURL, size: size * (MelonRing.coverRatio - 0.02), cornerStyle: .circle)
-     .scaleEffect(player.isPlaying ? 1 : 0.92)
-     .animation(.spring(response: 0.45, dampingFraction: 0.75), value: player.isPlaying)
+ PlayerStage(size: size)
      .id(player.track?.id)
      .transition(.opacity)
      .gesture(DragGesture(minimumDistance: 30).onEnded { value in
@@ -103,20 +106,23 @@ struct FullPlayerView: View {
      })
      .accessibilityAction(named: Text("Suivant")) { player.next() }
      .accessibilityAction(named: Text("Précédent")) { player.previous() }
-     .frame(width: size, height: size)
-     .overlay { MelonRing(size: size) }
+     
     }
 
     private var titleRow: some View {
  HStack(alignment: .center, spacing: 12) {
      VStack(alignment: .leading, spacing: 4) {
   Text(player.track?.title ?? "")
-      .font(.melo(.title2, weight: .heavy))
+      .meloHeading(.title2)
       .lineLimit(2)
-  Text(player.track?.artistName ?? "")
-      .font(.title3)
-      .foregroundStyle(.secondary)
-      .lineLimit(1)
+  Button { artistRoute = player.track.flatMap { ArtistRoute($0) } } label: {
+      Text(player.track?.artistName ?? "")
+   .font(.melo(.title3))
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+  }
+         .buttonStyle(.plain)
+  .accessibilityHint(Text("Ouvre la page de l'artiste"))
   if let error = player.errorMessage {
       Label(error, systemImage: "exclamationmark.triangle.fill")
    .font(.footnote)
@@ -150,7 +156,7 @@ struct FullPlayerView: View {
      Button { player.togglePlayPause() } label: {
   ZStack {
       // Same look as BigPlayButton.
-      Circle().fill(Palette.accentDeep).frame(width: 76, height: 76)
+      Theme.skin.playShape.fill(Palette.accentDeep).frame(width: 76, height: 76)
       if player.isLoading && !player.isPlaying {
    ProgressView().tint(Palette.onAccent).controlSize(.large)
       } else {
@@ -220,7 +226,7 @@ struct FullPlayerView: View {
   .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
   .frame(width: 44, height: 44)
   .background {
-      if isOn { Circle().fill(Color.primary.opacity(0.14)) }
+      if isOn { Theme.skin.controlShape.fill(Color.primary.opacity(0.14)) }
   }
   .contentTransition(.symbolEffect(.replace))
  }
@@ -245,7 +251,7 @@ struct FullPlayerView: View {
     }
 }
 
-/// Elapsed and remaining time. The ring around the cover handles seeking.
+/// Elapsed and remaining time. `ThemeScrubber` handles seeking.
 private struct PlaybackTimes: View {
     @Environment(PlayerViewModel.self) private var player
 
@@ -258,7 +264,7 @@ private struct PlaybackTimes: View {
  .font(.melo(.footnote, weight: .semibold))
         .monospacedDigit()
         .foregroundStyle(.secondary)
-        .accessibilityHidden(true) // already spoken by the ring
+        .accessibilityHidden(true) // already spoken by the seek bar
     }
 }
 
@@ -283,8 +289,10 @@ private struct PlayerBackground: View {
       LinearGradient(colors: [appearance.playerColor, appearance.playerColor.opacity(0.15)],
        startPoint: .top, endPoint: .bottom)
   }
+     case .theme:
+  ThemeBackground()
      case .plain:
-  Palette.playerBase
+  Palette.background
      }
  }
  .ignoresSafeArea()

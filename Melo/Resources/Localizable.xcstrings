@@ -11,25 +11,17 @@
         }
       }
     },
-    "//" : {
-
+    "« %@ » : %lld titres trouvés sur %lld. Ouvre Melo pour vérifier et enregistrer." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "« %1$@ » : %2$lld titres trouvés sur %3$lld. Ouvre Melo pour vérifier et enregistrer."
+          }
+        }
+      }
     },
-    "// EN COURS" : {
-
-    },
-    "// ERREUR" : {
-
-    },
-    "// LIMITES" : {
-
-    },
-    "// POUR COMMENCER" : {
-
-    },
-    "// REPRENDRE" : {
-
-    },
-    "// SOURCE" : {
+    "%@ restantes" : {
 
     },
     "%@ sur %@" : {
@@ -45,7 +37,13 @@
     "%lld" : {
 
     },
+    "%lld déjà connus (sans recherche)" : {
+
+    },
     "%lld écoutes" : {
+
+    },
+    "%lld h" : {
 
     },
     "%lld h %lld min" : {
@@ -61,7 +59,13 @@
     "%lld min" : {
 
     },
+    "%lld s" : {
+
+    },
     "%lld titres" : {
+
+    },
+    "%lld titres en double ont été retirés (la première occurrence est gardée)." : {
 
     },
     "%lld titres trouvés sur %lld · %lld sélectionnés" : {
@@ -90,6 +94,24 @@
     "× introuvable" : {
 
     },
+    "×%lld" : {
+
+    },
+    "0 h" : {
+
+    },
+    "7 jours" : {
+
+    },
+    "12 h" : {
+
+    },
+    "23 h" : {
+
+    },
+    "30 jours" : {
+
+    },
     "À propos" : {
 
     },
@@ -107,6 +129,22 @@
     },
     "AirPlay" : {
 
+    },
+    "Ajout récent" : {
+
+    },
+    "Ajouter %lld titres" : {
+
+    },
+    "Ajouter %lld titres (%lld déjà présents)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ajouter %1$lld titres (%2$lld déjà présents)"
+          }
+        }
+      }
     },
     "Ajouter à la file" : {
 
@@ -156,7 +194,13 @@
     "Artiste" : {
 
     },
+    "artistes" : {
+
+    },
     "Artistes" : {
+
+    },
+    "Aucun doublon" : {
 
     },
     "Aucun favori" : {
@@ -168,7 +212,19 @@
     "Aucun résultat" : {
 
     },
+    "Aucun résultat." : {
+
+    },
+    "Aucun titre ne correspond à « %@ »." : {
+
+    },
     "Aucun titre reconnu. Écris un titre par ligne, par exemple « Daft Punk - One More Time »." : {
+
+    },
+    "Aucune écoute sur cette période." : {
+
+    },
+    "Aucune parole trouvée pour ce titre." : {
 
     },
     "Aucune playlist. Crée-en une ou importe-la depuis YouTube, Spotify ou Deezer." : {
@@ -178,6 +234,9 @@
 
     },
     "Automatique" : {
+
+    },
+    "Autre recherche" : {
 
     },
     "Avertissement" : {
@@ -216,6 +275,9 @@
     "Ce titre n'est pas disponible." : {
 
     },
+    "Cette année" : {
+
+    },
     "Cette playlist est vide ou privée." : {
 
     },
@@ -231,7 +293,16 @@
     "Cherche un titre ou importe une playlist Spotify, Deezer ou YouTube. Ton accueil se construira ensuite à partir de ce que tu écoutes." : {
 
     },
+    "Chercher dans la playlist" : {
+
+    },
     "Chill" : {
+
+    },
+    "Choisir le titre" : {
+
+    },
+    "Choisir un autre titre" : {
 
     },
     "Clair" : {
@@ -273,16 +344,43 @@
     "Créer la playlist (%lld)" : {
 
     },
+    "CSV" : {
+
+    },
+    "d'écoute (estimé)" : {
+
+    },
     "Dégradé" : {
 
     },
     "Densité des listes" : {
 
     },
+    "Désactivé" : {
+
+    },
+    "Désactiver" : {
+
+    },
+    "Destination" : {
+
+    },
     "Données" : {
 
     },
+    "Données d'écoute" : {
+
+    },
+    "Doublons retirés" : {
+
+    },
+    "Durée" : {
+
+    },
     "E" : {
+
+    },
+    "écoutes" : {
 
     },
     "Écoutés récemment" : {
@@ -303,16 +401,25 @@
     "Électro" : {
 
     },
+    "En cours" : {
+
+    },
     "En lecture" : {
 
     },
     "Enregistrer dans une playlist" : {
 
     },
+    "Erreur" : {
+
+    },
     "Essaie avec d'autres mots ou un autre filtre." : {
 
     },
     "Explicite" : {
+
+    },
+    "Exporter" : {
 
     },
     "Favoris" : {
@@ -330,13 +437,25 @@
     "Filtrer les favoris" : {
 
     },
+    "Fin du titre" : {
+
+    },
     "Flottant" : {
 
     },
     "Fond du lecteur" : {
 
     },
+    "Fondu entre les titres" : {
+
+    },
     "Graphite" : {
+
+    },
+    "heure préférée" : {
+
+    },
+    "Heures d'écoute" : {
 
     },
     "Hier" : {
@@ -354,7 +473,13 @@
     "https://open.spotify.com/playlist/…" : {
 
     },
+    "Import terminé" : {
+
+    },
     "Importer" : {
+
+    },
+    "Impossible de charger les paroles. Vérifie ta connexion." : {
 
     },
     "Impossible de récupérer le flux audio pour le moment." : {
@@ -378,10 +503,19 @@
     "La couleur s'adapte à la pochette du titre en cours." : {
 
     },
+    "La normalisation baisse les titres plus forts que la référence de YouTube (-14 LUFS). Le fondu baisse le son à la fin d'un titre et le remonte au début du suivant." : {
+
+    },
+    "La recherche a échoué. Vérifie ta connexion." : {
+
+    },
     "La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire." : {
 
     },
     "Lance un mix de cet artiste" : {
+
+    },
+    "Lancer la radio" : {
 
     },
     "Le serveur met trop de temps à répondre." : {
@@ -391,6 +525,9 @@
 
     },
     "Lecture" : {
+
+    },
+    "Lecture / pause" : {
 
     },
     "Lecture aléatoire" : {
@@ -424,6 +561,12 @@
     "Les titres ne sont pas supprimés de tes favoris." : {
 
     },
+    "Lien YouTube Music" : {
+
+    },
+    "Limites" : {
+
+    },
     "Lire ensuite" : {
 
     },
@@ -439,13 +582,13 @@
     "Melo" : {
 
     },
-    "MELO" : {
-
-    },
     "Melo lit la musique en streaming direct : aucun fichier audio n'est téléchargé ni conservé sur ton appareil." : {
 
     },
     "Melo n'est pas affilié à YouTube, YouTube Music ni Google. Les contenus appartiennent à leurs ayants droit respectifs." : {
+
+    },
+    "Melon" : {
 
     },
     "Menthe" : {
@@ -455,6 +598,12 @@
 
     },
     "Mini-lecteur" : {
+
+    },
+    "Minuterie (active)" : {
+
+    },
+    "Minuterie de veille" : {
 
     },
     "Mix" : {
@@ -472,6 +621,9 @@
     "Nom de la playlist" : {
 
     },
+    "Normaliser le volume" : {
+
+    },
     "Nouvelle" : {
 
     },
@@ -487,6 +639,12 @@
     "Options de la playlist" : {
 
     },
+    "Ordre de la playlist" : {
+
+    },
+    "Oublier les correspondances d'import" : {
+
+    },
     "Oups" : {
 
     },
@@ -499,6 +657,15 @@
     "Parcourir tout" : {
 
     },
+    "Paroles" : {
+
+    },
+    "Paroles non synchronisées · LRCLIB" : {
+
+    },
+    "Paroles synchronisées · LRCLIB" : {
+
+    },
     "Partager" : {
 
     },
@@ -506,6 +673,9 @@
 
     },
     "Pause" : {
+
+    },
+    "Période" : {
 
     },
     "Playlist" : {
@@ -535,6 +705,9 @@
     "Plus d'options" : {
 
     },
+    "plus longue série" : {
+
+    },
     "Pochette" : {
 
     },
@@ -560,6 +733,15 @@
 
     },
     "Rap français" : {
+
+    },
+    "Récap" : {
+
+    },
+    "Récap d'écoute" : {
+
+    },
+    "Recherché : %@" : {
 
     },
     "Recherche de nouveautés" : {
@@ -598,6 +780,9 @@
     "Réorganiser" : {
 
     },
+    "Répartition des écoutes par heure" : {
+
+    },
     "Répéter la file" : {
 
     },
@@ -607,6 +792,9 @@
     "Répétition désactivée" : {
 
     },
+    "Reprendre" : {
+
+    },
     "Retirer de l'historique" : {
 
     },
@@ -614,6 +802,9 @@
 
     },
     "Retirer des favoris" : {
+
+    },
+    "Retirer les doublons (%lld)" : {
 
     },
     "Retours haptiques" : {
@@ -632,6 +823,9 @@
 
     },
     "Sombre" : {
+
+    },
+    "Source" : {
 
     },
     "Sport" : {
@@ -658,7 +852,28 @@
     "Supprimer la playlist" : {
 
     },
+    "Supprimer les téléchargements" : {
+
+    },
+    "Synchroniser" : {
+
+    },
+    "Synchroniser avec la source" : {
+
+    },
     "Ta musique, en streaming, sans téléchargement." : {
+
+    },
+    "Téléchargé" : {
+
+    },
+    "Téléchargement en cours" : {
+
+    },
+    "Télécharger (hors ligne)" : {
+
+    },
+    "Télécharger le reste (%lld)" : {
 
     },
     "Tes artistes" : {
@@ -673,22 +888,46 @@
     "Tes playlists" : {
 
     },
+    "Texte (Artiste - Titre)" : {
+
+    },
     "Thème" : {
 
     },
     "Titre" : {
 
     },
+    "Titre instrumental." : {
+
+    },
+    "Titre suivant" : {
+
+    },
     "Titres" : {
 
     },
+    "titres différents" : {
+
+    },
     "Titres likés" : {
+
+    },
+    "Top artistes" : {
+
+    },
+    "Top titres" : {
+
+    },
+    "Top titres, artistes, heures" : {
 
     },
     "Tout" : {
 
     },
     "Tout voir" : {
+
+    },
+    "Trier" : {
 
     },
     "Trop de requêtes. Réessaie dans quelques instants." : {
@@ -713,6 +952,9 @@
 
     },
     "Violet" : {
+
+    },
+    "YouTube Music refuse la version du client utilisée par Melo. Mets Melo à jour (nouvelle version dans SideStore) ; la lecture des titres en cache peut encore marcher." : {
 
     },
     "YouTubeKit" : {

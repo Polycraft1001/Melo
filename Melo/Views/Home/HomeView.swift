@@ -36,9 +36,10 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
   }
   .padding(.bottom, 24)
      }
-     .background(Palette.background)
+     .background { ThemeBackground() }
      .toolbar(.hidden, for: .navigationBar)
      .navigationDestination(for: StoredPlaylist.self) { LocalPlaylistView(playlist: $0) }
+         .musicDestinations()
      .task(id: home.topArtists.prefix(2).map(\.name)) { await home.loadDiscoveries() }
      .refreshable { await home.loadDiscoveries(force: true) }
      .sheet(isPresented: $isImporting) {
@@ -62,7 +63,7 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
     /// First launch: two clear ways to get started instead of an empty page.
     private var welcome: some View {
  VStack(alignment: .leading, spacing: 12) {
-     MelonSlice(size: 96)
+     ThemeEmblem(size: 96)
      Text("Bienvenue sur Melo")
          .meloHeading(.title2)
      Text("Cherche un titre ou importe une playlist Spotify, Deezer ou YouTube. Ton accueil se construira ensuite à partir de ce que tu écoutes.")
@@ -104,7 +105,7 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
       .lineLimit(1)
      }
      .frame(maxWidth: .infinity, alignment: .leading)
-     .padding(.trailing, 22) // keeps the text off the slice
+     
      BigPlayButton(isPlaying: isCurrent && player.isPlaying, size: 48) {
   if isCurrent {
       player.togglePlayPause()
@@ -115,8 +116,7 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
      }
  }
         .padding(12)
- // The play button sits at the heart of a melon slice cut by the card edge.
-        .background(alignment: .trailing) { MelonSlice(size: 120).offset(x: 24) }
+ .background(alignment: .trailing) { ThemeEmblem(size: 130).opacity(0.16).offset(x: 20) }
         .meloPanel()
         .padding(.horizontal, 16)
         .trackActions(track)
@@ -161,15 +161,15 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
         }
     }
 
-    /// Most listened artists. Tap: shuffles a fresh mix of their songs.
+    /// Most listened artists. Tap: artist page. Long press: fresh mix of their songs.
     private var artistsShelf: some View {
         VStack(alignment: .leading, spacing: 12) {
      SectionHeader(title: "Tes artistes")
      ScrollView(.horizontal, showsIndicators: false) {
   LazyHStack(alignment: .top, spacing: 14) {
       ForEach(home.topArtists) { artist in
-   Button { playMix(of: artist.name) } label: {
-       ArtworkCard(title: artist.name, subtitle: String(localized: "Mix"),
+   NavigationLink(value: ArtistRoute(artistID: nil, name: artist.name)) {
+       ArtworkCard(title: artist.name, subtitle: String(localized: "Artiste"),
      artworkURL: artist.artworkURL, size: 104, circular: true)
     .overlay(alignment: .top) {
  if loadingArtist == artist.name {
@@ -181,8 +181,9 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
     }
    }
    .buttonStyle(PressableButtonStyle())
-   .disabled(loadingArtist != nil)
-   .accessibilityHint(Text("Lance un mix de cet artiste"))
+   .contextMenu {
+       Button { playMix(of: artist.name) } label: { Label("Lancer un mix", systemImage: "shuffle") }
+   }
       }
   }
   .padding(.horizontal, 16)
@@ -269,7 +270,7 @@ private struct ShortcutTile<Artwork: View>: View {
      Spacer(minLength: 0)
         }
  .frame(height: 56)
- .meloPanel(highlighted: isCurrent, radius: Radius.tile)
+ .meloPanel(highlighted: isCurrent, shape: Theme.skin.tileShape)
  .accessibilityElement(children: .combine)
     }
 }

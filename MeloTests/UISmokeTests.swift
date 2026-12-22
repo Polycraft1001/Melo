@@ -48,6 +48,8 @@ struct UISmokeTests {
      AnyView(ImportPlaylistView()),
      AnyView(MiniPlayerView()),
      AnyView(SettingsView()),
+     AnyView(ArtistSheet(route: ArtistRoute(PreviewData.artist))),
+     AnyView(SkinPicker()),
      AnyView(AddToPlaylistSheet(tracks: PreviewData.tracks)),
  ]
  for screen in screens {

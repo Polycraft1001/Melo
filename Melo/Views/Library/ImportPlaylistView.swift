@@ -17,7 +17,7 @@ struct ImportPlaylistView: View {
       ImportContent(viewModel: viewModel) { dismiss() }
   }
      }
-     .background(Palette.background)
+     .background { ThemeBackground() }
             .navigationTitle(syncing == nil ? "Importer" : "Synchroniser")
      .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -106,7 +106,7 @@ private struct ImportContent: View {
    Label {
 Text(name).font(.melo(.caption, weight: .semibold))
    } icon: {
-       SeedShape().fill(Palette.accent).frame(width: 6, height: 11)
+       ThemeMark().fill(Palette.accent).frame(width: 6, height: 11)
    }
    .foregroundStyle(Palette.accent)
       }
@@ -264,7 +264,7 @@ private struct ReplaceMatchSheet: View {
   .padding(16)
   content
      }
-     .background(Palette.background)
+     .background { ThemeBackground() }
      .navigationTitle("Choisir le titre")
      .navigationBarTitleDisplayMode(.inline)
      .toolbar {

@@ -1,24 +1,6 @@
 import SwiftUI
 
-/// Melon seed: pointed at the top, round at the bottom. Signature shape of the app.
-struct SeedShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let top = CGPoint(x: rect.midX, y: rect.minY)
-        let bottom = CGPoint(x: rect.midX, y: rect.maxY)
-        path.move(to: top)
-        path.addCurve(to: bottom,
-        control1: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.35),
-        control2: CGPoint(x: rect.maxX + rect.width * 0.2, y: rect.maxY))
-        path.addCurve(to: top,
- control1: CGPoint(x: rect.minX - rect.width * 0.2, y: rect.maxY),
-        control2: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.35))
-        path.closeSubpath()
- return path
-    }
-}
-
-/// Three dancing seeds shown on the row of the track currently playing.
+/// Three dancing marks of the theme, on the row of the track currently playing.
 struct NowPlayingIndicator: View {
     var isAnimating: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -28,7 +10,7 @@ struct NowPlayingIndicator: View {
             let time = context.date.timeIntervalSinceReferenceDate
      HStack(spacing: 2) {
   ForEach(0..<3, id: \.self) { index in
-      SeedShape()
+      ThemeMark()
           .frame(width: 5, height: 10)
           .offset(y: offset(index, time))
          }

@@ -102,7 +102,7 @@ struct AppearanceSettingsTests {
  #expect(reloaded.listDensity == .compact)
 
  reloaded.reset()
- #expect(AppearanceSettings(defaults: defaults).accent == .melon)
+ #expect(AppearanceSettings(defaults: defaults).accent == .theme)
     }
 
     @Test func artworkAccentFallsBack() {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Persistent mini player above the tab bar: rounded rind panel with a
-/// flesh-colored progress line. Tap → full player, swipe up too.
+/// Persistent mini player above the tab bar: panel of the
+/// current theme with a progress line. Tap → full player, swipe up too.
 struct MiniPlayerView: View {
     @Environment(PlayerViewModel.self) private var player
     @Environment(AppearanceSettings.self) private var appearance
@@ -11,7 +11,7 @@ struct MiniPlayerView: View {
      let floating = appearance.miniPlayerStyle == .floating
      VStack(spacing: 0) {
   HStack(spacing: 12) {
-      ArtworkView(url: track.artworkURL, size: 44, cornerStyle: .circle)
+      ArtworkView(url: track.artworkURL, size: 44, cornerStyle: Theme.skin == .vinyl ? .circle : .theme)
       VStack(alignment: .leading, spacing: 2) {
    Text(track.title)
        .font(.subheadline.weight(.semibold))
@@ -38,13 +38,11 @@ struct MiniPlayerView: View {
 
   progressLine
      }
-     .foregroundStyle(.white)
-     .background(Color(hex: 0x1D3328))
-     .clipShape(RoundedRectangle(cornerRadius: floating ? Radius.panel : 0, style: .continuous))
+     .foregroundStyle(.primary)
+     .meloPanel(fill: Palette.solid, shape: floating ? Theme.skin.panelShape : .rounded(0))
      .shadow(color: .black.opacity(floating ? 0.25 : 0), radius: 12, y: 4)
      .padding(.horizontal, floating ? 8 : 0)
      .padding(.bottom, floating ? 4 : 0)
-     .environment(\.colorScheme, .dark)
      .contentShape(Rectangle())
      .onTapGesture { player.isFullPlayerPresented = true }
      .gesture(DragGesture(minimumDistance: 20).onEnded { value in
@@ -74,7 +72,7 @@ struct MiniPlayerView: View {
  }
     }
 
-    /// Flesh-colored progress; an animated scanning segment while loading.
+    /// Accent-colored progress; an animated scanning segment while loading.
     private var progressLine: some View {
         GeometryReader { proxy in
      ZStack(alignment: .leading) {
@@ -116,7 +114,7 @@ struct MiniPlayerAccessory: View {
  if let track = player.track {
      let inline = placement == .inline
      HStack(spacing: 10) {
-  ArtworkView(url: track.artworkURL, size: inline ? 26 : 32, cornerStyle: .circle)
+  ArtworkView(url: track.artworkURL, size: inline ? 26 : 32, cornerStyle: Theme.skin == .vinyl ? .circle : .theme)
   VStack(alignment: .leading, spacing: 0) {
       Text(track.title)
    .font(.subheadline.weight(.semibold))
@@ -175,7 +173,7 @@ struct MiniPlayerAccessory: View {
     }
 }
 
-/// Three blinking seeds, loading indicator.
+/// Three blinking marks of the theme, loading indicator.
 struct LoadingDots: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -184,7 +182,7 @@ struct LoadingDots: View {
      let step = reduceMotion ? 3 : Int(context.date.timeIntervalSinceReferenceDate * 4) % 4
      HStack(spacing: 3) {
   ForEach(0..<3) { index in
-      SeedShape().frame(width: 5, height: 9).opacity(index < step ? 1 : 0.25)
+      ThemeMark().frame(width: 5, height: 9).opacity(index < step ? 1 : 0.25)
   }
      }
         }
@@ -217,7 +215,7 @@ struct ScanningBar: View {
         Spacer()
         MiniPlayerView()
     }
-    .background(Palette.background)
+    .background { ThemeBackground() }
     .meloEnvironment(environment)
     .onAppear { environment.playerViewModel.play(PreviewData.tracks) }
 }

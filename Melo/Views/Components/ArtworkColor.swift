@@ -32,17 +32,17 @@ struct ArtworkGradientBackground: View {
     }
 }
 
-/// Symbol cover on a flat rind panel, with the corners chosen by the user.
+/// Symbol cover on a flat panel, with the corners chosen by the user.
 struct SymbolArtwork: View {
     var size: CGFloat
     let symbol: String
-    var color: Color = Palette.accentDeep
+    var color: Color = Palette.accent
 
     @Environment(AppearanceSettings.self) private var appearance
 
     var body: some View {
  ZStack {
-     Color(hex: 0x1D3328)
+     Palette.elevated
      Image(systemName: symbol)
   .font(.system(size: size * 0.38, weight: .bold))
   .foregroundStyle(color)
@@ -63,5 +63,5 @@ struct LikedArtwork: View {
 /// Artwork of the history entry.
 struct HistoryArtwork: View {
     var size: CGFloat
-    var body: some View { SymbolArtwork(size: size, symbol: "clock.arrow.circlepath", color: Palette.rind) }
+    var body: some View { SymbolArtwork(size: size, symbol: "clock.arrow.circlepath", color: Palette.second) }
 }

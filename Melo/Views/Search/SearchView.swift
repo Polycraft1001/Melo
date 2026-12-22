@@ -11,14 +11,12 @@ struct SearchView: View {
         @Bindable var search = search
         NavigationStack {
      content
-  .background(Palette.background)
+  .background { ThemeBackground() }
   .navigationTitle("Rechercher")
   .searchable(text: $search.query, placement: .navigationBarDrawer(displayMode: .always),
        prompt: Text("Que veux-tu écouter ?"))
   .onSubmit(of: .search) { search.submit() }
-  .navigationDestination(for: CollectionDetailViewModel.Kind.self) { kind in
-      CollectionDetailView(kind: kind, source: environment.source)
-  }
+  .musicDestinations()
         }
     }
 
@@ -154,11 +152,7 @@ struct SearchView: View {
      .buttonStyle(.plain)
      .trackActions(track)
         case .artist(let artist):
-     // Artist pages come later: searching their songs is the most useful action for now.
-     Button {
-  search.category = .songs
-  search.search(artist.name)
-     } label: {
+     NavigationLink(value: ArtistRoute(artist)) {
   ResultRow(title: artist.name, subtitle: artist.subtitle ?? String(localized: "Artiste"),
      artworkURL: artist.artworkURL, corner: .circle, symbol: "person.fill")
      }

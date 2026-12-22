@@ -25,17 +25,18 @@ enum AppTheme: String, CaseIterable, Identifiable {
 }
 
 enum AccentChoice: String, CaseIterable, Identifiable {
-    case artwork, melon, crimson, green, rose, coral, amber, mint, ocean, indigo, violet, graphite
+    case theme, artwork, crimson, green, rose, coral, amber, mint, ocean, indigo, violet, graphite
 
     var id: String { rawValue }
 
-    static let defaultColor = Palette.accent
+    /// Accent of the current theme.
+    static var defaultColor: Color { Palette.accent }
 
     /// `nil` for `.artwork`: the color comes from the current cover.
     var color: Color? {
  switch self {
         case .artwork: nil
-        case .melon: Self.defaultColor
+        case .theme: Self.defaultColor
         case .crimson: Color(red: 1.0, green: 0.231, blue: 0.231)
         case .green: Color(red: 0.114, green: 0.725, blue: 0.329)
  case .rose: Color(red: 1.0, green: 0.25, blue: 0.4)
@@ -52,7 +53,7 @@ enum AccentChoice: String, CaseIterable, Identifiable {
     var title: LocalizedStringResource {
         switch self {
         case .artwork: "Pochette"
- case .melon: "Melon"
+ case .theme: "Couleur du thème"
         case .crimson: "Cramoisi"
         case .green: "Vert"
  case .rose: "Rose"
@@ -68,12 +69,13 @@ enum AccentChoice: String, CaseIterable, Identifiable {
 }
 
 enum PlayerBackgroundStyle: String, CaseIterable, Identifiable {
-    case artworkBlur, gradient, plain
+    case theme, artworkBlur, gradient, plain
 
     var id: String { rawValue }
 
     var title: LocalizedStringResource {
         switch self {
+        case .theme: "Selon le thème"
         case .artworkBlur: "Pochette floutée"
         case .gradient: "Dégradé"
  case .plain: "Uni"
@@ -81,17 +83,18 @@ enum PlayerBackgroundStyle: String, CaseIterable, Identifiable {
     }
 
     /// Colored backgrounds always use light text.
-    var forcesDarkScheme: Bool { self != .plain }
+    var forcesDarkScheme: Bool { self == .artworkBlur || self == .gradient }
 }
 
 enum ArtworkCornerStyle: String, CaseIterable, Identifiable {
-    case rounded, square, circle
+    case theme, rounded, square, circle
 
     var id: String { rawValue }
 
     var title: LocalizedStringResource {
         switch self {
- case .rounded: "Arrondie"
+ case .theme: "Selon le thème"
+        case .rounded: "Arrondie"
         case .square: "Carrée"
         case .circle: "Ronde"
  }
@@ -99,7 +102,8 @@ enum ArtworkCornerStyle: String, CaseIterable, Identifiable {
 
     func shape(for size: CGFloat) -> AnyShape {
  switch self {
- case .rounded: AnyShape(RoundedRectangle(cornerRadius: max(8, size * 0.14), style: .continuous))
+ case .theme: AnyShape(Theme.skin.artworkShape(for: size))
+        case .rounded: AnyShape(RoundedRectangle(cornerRadius: max(8, size * 0.14), style: .continuous))
         case .square: AnyShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
         case .circle: AnyShape(Circle())
         }

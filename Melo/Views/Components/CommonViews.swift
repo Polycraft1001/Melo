@@ -12,7 +12,7 @@ struct PressableButtonStyle: ButtonStyle {
     }
 }
 
-/// Section header: heavy rounded title, with an optional action on the trailing edge.
+/// Section header: title in the theme typeface, with an optional action on the trailing edge.
 struct SectionHeader: View {
     let title: LocalizedStringKey
     var action: (label: LocalizedStringKey, perform: () -> Void)?
@@ -65,7 +65,7 @@ struct ArtworkCard: View {
     }
 }
 
-/// Round play/pause button, melon flesh with dark symbol.
+/// Play/pause button in the shape of the theme.
 struct BigPlayButton: View {
     let isPlaying: Bool
     var size: CGFloat = 56
@@ -77,7 +77,8 @@ struct BigPlayButton: View {
          .font(.system(size: size * 0.38, weight: .bold))
   .foregroundStyle(Palette.onAccent)
          .frame(width: size, height: size)
-  .background(Circle().fill(Palette.accentDeep))
+  .background(Theme.skin.playShape.fill(Palette.accentDeep))
+     .overlay { if Theme.skin == .poster { Theme.skin.playShape.strokeBorder(Palette.borderSoft, lineWidth: 2.5) } }
   .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(PressableButtonStyle())
@@ -85,7 +86,7 @@ struct BigPlayButton: View {
     }
 }
 
-/// Primary action button (flesh fill) or secondary (quiet rind fill).
+/// Primary (filled) or secondary action button.
 struct MeloButtonStyle: ButtonStyle {
     var primary = true
 
@@ -95,8 +96,7 @@ struct MeloButtonStyle: ButtonStyle {
      .foregroundStyle(primary ? Palette.onAccent : Color.primary)
      .padding(.horizontal, 20)
      .frame(minHeight: 48)
-     .background(Capsule().fill(primary ? Palette.accentDeep : Palette.elevated))
-     .contentShape(Capsule())
+     .meloControl(fill: primary ? Palette.accentDeep : Palette.elevated)
      .scaleEffect(configuration.isPressed ? 0.97 : 1)
      .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -129,7 +129,7 @@ struct Chip: View {
   .foregroundStyle(isSelected ? Palette.onAccent : Color.primary)
          .padding(.horizontal, 14)
          .frame(minHeight: 36)
-         .background(Capsule().fill(isSelected ? Palette.accentDeep : Palette.elevated))
+         .meloControl(fill: isSelected ? Palette.accentDeep : Palette.elevated)
  }
         .buttonStyle(PressableButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -137,6 +137,15 @@ struct Chip: View {
 }
 
 extension View {
+    /// Background of buttons and chips. Themes drawn with lines also get an outline.
+    func meloControl(fill: Color) -> some View {
+        let shape = Theme.skin.controlShape
+        let isOutlined = Theme.skin == .poster || Theme.skin == .arcade
+ return background(shape.fill(fill))
+     .overlay { if isOutlined { shape.strokeBorder(Palette.borderSoft, lineWidth: Theme.skin.outlineWidth) } }
+     .contentShape(shape)
+    }
+
     /// Light haptic, honoring the user's setting.
     func meloHaptic<T: Equatable>(_ trigger: T, enabled: Bool) -> some View {
         sensoryFeedback(.impact(weight: .light), trigger: trigger) { _, _ in enabled }

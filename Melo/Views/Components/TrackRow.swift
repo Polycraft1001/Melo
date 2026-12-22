@@ -14,6 +14,7 @@ struct TrackRow: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(OfflineStore.self) private var offline
     @State private var isPickingPlaylist = false
+    @State private var artistRoute: ArtistRoute?
 
     private var isCurrent: Bool { player.track?.id == track.id }
     private var artworkSize: CGFloat { appearance.listDensity.artworkSize }
@@ -50,7 +51,7 @@ struct TrackRow: View {
      if showsMenuButton { menuButton }
         }
  .padding(.vertical, appearance.listDensity.rowPadding)
-        .background(isCurrent ? Palette.wash : .clear, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .background(isCurrent ? Palette.wash : .clear, in: Theme.skin.tileShape)
  .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(track.accessibilityDescription))
@@ -58,6 +59,7 @@ struct TrackRow: View {
  .sheet(isPresented: $isPickingPlaylist) {
             AddToPlaylistSheet(tracks: [track]).meloEnvironment(environment)
         }
+        .sheet(item: $artistRoute) { ArtistSheet(route: $0).meloEnvironment(environment) }
     }
 
     @ViewBuilder private var leading: some View {
@@ -74,9 +76,9 @@ struct TrackRow: View {
      .frame(minWidth: 24)
         } else if showsArtwork {
             ZStack {
-         ArtworkView(url: track.artworkURL, size: artworkSize, cornerStyle: .square)
+         ArtworkView(url: track.artworkURL, size: artworkSize)
          if isCurrent {
-      Rectangle().fill(.black.opacity(0.4))
+      appearance.artworkCorners.shape(for: artworkSize).fill(.black.opacity(0.4))
    .frame(width: artworkSize, height: artworkSize)
       NowPlayingIndicator(isAnimating: player.isPlaying)
           .tint(.white)
@@ -93,7 +95,10 @@ struct TrackRow: View {
      Button { player.addToQueue(track) } label: {
          Label("Ajouter à la file", systemImage: "text.badge.plus")
      }
-            Divider()
+            if let route = ArtistRoute(track) {
+         Button { artistRoute = route } label: { Label("Voir l'artiste", systemImage: "person.crop.circle") }
+            }
+     Divider()
      Button { library.toggleFavorite(track) } label: {
          library.isFavorite(track.id)
       ? Label("Retirer des favoris", systemImage: "heart.slash")

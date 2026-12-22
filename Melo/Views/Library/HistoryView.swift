@@ -28,7 +28,7 @@ SectionHeader(title: LocalizedStringKey(Self.dayTitle(group.day))).padding(.hori
   .meloListStyle()
      }
  }
- .background(Palette.background)
+ .background { ThemeBackground() }
  .navigationTitle("Historique")
  .toolbar {
      if !library.library.history.isEmpty {
