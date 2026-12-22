@@ -18,6 +18,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.3.0",
+          "buildVersion": "5",
+          "date": "2026-12-22",
+          "localizedDescription": "4 thèmes complets (Vinyle, Affiche, Arcade, Aurore), pages artiste, widgets aux couleurs du thème, nouvelle icône.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.3.0/Melo.ipa",
+          "size": 1480440,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.2.0",
           "buildVersion": "4",
           "date": "2026-12-22",
