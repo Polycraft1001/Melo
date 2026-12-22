@@ -39,6 +39,7 @@ final class PlayerService {
     @ObservationIgnored private let audioSession: AudioSessionManager
     @ObservationIgnored private let nowPlaying: NowPlayingManager
     @ObservationIgnored private let remoteCommands = RemoteCommandManager()
+    @ObservationIgnored private let liveActivity = LiveActivityController()
 
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?
@@ -241,6 +242,7 @@ final class PlayerService {
  currentTime = 0
  duration = nil
         nowPlaying.clear()
+        liveActivity.end()
     }
 
     // MARK: - Loading
@@ -530,6 +532,7 @@ final class PlayerService {
 
     private func publishNowPlaying() {
         nowPlaying.updatePlayback(elapsed: currentTime, duration: duration, isPlaying: isPlaying)
+        liveActivity.update(track: currentTrack, isPlaying: isPlaying, elapsed: currentTime, duration: duration)
     }
 
     private func updateRemoteCommands() {

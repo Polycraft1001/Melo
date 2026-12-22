@@ -47,3 +47,18 @@ struct PlaybackSettingsTests {
         #expect(store.localURL(for: "x") == nil)
     }
 }
+
+struct LiveActivityTests {
+    private func state(_ title: String = "A", playing: Bool = true, startedAt: Date) -> NowPlayingAttributes.ContentState {
+ .init(title: title, artist: "X", isPlaying: playing, startedAt: startedAt, elapsed: 0, duration: 200)
+    }
+
+    @Test func onlyVisibleChangesTriggerAnUpdate() {
+        let t = Date(timeIntervalSince1970: 1_000)
+        #expect(LiveActivityController.isMeaningfulChange(from: nil, to: state(startedAt: t)))
+        #expect(!LiveActivityController.isMeaningfulChange(from: state(startedAt: t), to: state(startedAt: t.addingTimeInterval(1))))
+        #expect(LiveActivityController.isMeaningfulChange(from: state(startedAt: t), to: state(startedAt: t.addingTimeInterval(10))))
+ #expect(LiveActivityController.isMeaningfulChange(from: state(startedAt: t), to: state(playing: false, startedAt: t)))
+        #expect(LiveActivityController.isMeaningfulChange(from: state(startedAt: t), to: state("B", startedAt: t)))
+    }
+}

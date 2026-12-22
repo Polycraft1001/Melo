@@ -38,6 +38,13 @@ final class AppEnvironment {
  offline = OfflineStore(source: source, defaults: isLive ? .standard : UserDefaults(suiteName: "melo.preview")!,
 startSession: isLive)
  player.offline = offline
+        // Buttons of the Live Activity (lock screen, Dynamic Island).
+        MeloCommandBridge.handler = { [weak player] command in
+     switch command {
+     case .togglePlayPause: player?.togglePlayPause()
+     case .next: player?.next()
+     }
+ }
  playerViewModel = PlayerViewModel(service: player, library: library, appearance: appearance)
  searchViewModel = SearchViewModel(source: source)
  libraryViewModel = LibraryViewModel(library: library)
