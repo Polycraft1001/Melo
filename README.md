@@ -42,11 +42,13 @@ Source SideStore / AltStore : `https://raw.githubusercontent.com/Polycraft1001/M
 
 Publier une version :
 1. Augmenter `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` dans `project.yml`.
-2. `./scripts/build-ipa.sh` → `dist/Melo.ipa` non signé (affiche version, build et taille).
+2. `./scripts/build-ipa.sh` → `dist/Melo.ipa` avec signature ad hoc (affiche version, build et taille).
 3. Créer la release GitHub `vX.Y.Z` avec `Melo.ipa` en pièce jointe.
 4. Dans `source.json`, mettre à jour `version`, `buildVersion`, `date`, `downloadURL` et `size`, puis pousser.
 
 Icône : générée par `python3 scripts/make-icon.py` (Pillow) → `AppIcon.appiconset/AppIcon.png` (1024 px, sans transparence) et `icon.png` (512 px, utilisée par la source SideStore). Melon coupé, anneau de pépins et symbole lecture.
+
+Le même script dessine une icône par thème (`AppIconVinyl`, `AppIconPoster`, `AppIconArcade`, `AppIconAurora`) et les aperçus `IconPreview…` des réglages. `AppIconSection` les propose et, par défaut, l'icône suit le thème quand on en change.
 
 ## Tests
 
@@ -258,7 +260,7 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
   - `NowPlayingLiveActivity` : écran verrouillé et Dynamic Island, avec pochette, progression et précédent / lecture / suivant.
   - `WidgetDesign.swift` : couleurs, polices, formes et fonds des 4 thèmes. Les couleurs sont recopiées de l'app : les modifier aux deux endroits.
   - Pochettes : `LiveActivityController` les réduit à 400 px dans le groupe d'app (un widget ne télécharge pas d'image pendant son rendu) et supprime les anciennes. Mise à jour seulement sur un changement visible (titre, lecture/pause, écart > 2 s, pochette).
-- ⚠️ **SideStore et groupes d'app** : SideStore re-signe aussi l'extension. Sans groupe d'app accordé, les widgets affichent « Rien écouté pour l'instant » et la Live Activity n'a ni pochette ni thème choisi. **Non testé sur iPhone.**
+- ⚠️ **SideStore et groupes d'app** : SideStore lit les entitlements dans la signature de l'IPA, puis renomme le groupe en y ajoutant l'identifiant d'équipe. `build-ipa.sh` pose donc une signature ad hoc avec les entitlements, et `Shared/AppGroup.swift` lit le vrai nom du groupe dans `embedded.mobileprovision`. Ne jamais écrire le nom du groupe en dur ailleurs. État visible dans Réglages → « Partage avec les widgets ».
 
 ## Feuille de route
 
