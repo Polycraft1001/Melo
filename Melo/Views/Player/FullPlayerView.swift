@@ -66,6 +66,7 @@ struct FullPlayerView: View {
    Label("Partager", systemImage: "square.and.arrow.up")
       }
   }
+  SleepTimerMenu(service: player.service)
   Button(role: .destructive) { player.stop() } label: {
       Label("Arrêter la lecture", systemImage: "stop.fill")
   }

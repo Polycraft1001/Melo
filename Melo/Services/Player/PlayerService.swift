@@ -52,6 +52,31 @@ final class PlayerService {
     /// Track id for which the stream URL was already refreshed once after an error.
     @ObservationIgnored private var refreshedTrackID: String?
     @ObservationIgnored private var resumeAfterInterruption = false
+    /// Next track's HLS asset, opened ~20 s before the end of the current one.
+    @ObservationIgnored private var preparedNext: (trackID: String, url: URL, asset: AVURLAsset)?
+    @ObservationIgnored private var preloadTask: Task<Void, Never>?
+    /// Seconds before the end of a track at which the next one is prepared.
+    static let preloadLead: TimeInterval = 20
+
+    // MARK: - Sleep timer
+
+    /// Set by the user from the full player. Observable so the menu shows the remaining time.
+    private(set) var sleepTimer: SleepTimer?
+    @ObservationIgnored private var sleepTask: Task<Void, Never>?
+
+    func setSleepTimer(_ choice: SleepTimer.Choice?) {
+ sleepTask?.cancel()
+        guard let choice else { sleepTimer = nil; return }
+        let timer = SleepTimer(choice: choice, start: .now)
+        sleepTimer = timer
+        guard let deadline = timer.deadline else { return }   // end of track: handled in trackDidFinish
+        sleepTask = Task { [weak self] in
+     try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+     guard !Task.isCancelled, let self else { return }
+     self.pause()
+     self.sleepTimer = nil
+        }
+    }
     @ObservationIgnored private var historyRecordedFor: UUID?
 
     /// "Previous" restarts the track instead when more than this has been played.
@@ -178,6 +203,10 @@ final class PlayerService {
     }
 
     func stop() {
+        preloadTask?.cancel()
+        preloadTask = nil
+ preparedNext = nil
+ setSleepTimer(nil)
         loadTask?.cancel()
         prefetchTask?.cancel()
         player.pause()
@@ -221,8 +250,17 @@ final class PlayerService {
     }
 
     private func start(_ stream: StreamInfo, autoplay: Bool, at position: TimeInterval) {
- // Precise duration is not needed to start: avoids extra work before the first bytes play.
-        let asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+ // Reuse the asset prepared near the end of the previous track (playlist already loaded).
+ let asset: AVURLAsset
+ if let prepared = preparedNext, prepared.trackID == currentTrack?.id, prepared.url == stream.url {
+     asset = prepared.asset
+ } else {
+     // Precise duration is not needed to start: avoids extra work before the first bytes play.
+     asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+ }
+ preparedNext = nil
+ preloadTask?.cancel()
+ preloadTask = nil
         let item = AVPlayerItem(asset: asset)
  // Small buffer: we stream, we never keep the file.
         item.preferredForwardBufferDuration = 30
@@ -257,6 +295,21 @@ final class PlayerService {
      try? await Task.sleep(for: .milliseconds(300)) // let the current track grab the bandwidth first
      guard !Task.isCancelled else { return }
      await source.prefetch(ids)
+        }
+    }
+
+    /// Opens the next track's HLS playlist ahead of time so the change of track has no gap.
+    /// Only the asset is prepared (no audio is downloaded twice); it is used by `start` if the
+    /// next track and its URL are still the same.
+    private func preloadNext() {
+        guard preloadTask == nil, preparedNext == nil,
+       let next = queue.nextTrack, next.id != currentTrack?.id else { return }
+ preloadTask = Task { [weak self, source] in
+     guard let stream = try? await source.stream(for: next.id, forceRefresh: false), !Task.isCancelled else { return }
+     let asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+     _ = try? await asset.load(.isPlayable)
+     guard !Task.isCancelled, let self else { return }
+     self.preparedNext = (next.id, stream.url, asset)
         }
     }
 
@@ -305,6 +358,13 @@ final class PlayerService {
     }
 
     private func trackDidFinish() {
+ if sleepTimer?.choice == .endOfTrack {
+     sleepTimer = nil
+     player.pause()
+     // Move on so that "play" resumes with the next track, not the end of this one.
+     if queue.advance(automatic: true) != nil { loadCurrent(autoplay: false) }
+     return
+ }
  if queue.advance(automatic: true) != nil {
      loadCurrent(autoplay: true)
  } else {
@@ -317,6 +377,10 @@ final class PlayerService {
     }
 
     private func didChangeQueue() {
+ // The next track may have changed: drop the prepared one.
+ preloadTask?.cancel()
+ preloadTask = nil
+ preparedNext = nil
  updateRemoteCommands()
         prefetchUpcoming()
     }
@@ -382,7 +446,8 @@ final class PlayerService {
 
     private func tick(_ seconds: TimeInterval) {
  guard seconds.isFinite, status == .playing || status == .paused else { return }
-        currentTime = seconds
+ currentTime = seconds
+ if let duration, duration - seconds <= Self.preloadLead, status == .playing { preloadNext() }
  if seconds >= Self.historyThreshold, let item = queue.currentItem, historyRecordedFor != item.id {
      historyRecordedFor = item.id
      onTrackStarted?(item.track)
