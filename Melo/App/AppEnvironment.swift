@@ -42,7 +42,11 @@ startSession: isLive)
         MeloCommandBridge.isLoading = { [weak player] in
      if case .loading = player?.status { true } else { false }
         }
- if isLive { player.seedWidgets(with: library.history.prefix(50).map(\.track)) }
+ if isLive {
+     // The group may have just become available: send the theme and the history again.
+     SharedTheme.save(appearance.skin.rawValue)
+     player.seedWidgets(with: library.history.prefix(50).map(\.track))
+ }
  MeloCommandBridge.handler = { [weak player, weak library] command in
      switch command {
      case .togglePlayPause:

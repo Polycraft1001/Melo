@@ -47,6 +47,10 @@ final class LiveActivityController {
         let unique = Array(tracks.filter { seen.insert($0.id).inserted }.prefix(WidgetRecent.limit))
  guard !unique.isEmpty else { return }
         WidgetRecent.save(unique.map(Self.recent))
+ if WidgetTrack.load() == nil, let last = unique.first {
+            WidgetTrack(id: last.id, title: last.title, artist: last.artistName, isPlaying: false,
+          updatedAt: .now, elapsed: 0, duration: last.duration).save()
+        }
         Task {
      for track in unique { _ = await Self.storeArtwork(for: track) }
      WidgetCenter.shared.reloadAllTimelines()

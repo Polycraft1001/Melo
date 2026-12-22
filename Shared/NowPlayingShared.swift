@@ -46,7 +46,7 @@ struct WidgetTrack: Codable, Hashable {
     var elapsed: Double? = nil
     var duration: Double? = nil
 
-    static let appGroup = "group.org.francestudent.melo"
+    static var appGroup: String { AppGroup.identifier }
     private static let key = "widget.track"
 
     static func load() -> WidgetTrack? {
