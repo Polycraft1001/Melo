@@ -109,16 +109,30 @@ MeloWidgets/       extension WidgetKit : widget d'accueil + Live Activity
 Shared/     code commun app + extension (ActivityAttributes, intents, WidgetTrack)
 ```
 
-### Design (identité « melon »)
+### Design (4 thèmes complets)
 
-Direction propre à Melo, tirée de son nom : l'écorce pour les fonds, la chair pour l'accent, les pépins pour les indicateurs. Elle remplace le style « terminal », inspiré d'un site existant.
+Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les formes, la police, le fond, la scène du grand lecteur et la barre de lecture.
 
-- `Views/Components/Theme.swift` → `Palette` (versions claire et sombre) : fond `#0C1712`, rangées `#14241C`, puces `#1D3328`, accent `#FF9664` (`#B83E12` en clair, pour la lisibilité). Un texte posé sur `accentDeep` utilise toujours `onAccent`.
-- Formes rondes : `Radius.panel` (20), `Radius.tile` (14), boutons en capsule, bouton de lecture circulaire.
-- Police système arrondie : `Font.melo(_:weight:)`, `.meloHeading()`. Pas de majuscules forcées.
-- **Élément signature** : `MelonRing` (`MelonViews.swift`), 60 pépins autour de la pochette ronde du grand lecteur. Ils se colorent avec la lecture ; glisser sur l'anneau change la position. Passer par le haut s'arrête au début ou à la fin du titre (`MelonRingTests`).
-- `SeedShape` sert aussi à `SelectionBar`, `NowPlayingIndicator` et `LoadingDots`. `MelonSlice` décore la carte « Reprendre » et l'écran de bienvenue.
-- Valeurs par défaut : thème sombre, accent `.melon`, pochettes arrondies. Les anciens accents restent dans les réglages.
+| Thème | Univers | Grand lecteur | Barre de lecture |
+|---|---|---|---|
+| Vinyle (défaut) | bois, ambre, serif | disque qui tourne et bras | sillon et curseur |
+| Affiche | papier, encre, condensé | pochette inclinée, ombre pleine | barre encrée |
+| Arcade | néons, coins coupés, monospace | écran à lignes de balayage | segments LED |
+| Aurore | verre, halos, police fine | pochette et halo coloré | onde |
+
+- `Models/AppSkin.swift` : toutes les valeurs d'un thème. Pour en ajouter un : un `case`, puis compléter les `switch` signalés par le compilateur.
+- `ThemeStore` (observable) garde le thème actif ; `Palette`, `Font.melo` et `Theme.skin` le lisent. Ne jamais stocker ces valeurs dans un `static let`.
+- `ThemeViews.swift` : fonds et emblèmes. `PlayerStage.swift` : scène et `ThemeScrubber`.
+- `AppearanceSettings.apply(_:)` change de thème et remet le mode, l'accent, le fond du lecteur et les pochettes prévus pour lui. L'utilisateur peut ensuite les modifier.
+- `ThemeTests` vérifie un contraste d'au moins 4,5 pour les textes, en clair et en sombre.
+- Les widgets lisent le thème dans l'App Group (`SharedTheme`), toujours en version sombre.
+
+### Pages artiste
+
+`ArtistView` : photo, auditeurs, titres populaires, albums, singles, vidéos, artistes similaires, à propos. Accès depuis la recherche, l'accueil, le nom de l'artiste dans le grand lecteur et le menu « Voir l'artiste ». Sans identifiant (historique), `ArtistViewModel` cherche l'artiste par son nom. « Tout voir » n'existe que pour les pages de discographie (`MPAD…`) et les titres populaires. Navigation commune : `.musicDestinations()`.
+
+### Interface système
+
 - **Barre d'onglets** (`App/RootView.swift`) : sur iOS 26.1 et plus, `TabView` avec l'API `Tab`, donc **Liquid Glass** natif. L'onglet Rechercher utilise `role: .search` (bulle de verre séparée à droite), la barre se réduit quand on fait défiler vers le bas (`tabBarMinimizeBehavior(.onScrollDown)`) et le mini-lecteur devient l'accessoire de verre au-dessus de la barre (`tabViewBottomAccessory(isEnabled:)`, vue `MiniPlayerAccessory`, version compacte quand la barre est réduite). Sur iOS 17 à 26.0, l'ancienne barre reste en place, avec `MiniPlayerView` épinglé au-dessus. Le seuil est 26.1 parce que `isEnabled:` n'existe pas en 26.0 (sans lui, une capsule vide resterait affichée sans lecture en cours).
 - **Accueil** (`HomeView` + `HomeViewModel`) : construit uniquement à partir des écoutes, sans grille de genres. Il contient la carte « Reprendre » (dernier titre), les raccourcis (6 au maximum), « Tes artistes » (classement selon l'historique et les likes, artiste principal sans les « feat. » ; un appui lance un mix aléatoire de ses titres), « Parce que tu écoutes X » (recherche des titres des 2 artistes les plus écoutés, en excluant ceux déjà entendus, rechargée si le top change ou par un tirer-pour-rafraîchir), puis Incontournables, Récents et Playlists. Au premier lancement, deux boutons proposent Rechercher et Importer. `BrowseGrid` sert encore dans l'onglet Rechercher.
 - Guide UI : skill `ui-ux-pro-max` (checklist `references/pro-rules.md`).
@@ -134,6 +148,7 @@ Direction propre à Melo, tirée de son nom : l'écorce pour les fonds, la chair
 7. **Politique de sécurité de la machine** : les commandes qui envoient un téléchargement dans `python3` via un pipe sont refusées. Il faut enregistrer d'abord dans un fichier, puis le lire.
 8. **Tests lents** : `historyIsPrunedToStorageLimit` utilisait la vraie limite (20 000 écoutes, 6 min). Toujours passer une petite `historyStorageLimit` dans les tests.
 9. Les URL de flux expirent (paramètre `expire`) : `StreamInfo` garde une marge de 5 min, `StreamURLCache` re-résout au besoin, `stream(for:forceRefresh:)` force une nouvelle résolution après une erreur de lecture.
+10. **Tests bloqués au lancement** : « The test runner hung before establishing connection » ou « failed to launch » arrive par intermittence sur le simulateur iOS 27.3, avant le premier test (constaté aussi sur `7d45141`, avant les thèmes). Cause non trouvée ; relancer les tests.
 
 ## Notes InnerTube (YouTube Music)
 
@@ -248,8 +263,8 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
 - [x] Import : remplacer manuellement une correspondance « ? »
 - [x] Import : ajout à une playlist existante
 - [x] Mode hors ligne : téléchargement HLS des playlists (`OfflineStore`)
-- [ ] Personnalisation : approche à redéfinir (thèmes complets ? accueil réorganisable ?)
-- [ ] Pages artiste
+- [x] Personnalisation : 4 thèmes complets (Vinyle, Affiche, Arcade, Aurore)
+- [x] Pages artiste
 - [x] Paroles, radio, minuterie de veille, fondu, normalisation, widgets + Live Activity
 - [ ] V2 restante : égaliseur (bloqué en HLS, voir « Lecture avancée »), CarPlay, recommandations, bannières pub via `AdProvider`
 
