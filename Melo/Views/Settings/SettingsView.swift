@@ -22,6 +22,18 @@ struct SettingsView: View {
 
   Section("Thème") { SkinPicker() }
 
+   AppIconSection()
+
+   Section {
+LabeledContent("Partage avec les widgets") {
+    Text(AppGroup.isAvailable ? "Actif" : "Non autorisé")
+       }
+          } footer: {
+       if !AppGroup.isAvailable {
+    Text("L'installation n'a pas accordé le groupe d'app : les widgets restent vides. Réinstalle Melo avec SideStore.")
+       }
+   }
+
   Section("Couleurs") {
       Picker("Mode", selection: $appearance.theme) {
    ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
