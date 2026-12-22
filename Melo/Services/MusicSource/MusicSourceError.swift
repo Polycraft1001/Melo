@@ -10,6 +10,8 @@ enum MusicSourceError: Error, Equatable, Sendable {
     case decoding
     case notFound
     case streamUnavailable(StreamUnavailableReason)
+    /// InnerTube refused our client name/version: Melo needs an update of `clientVersion`.
+    case clientRejected(String)
     case unknown(String)
 
     enum StreamUnavailableReason: Equatable, Sendable {
@@ -29,7 +31,7 @@ enum MusicSourceError: Error, Equatable, Sendable {
  case .noConnection, .timeout, .rateLimited, .unknown: true
         case .httpStatus(let code): code >= 500
         case .streamUnavailable(let reason): reason == .extractionFailed
-        case .decoding, .notFound: false
+        case .decoding, .notFound, .clientRejected: false
         }
     }
 
@@ -67,6 +69,8 @@ extension MusicSourceError: LocalizedError {
      String(localized: "La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire.")
         case .notFound:
      String(localized: "Contenu introuvable.")
+ case .clientRejected:
+     String(localized: "YouTube Music refuse la version du client utilisée par Melo. Mets Melo à jour (nouvelle version dans SideStore) ; la lecture des titres en cache peut encore marcher.")
  case .streamUnavailable(let reason):
      reason.message
         case .unknown:
@@ -87,5 +91,22 @@ extension MusicSourceError.StreamUnavailableReason {
         case .extractionFailed: String(localized: "Impossible de récupérer le flux audio pour le moment.")
  case .unavailable: String(localized: "Ce titre n'est pas disponible.")
         }
+    }
+}
+
+extension MusicSourceError {
+    /// Reads an InnerTube error body (`{"error":{"code":400,"message":…,"status":…}}`) and tells
+    /// whether it is a refusal of the client itself (outdated or unknown `clientVersion`).
+    static func innerTubeRejection(status: Int, body: Data) -> MusicSourceError? {
+        guard [400, 403].contains(status),
+let root = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+let error = root["error"] as? [String: Any] else { return nil }
+        let message = (error["message"] as? String) ?? ""
+        let state = (error["status"] as? String) ?? ""
+        let text = (message + " " + state).lowercased()
+        let mentionsClient = text.contains("client") || text.contains("version")
+ let isPrecondition = state == "FAILED_PRECONDITION" || text.contains("precondition check failed")
+        guard mentionsClient || isPrecondition else { return nil }
+        return .clientRejected(message.isEmpty ? state : message)
     }
 }

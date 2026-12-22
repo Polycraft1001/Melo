@@ -101,7 +101,9 @@ struct InnerTubeClient: Sendable {
         case 200..<300: return data
         case 404: throw MusicSourceError.notFound
         case 429: throw MusicSourceError.rateLimited
-        default: throw MusicSourceError.httpStatus(http.statusCode)
+        default:
+     throw MusicSourceError.innerTubeRejection(status: http.statusCode, body: data)
+  ?? MusicSourceError.httpStatus(http.statusCode)
         }
     }
 
