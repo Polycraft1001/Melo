@@ -39,9 +39,22 @@ final class AppEnvironment {
 startSession: isLive)
  player.offline = offline
         // Buttons of the Live Activity (lock screen, Dynamic Island).
-        MeloCommandBridge.handler = { [weak player] command in
+        MeloCommandBridge.isLoading = { [weak player] in
+     if case .loading = player?.status { true } else { false }
+        }
+ if isLive { player.seedWidgets(with: library.history.prefix(50).map(\.track)) }
+ MeloCommandBridge.handler = { [weak player, weak library] command in
      switch command {
-     case .togglePlayPause: player?.togglePlayPause()
+     case .togglePlayPause:
+         // App relaunched by the widget: nothing is loaded yet, resume the last track.
+         if player?.currentTrack == nil, let last = library?.history.first?.track {
+      player?.play(last)
+         } else {
+      player?.togglePlayPause()
+         }
+     case .previous: player?.previous()
+            case .play(let id):
+  if let track = library?.history.first(where: { $0.trackID == id })?.track { player?.play(track) }
      case .next: player?.next()
      }
  }

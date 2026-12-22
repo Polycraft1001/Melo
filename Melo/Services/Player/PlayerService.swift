@@ -535,6 +535,11 @@ final class PlayerService {
         liveActivity.update(track: currentTrack, isPlaying: isPlaying, elapsed: currentTime, duration: duration)
     }
 
+    /// Fills the "recently played" widget from the history the first time.
+    func seedWidgets(with tracks: [Track]) {
+ liveActivity.seedRecents(with: tracks)
+    }
+
     private func updateRemoteCommands() {
         remoteCommands.setNavigationEnabled(next: queue.hasNext, previous: currentTrack != nil)
     }
