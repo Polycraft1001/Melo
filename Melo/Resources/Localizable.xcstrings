@@ -124,6 +124,9 @@
     "Accueil" : {
 
     },
+    "Affiche" : {
+
+    },
     "Afro" : {
 
     },
@@ -185,6 +188,9 @@
     "Appuie sur le cœur dans le lecteur pour retrouver tes titres ici." : {
 
     },
+    "Arcade" : {
+
+    },
     "Arrêter la lecture" : {
 
     },
@@ -231,6 +237,9 @@
 
     },
     "Aujourd'hui" : {
+
+    },
+    "Aurore" : {
 
     },
     "Automatique" : {
@@ -332,7 +341,13 @@
     "Couleur d'accent" : {
 
     },
+    "Couleur du thème" : {
+
+    },
     "Couleur fixe dans toute l'app." : {
+
+    },
+    "Couleurs" : {
 
     },
     "Cramoisi" : {
@@ -405,6 +420,9 @@
 
     },
     "En lecture" : {
+
+    },
+    "Encre et papier" : {
 
     },
     "Enregistrer dans une playlist" : {
@@ -512,10 +530,10 @@
     "La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire." : {
 
     },
-    "Lance un mix de cet artiste" : {
+    "Lancer la radio" : {
 
     },
-    "Lancer la radio" : {
+    "Lancer un mix" : {
 
     },
     "Le serveur met trop de temps à répondre." : {
@@ -570,6 +588,9 @@
     "Lire ensuite" : {
 
     },
+    "Lire la suite" : {
+
+    },
     "Liste de titres" : {
 
     },
@@ -588,9 +609,6 @@
     "Melo n'est pas affilié à YouTube, YouTube Music ni Google. Les contenus appartiennent à leurs ayants droit respectifs." : {
 
     },
-    "Melon" : {
-
-    },
     "Menthe" : {
 
     },
@@ -606,13 +624,13 @@
     "Minuterie de veille" : {
 
     },
-    "Mix" : {
-
-    },
     "Mode" : {
 
     },
     "Modifier le lien" : {
+
+    },
+    "Néons et pixels" : {
 
     },
     "Nom" : {
@@ -648,6 +666,9 @@
     "Oups" : {
 
     },
+    "Ouvre la page de l'artiste" : {
+
+    },
     "Ouvre le lecteur" : {
 
     },
@@ -676,6 +697,9 @@
 
     },
     "Période" : {
+
+    },
+    "Platine et bois chaud" : {
 
     },
     "Playlist" : {
@@ -756,6 +780,9 @@
     "Recherches récentes" : {
 
     },
+    "Réduire" : {
+
+    },
     "Réessayer" : {
 
     },
@@ -820,6 +847,9 @@
 
     },
     "Rose" : {
+
+    },
+    "Selon le thème" : {
 
     },
     "Sombre" : {
@@ -912,6 +942,9 @@
     "Titres likés" : {
 
     },
+    "Titres populaires" : {
+
+    },
     "Top artistes" : {
 
     },
@@ -939,6 +972,9 @@
     "Uni" : {
 
     },
+    "Verre et lumière" : {
+
+    },
     "Version %@" : {
 
     },
@@ -951,7 +987,13 @@
     "Vider le cache des images" : {
 
     },
+    "Vinyle" : {
+
+    },
     "Violet" : {
+
+    },
+    "Voir l'artiste" : {
 
     },
     "YouTube Music refuse la version du client utilisée par Melo. Mets Melo à jour (nouvelle version dans SideStore) ; la lecture des titres en cache peut encore marcher." : {
