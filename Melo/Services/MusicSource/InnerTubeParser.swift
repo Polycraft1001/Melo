@@ -360,3 +360,86 @@ let range = label.range(of: "\(title) - ", options: .backwards) else { return ni
         }
     }
 }
+
+// MARK: - Artist pages
+
+extension InnerTubeParser {
+    static func artist(from data: Data, id: String) throws -> ArtistPage {
+        let root = try JSONNode(data: data)
+        let immersive = root["header"]["musicImmersiveHeaderRenderer"]
+ let header = immersive.exists ? immersive : root["header"]["musicVisualHeaderRenderer"]
+        let name = text(of: header["title"])
+        guard header.exists, !name.isEmpty else { throw MusicSourceError.decoding }
+
+        let listeners = text(of: header["monthlyListenerCount"])
+        let about = text(of: header["description"])
+        let artist = Artist(id: id, name: name, artworkURL: artworkURL(header["thumbnail"]),
+subtitle: listeners.isEmpty ? nil : listeners)
+
+        let shelf = root.findFirst("musicShelfRenderer")
+        let topTracks = shelf["contents"].array.compactMap {
+     trackRow(from: $0["musicResponsiveListItemRenderer"], fallbackArtist: name, fallbackArtistID: id,
+albumTitle: nil, albumID: nil, fallbackArtwork: nil)
+        }
+        let allTracks = shelf["title"]["runs"][0]["navigationEndpoint"]["browseEndpoint"]["browseId"].string
+
+        let sections = root.findAll("musicCarouselShelfRenderer").compactMap { carousel -> ArtistPage.Section? in
+     let titleNode = carousel["header"]["musicCarouselShelfBasicHeaderRenderer"]["title"]
+     let title = text(of: titleNode)
+     let items = deduplicated(carousel["contents"].array.compactMap {
+         cardItem(from: $0["musicTwoRowItemRenderer"], artistName: name, artistID: id)
+     })
+     guard !title.isEmpty, !items.isEmpty else { return nil }
+     // Only the discography pages ("MPAD…") are plain grids of releases.
+     let browse = titleNode["runs"][0]["navigationEndpoint"]["browseEndpoint"]
+     let more = browse["browseId"].string.flatMap { browseID in
+         browseID.hasPrefix("MPAD") ? ArtistPage.More(browseID: browseID, params: browse["params"].string) : nil
+     }
+            return ArtistPage.Section(title: title, items: items, more: more)
+        }
+
+        return ArtistPage(artist: artist, about: about.isEmpty ? nil : about, topTracks: topTracks,
+     allTracksPlaylistID: allTracks.map { playlistID(fromBrowseID: $0) }, sections: sections)
+    }
+
+    /// Grid of all the albums or singles of an artist.
+    static func releases(from data: Data) throws -> [SearchItem] {
+        let root = try JSONNode(data: data)
+ guard root["contents"].exists else { throw MusicSourceError.decoding }
+        return deduplicated(root.findAll("musicTwoRowItemRenderer").compactMap {
+     cardItem(from: $0, artistName: "", artistID: nil)
+ })
+    }
+
+    /// Card of a shelf or grid: album, playlist, artist or video.
+    private static func cardItem(from renderer: JSONNode, artistName: String, artistID: String?) -> SearchItem? {
+ let title = text(of: renderer["title"])
+        guard !title.isEmpty else { return nil }
+        let artwork = artworkURL(renderer["thumbnailRenderer"])
+ let subtitle = groups(of: runs(of: renderer["subtitle"]))
+ let endpoint = renderer["navigationEndpoint"]
+
+        if let videoID = endpoint["watchEndpoint"]["videoId"].string {
+            let artistGroup = subtitle.first { $0.hasPageType(PageType.artist) }
+     return .track(Track(id: videoID, title: title,
+    artistName: artistGroup?.text ?? artistName,
+    artistID: artistGroup?.browseID(for: PageType.artist) ?? artistID,
+    artworkURL: artwork))
+        }
+
+        let browse = endpoint["browseEndpoint"]
+ guard let browseID = browse["browseId"].string else { return nil }
+ switch pageType(of: browse) {
+        case PageType.album:
+     return .album(Album(id: browseID, title: title, artistName: artistName, artistID: artistID,
+    year: subtitle.map(\.text).first(where: isYear), artworkURL: artwork))
+        case PageType.playlist:
+     return .playlist(Playlist(id: playlistID(fromBrowseID: browseID), title: title,
+          author: subtitle.first?.text, artworkURL: artwork))
+        case PageType.artist:
+     return .artist(Artist(id: browseID, name: title, artworkURL: artwork, subtitle: subtitle.first?.text))
+        default:
+     return nil
+        }
+    }
+}

@@ -47,8 +47,8 @@ struct InnerTubeClient: Sendable {
         try await post("music/get_search_suggestions", body: RequestBody(input: input))
     }
 
-    func browse(id: String) async throws -> Data {
- try await post("browse", body: RequestBody(browseId: id))
+    func browse(id: String, params: String? = nil) async throws -> Data {
+        try await post("browse", body: RequestBody(params: params, browseId: id))
     }
 
     /// "Up next" queue; with `playlistId = "RDAMVM" + videoId` it is the track's radio.

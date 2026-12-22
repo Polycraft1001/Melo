@@ -19,6 +19,12 @@ protocol MusicSourceService: Sendable {
     /// Album with its tracks.
     func album(id: String) async throws -> Album
 
+    /// Artist page: popular tracks and shelves.
+    func artist(id: String) async throws -> ArtistPage
+
+    /// Every release behind a "see all" link of an artist page.
+    func releases(_ more: ArtistPage.More) async throws -> [SearchItem]
+
     /// Remote playlist with its tracks (first page).
     func playlist(id: String) async throws -> Playlist
 

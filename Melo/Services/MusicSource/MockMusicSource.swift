@@ -30,6 +30,16 @@ final class MockMusicSource: MusicSourceService {
         return .empty(query: previous.query, category: previous.category)
     }
 
+    func artist(id: String) async throws -> ArtistPage {
+ try await simulate()
+        return PreviewData.artistPage
+    }
+
+    func releases(_ more: ArtistPage.More) async throws -> [SearchItem] {
+        try await simulate()
+ return [.album(PreviewData.album)]
+    }
+
     func suggestions(for query: String) async throws -> [String] {
  try await simulate()
         return tracks.map(\.title).filter { $0.lowercased().hasPrefix(query.lowercased()) }

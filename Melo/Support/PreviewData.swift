@@ -28,6 +28,14 @@ enum PreviewData {
        author: "Melo", trackCount: tracks.count,
 artworkURL: artwork, tracks: tracks)
 
+    static let artistPage = ArtistPage(
+        artist: artist, about: "Autrice et compositrice.", topTracks: tracks, allTracksPlaylistID: "PL-preview",
+        sections: [
+            ArtistPage.Section(title: "Albums", items: [.album(album)],
+   more: ArtistPage.More(browseID: "MPAD-preview", params: nil)),
+     ArtistPage.Section(title: "Playlists", items: [.playlist(playlist)]),
+ ])
+
     static let searchResult = SearchResult(
         query: "lea",
  category: .all,

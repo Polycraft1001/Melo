@@ -49,6 +49,14 @@ final class YouTubeMusicSource: MusicSourceService {
         try InnerTubeParser.album(from: try await client.browse(id: id), id: id)
     }
 
+    func artist(id: String) async throws -> ArtistPage {
+        try InnerTubeParser.artist(from: try await client.browse(id: id), id: id)
+    }
+
+    func releases(_ more: ArtistPage.More) async throws -> [SearchItem] {
+        try InnerTubeParser.releases(from: try await client.browse(id: more.browseID, params: more.params))
+    }
+
     func radio(for trackID: String) async throws -> [Track] {
         try InnerTubeParser.radio(from: try await client.next(videoID: trackID, playlistID: "RDAMVM" + trackID))
     }
