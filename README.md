@@ -91,17 +91,22 @@ Melo/
 │  │        InnerTubeStreamResolver (HLS VISIONOS, rapide) + VisitorDataProvider,
 │  │        StreamResolver (YouTubeKit, secours), StreamURLCache (actor), MusicSourceError, MockMusicSource
 │  ├─ Player/      PlaybackQueue (struct pure), PlayerService (@MainActor @Observable, AVPlayer),
-│  │ AudioSessionManager, NowPlayingManager, RemoteCommandManager
+│  │ AudioSessionManager, NowPlayingManager, RemoteCommandManager, SleepTimer, PlaybackSettings,
+│  │ OfflineStore (AVAssetDownload), LiveActivityController
+│  ├─ Lyrics/      LyricsService (LRCLIB) + Lyrics (parseur LRC)
 │  ├─ Storage/     SwiftData : FavoriteTrack, StoredPlaylist, PlaylistEntry (position), HistoryEntry, MeloSchema,
 │  │ LibraryRepository
-│  ├─ Import/      PlaylistImportParser (ImportSource, parseurs, TrackMatcher), PlaylistImporter + ImportViewModel
+│  ├─ Import/      PlaylistImportParser (ImportSource, parseurs, TrackMatcher), PlaylistImporter + ImportViewModel,
+│  │ MatchCache (actor), ImportBackgroundRunner
 │  ├─ Images/      ImageLoader (actor, NSCache + URLCache), ArtworkPalette (couleur dominante)
 │  └─ Appearance/  AppearanceSettings
 ├─ ViewModels/     Search, Player, Library, CollectionDetail, Home
 ├─ Views/          Components (Theme, ArtworkColor, TrackRow, CollectionHeader, CommonViews…), Player, Search,
 │    Home, Library, Settings
-├─ Support/        PreviewData
-└─ Resources/      Info.plist, assets
+├─ Support/ PreviewData, PlaylistTools (tri, filtre, export), ListeningRecap
+└─ Resources/      Info.plist, Melo.entitlements (groupe d'app), assets
+MeloWidgets/       extension WidgetKit : widget d'accueil + Live Activity
+Shared/     code commun app + extension (ActivityAttributes, intents, WidgetTrack)
 ```
 
 ### Design (style « terminal », inspiré d'autismclient.com)
@@ -127,7 +132,8 @@ Choisi par l'utilisateur après une refonte « Spotify » qu'il n'a pas aimée. 
 5. **iPhone réel avec profil gratuit** : limite de 3 apps signées ; en libérer une pour installer Melo.
 6. **HLS + `automaticallyWaitsToMinimizeStalling = false`** : un `play()` envoyé avant `.readyToPlay` est **ignoré** par AVPlayer. `PlayerService` le renvoie grâce à `playWhenReady`, et relance aussi la lecture après un seek. Sans ça, le morceau reste muet indéfiniment (bug vu en test).
 7. **Politique de sécurité de la machine** : les commandes qui envoient un téléchargement dans `python3` via un pipe sont refusées. Il faut enregistrer d'abord dans un fichier, puis le lire.
-8. Les URL de flux expirent (paramètre `expire`) : `StreamInfo` garde une marge de 5 min, `StreamURLCache` re-résout au besoin, `stream(for:forceRefresh:)` force une nouvelle résolution après une erreur de lecture.
+8. **Tests lents** : `historyIsPrunedToStorageLimit` utilisait la vraie limite (20 000 écoutes, 6 min). Toujours passer une petite `historyStorageLimit` dans les tests.
+9. Les URL de flux expirent (paramètre `expire`) : `StreamInfo` garde une marge de 5 min, `StreamURLCache` re-résout au besoin, `stream(for:forceRefresh:)` force une nouvelle résolution après une erreur de lecture.
 
 ## Notes InnerTube (YouTube Music)
 
@@ -211,49 +217,73 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
 - **Retirer les doublons** : même identifiant YouTube, la première occurrence est gardée (`LibraryRepository.removeDuplicates`).
 - **Exporter** (feuille de partage système, fichier temporaire) : texte `Artiste - Titre`, CSV (`Track Name`, `Artist Name(s)`, `Album Name`, `Duration (ms)`, `YouTube ID`) ou liens YouTube `watch_videos?video_ids=` (50 titres par lien). Les exports texte et CSV se réimportent tels quels dans Melo.
 
+## Lecture avancée
+
+- **Préchargement** (`PlayerService.preloadNext`) : 20 s avant la fin d'un titre, le flux HLS du suivant est résolu et son `AVURLAsset` ouvert ; `start` le réutilise si le titre et l'URL n'ont pas changé. Toute modification de la file l'annule.
+- **Minuterie de veille** (`SleepTimer`, menu « … » du grand lecteur) : 5 à 60 min, ou fin du titre (pause, puis passage au titre suivant sans le lancer).
+- **Normalisation et fondu** (`PlaybackSettings`, Réglages → Lecture) : gain = `10^(-dB/20)` à partir du `loudnessDb` de YouTube (ou `trackAbsoluteLoudnessLkfs - loudnessTargetLkfs` avec le client VISIONOS), appliqué seulement pour baisser les titres trop forts, avec un plancher à 0,25. Le fondu multiplie le volume au début et à la fin de chaque titre (au plus un tiers du titre de chaque côté), mis à jour toutes les 0,5 s.
+- **Égaliseur : non réalisable en HLS.** `MTAudioProcessingTap` (via `AVAudioMix`) n'est pas appelé pour les flux HTTP Live Streaming, comme Apple l'a confirmé sur ses forums développeurs, et `AVAudioEngine` ne lit pas de HLS. Pistes : télécharger le titre puis le lire avec `AVAudioEngine` + `AVAudioUnitEQ` (possible pour les titres hors ligne), ou reprendre les flux progressifs (aujourd'hui limités au premier Mo).
+- **Paroles** (`LyricsService`, bouton bulle du grand lecteur) : LRCLIB `GET /api/get` (titre, artiste principal, durée ±2 s), puis `/api/search` avec le score de l'import. Titres nettoyés de « (Official Video) », « (Clip officiel) »… Paroles synchronisées (ligne en cours en cramoisi, toucher une ligne fait un seek), sinon texte brut. Vérifié en réseau le 22/12/2026 (Daft Punk, One More Time : 200).
+- **Radio** (« Lancer la radio » dans le menu d'un titre ou du grand lecteur) : InnerTube `next` avec `playlistId = "RDAMVM" + videoId` (50 titres), lu par `InnerTubeParser.radio` (`playlistPanelVideoRenderer`). Le titre de départ joue tout de suite ; la suite remplace ce qui vient après (`PlaybackQueue.replaceUpcoming`). Fixture réelle réduite : `MeloTests/Fixtures/next_radio.json`.
+- **Mode hors ligne** (`OfflineStore`, menu d'une playlist) : `AVAssetDownloadURLSession` (session d'arrière-plan, 2 téléchargements à la fois), paquets `.movpkg` gérés par le système, chemin stocké relatif au dossier personnel (il change à chaque mise à jour). Le lecteur lit la copie locale en priorité. Icône ↓ sur les titres téléchargés. **Non testé sur iPhone** : AVAssetDownload n'existe pas en mode « Designed for iPhone » sur Mac.
+- **Refus du client InnerTube** : un 400/403 dont le corps parle de client/version ou de `FAILED_PRECONDITION` devient `MusicSourceError.clientRejected`, avec le message « Mets Melo à jour ». Pour la lecture, le résolveur rapide bascule alors sur YouTubeKit.
+
+## Import : cache, synchronisation, arrière-plan
+
+- **Cache des correspondances** (`MatchCache`, `Application Support/match-cache.json`, 20 000 entrées au plus) : clé « artiste|titre » normalisée ; seules les correspondances sûres (≥ 0,7) et les choix manuels sont gardés. Réglages → « Oublier les correspondances d'import ».
+- **Synchronisation** : une playlist importée depuis un lien garde ce lien (`StoredPlaylist.sourceLink`, migration SwiftData automatique). Menu « … » → « Synchroniser avec la source » : relit le lien et n'ajoute que les nouveaux titres.
+- **Arrière-plan** (`ImportBackgroundRunner`) : `beginBackgroundTask` pendant la recherche (iOS accorde environ 30 s, parfois plus), puis notification locale « Import terminé » si l'app n'est plus au premier plan. Autorisation demandée au premier import.
+
+## Récap, widgets, Live Activity
+
+- **Récap d'écoute** (Bibliothèque → Récap) : `ListeningRecap.make` (7 jours, 30 jours, année, tout) donne le nombre d'écoutes, le temps estimé, les top titres et artistes (artiste principal), les écoutes par heure et la plus longue série de jours. L'historique stocké passe de 1 000 à 20 000 écoutes (`historyStorageLimit`, réglable dans les tests).
+- **Cible `MeloWidgets`** (app extension, `MeloWidgets/`) avec le code partagé dans `Shared/NowPlayingShared.swift` : widget d'accueil (petit et moyen, dernier titre lu, groupe d'app `group.org.francestudent.melo`) et Live Activity (écran verrouillé + Dynamic Island, barre de progression qui avance seule, boutons lecture/pause et suivant via `LiveActivityIntent`). `LiveActivityController` ne met à jour que sur un changement visible (titre, lecture/pause, écart > 2 s).
+- ⚠️ **SideStore et groupes d'app** : SideStore re-signe aussi l'extension. Le groupe d'app sert seulement au widget d'accueil (dernier titre) : s'il n'est pas accordé, le widget affiche « Rien écouté pour l'instant », sans autre conséquence. **Non testé sur iPhone.**
+
 ## Feuille de route
 
 - [x] Démarrage rapide (HLS VISIONOS) + indicateurs de chargement
 - [x] Import de playlists (YouTube, Spotify, Deezer, Apple Music, SoundCloud, texte/CSV), sans limite de 100 titres
-- [ ] Finir le style terminal : `FullPlayerView` (grand lecteur), `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `CollectionDetailView`
+- [x] Style terminal sur tous les écrans (grand lecteur, file, favoris, historique, playlist, réglages, paroles, récap)
 - [x] Import : remplacer manuellement une correspondance « ? »
 - [x] Import : ajout à une playlist existante
-- [ ] Mettre en cache les flux HLS déjà lus (lecture hors ligne courte)
+- [x] Mode hors ligne : téléchargement HLS des playlists (`OfflineStore`)
 - [ ] Personnalisation : approche à redéfinir (thèmes complets ? accueil réorganisable ?)
 - [ ] Pages artiste
-- [ ] V2 : paroles, recommandations, minuterie de veille, égaliseur, fondu enchaîné, widgets + Live Activity, CarPlay, bannières pub via `AdProvider`
+- [x] Paroles, radio, minuterie de veille, fondu, normalisation, widgets + Live Activity
+- [ ] V2 restante : égaliseur (bloqué en HLS, voir « Lecture avancée »), CarPlay, recommandations, bannières pub via `AdProvider`
 
 ## À faire (idées d'amélioration)
 
 Import de playlists
 - [x] 1. Remplacer une correspondance « ? » depuis l'aperçu (choix parmi les candidats YouTube Music)
 - [x] 2. Ajouter un import à une playlist existante
-- [ ] 3. Cache des correspondances « titre + artiste → id YouTube » (réimport instantané)
-- [ ] 4. Import en arrière-plan avec notification à la fin
-- [ ] 5. Synchronisation : réimporter une playlist et n'ajouter que les nouveaux titres
+- [x] 3. Cache des correspondances « titre + artiste → id YouTube » (réimport instantané)
+- [x] 4. Import en arrière-plan avec notification à la fin
+- [x] 5. Synchronisation : réimporter une playlist et n'ajouter que les nouveaux titres
 - [x] 6. Autres sources : Apple Music (lien public), SoundCloud, fichier CSV / export Exportify (à valider en réseau réel)
 - [x] 7. Correspondance par ISRC quand la source le fournit (Deezer, SoundCloud, CSV)
 
 Lecture
-- [ ] 8. Préchargement du flux du titre suivant (enchaînement sans attente)
-- [ ] 9. Fondu enchaîné réglable (0–12 s)
-- [ ] 10. Paroles synchronisées (LRCLIB)
-- [ ] 11. Minuterie de veille (X minutes ou fin du titre)
-- [ ] 12. Égaliseur et normalisation du volume
+- [x] 8. Préchargement du flux du titre suivant (enchaînement sans attente)
+- [x] 9. Fondu réglable (0–12 s) : fondu de sortie puis d'entrée, pas un chevauchement des deux titres
+- [x] 10. Paroles synchronisées (LRCLIB)
+- [x] 11. Minuterie de veille (X minutes ou fin du titre)
+- [x] 12. Normalisation du volume · **égaliseur non réalisable** (voir « Lecture avancée »)
 
 Bibliothèque
-- [ ] 13. Mode hors ligne (téléchargement d'une playlist)
+- [x] 13. Mode hors ligne (téléchargement d'une playlist)
 - [x] 14. Tri et recherche dans une playlist
 - [x] 15. Détection des doublons
 - [x] 16. Export d'une playlist (texte, CSV, lien YouTube Music)
 
 Découverte
-- [ ] 17. Radio à partir d'un titre (`RD…`)
-- [ ] 18. Récap d'écoute à partir de l'historique
+- [x] 17. Radio à partir d'un titre (`RD…`)
+- [x] 18. Récap d'écoute à partir de l'historique
 
 Qualité et fiabilité
-- [ ] 19. Détecter le rejet de `clientVersion` InnerTube et l'expliquer clairement
-- [ ] 20. Widgets et Live Activity (écran verrouillé, Dynamic Island)
+- [x] 19. Détecter le rejet de `clientVersion` InnerTube et l'expliquer clairement
+- [x] 20. Widgets et Live Activity (écran verrouillé, Dynamic Island)
 
 ## Conventions
 

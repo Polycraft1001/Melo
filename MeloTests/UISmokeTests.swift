@@ -39,6 +39,8 @@ struct UISmokeTests {
      AnyView(NavigationStack { HistoryView() }),
      AnyView(NavigationStack { RecapView() }),
      AnyView(LyricsView()),
+     AnyView(QueueView()),
+     AnyView(FullPlayerView()),
      AnyView(NavigationStack { LocalPlaylistView(playlist: environment.library.playlists[0]) }),
      AnyView(NavigationStack { CollectionDetailView(kind: .album(PreviewData.album), source: environment.source) }),
      AnyView(SearchView()),
