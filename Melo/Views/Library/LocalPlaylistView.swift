@@ -11,14 +11,29 @@ struct LocalPlaylistView: View {
     @State private var renameText = ""
     @State private var isConfirmingDelete = false
     @State private var editMode: EditMode = .inactive
+    @State private var filter = ""
+    @State private var order: PlaylistTools.SortOrder = .custom
+    @State private var duplicatesRemoved: Int?
+    @State private var export: ExportFile?
+
+    struct ExportFile: Identifiable {
+        let id = UUID()
+        let url: URL
+    }
 
     var body: some View {
  let entries = playlist.sortedEntries
  let tracks = entries.map(\.track)
+ let rows = PlaylistTools.arrange(
+     entries.enumerated().map { .init(index: $0.offset, track: $0.element.track, addedAt: $0.element.addedAt) },
+     order: order, filter: filter)
+ let shown = rows.map(\.track)
+ let canReorder = order == .custom && filter.trimmingCharacters(in: .whitespaces).isEmpty
+ let duplicateCount = library.duplicateEntries(in: playlist).count
  List {
      CollectionHeader(title: playlist.name, subtitle: "",
  detail: detail(count: tracks.count),
-        artworkURL: nil, mosaic: playlist.artworkURLs, tracks: tracks)
+ artworkURL: nil, mosaic: playlist.artworkURLs, tracks: shown)
   .listRowSeparator(.hidden)
   .listRowInsets(EdgeInsets())
 
@@ -27,22 +42,29 @@ struct LocalPlaylistView: View {
       .font(.subheadline)
       .foregroundStyle(.secondary)
       .listRowSeparator(.hidden)
+     } else if rows.isEmpty {
+  Text("Aucun titre ne correspond à « \(filter) ».")
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
+      .listRowSeparator(.hidden)
      }
 
-     ForEach(Array(entries.enumerated()), id: \.element.persistentModelID) { index, entry in
-  Button { player.play(tracks, startAt: index) } label: {
-      TrackRow(track: entry.track)
+     ForEach(Array(rows.enumerated()), id: \.element.index) { position, row in
+  let entry = entries[row.index]
+  Button { player.play(shown, startAt: position) } label: {
+      TrackRow(track: row.track)
   }
   .buttonStyle(.plain)
-  .trackActions(entry.track, removal: ("Retirer de la playlist", {
+  .trackActions(row.track, removal: ("Retirer de la playlist", {
       library.removeEntries([entry], from: playlist)
   }))
      }
-     .onMove { library.moveEntries(in: playlist, fromOffsets: $0, toOffset: $1) }
+     .onMove(perform: canReorder ? { library.moveEntries(in: playlist, fromOffsets: $0, toOffset: $1) } : nil)
      .onDelete { offsets in
-  library.removeEntries(offsets.map { entries[$0] }, from: playlist)
+  library.removeEntries(offsets.map { entries[rows[$0].index] }, from: playlist)
      }
  }
+ .searchable(text: $filter, prompt: Text("Chercher dans la playlist"))
  .listStyle(.plain)
  .environment(\.editMode, $editMode)
  .navigationBarTitleDisplayMode(.inline)
@@ -52,10 +74,31 @@ struct LocalPlaylistView: View {
       Button("OK") { withAnimation { editMode = .inactive } }
   } else {
       Menu {
-   Button { withAnimation { editMode = .active } } label: {
+   Picker(selection: $order) {
+ForEach(PlaylistTools.SortOrder.allCases) { Text($0.label).tag($0) }
+   } label: {
+Label("Trier", systemImage: "arrow.up.arrow.down.circle")
+   }
+   .pickerStyle(.menu)
+   Button { withAnimation { order = .custom; filter = ""; editMode = .active } } label: {
 Label("Réorganiser", systemImage: "arrow.up.arrow.down")
    }
    .disabled(entries.count < 2)
+   Button {
+duplicatesRemoved = library.removeDuplicates(in: playlist)
+   } label: {
+Label(duplicateCount > 0 ? "Retirer les doublons (\(duplicateCount))" : "Aucun doublon",
+      systemImage: "square.on.square")
+   }
+   .disabled(duplicateCount == 0)
+   Menu {
+ForEach(PlaylistTools.ExportFormat.allCases) { format in
+    Button(format.label) { export = makeExport(tracks, format: format) }
+}
+   } label: {
+Label("Exporter", systemImage: "square.and.arrow.up")
+   }
+   .disabled(entries.isEmpty)
    Button {
 renameText = playlist.name
 isRenaming = true
@@ -89,6 +132,27 @@ Label("Supprimer la playlist", systemImage: "trash")
  } message: {
      Text("Les titres ne sont pas supprimés de tes favoris.")
  }
+ .alert("Doublons retirés", isPresented: Binding(get: { duplicatesRemoved != nil }, set: { if !$0 { duplicatesRemoved = nil } })) {
+     Button("OK", role: .cancel) {}
+ } message: {
+     Text("\(duplicatesRemoved ?? 0) titres en double ont été retirés (la première occurrence est gardée).")
+ }
+ .sheet(item: $export) { file in
+     ShareSheet(items: [file.url]).ignoresSafeArea()
+ }
+    }
+
+    /// Writes the export to a temporary file so it is shared with a proper name and extension.
+    private func makeExport(_ tracks: [Track], format: PlaylistTools.ExportFormat) -> ExportFile? {
+        let text = PlaylistTools.export(tracks, name: playlist.name, format: format)
+        let url = FileManager.default.temporaryDirectory
+     .appendingPathComponent(PlaylistTools.fileName(for: playlist.name, format: format))
+ do {
+     try text.write(to: url, atomically: true, encoding: .utf8)
+     return ExportFile(url: url)
+ } catch {
+     return nil
+        }
     }
 
     private func detail(count: Int) -> String {
