@@ -178,24 +178,58 @@ Accès : Bibliothèque → **Importer**. Étapes : coller → analyse → recher
 | Source | Méthode | Limites |
 |---|---|---|
 | YouTube / YouTube Music | lien avec `list=` → `playlist(id:)` existant, pas de recherche nécessaire | playlists publiques ou non répertoriées |
-| Spotify (playlist, album) | page `open.spotify.com/embed/{playlist|album}/{id}`, JSON `__NEXT_DATA__` → `props.pageProps.state.data.entity.trackList[]` (`title`, `subtitle` = artistes, `duration` en ms). **Format vérifié en déc. 2026** (fixture réelle réduite dans `MeloTests/Fixtures`) | **100 titres max** (limite connue de la page embed, un avertissement s'affiche) ; mix personnels inaccessibles |
-| Deezer | API publique `api.deezer.com/playlist/{id}` + `/tracks?limit=100&index=…` (pagination par `next`) ; liens courts `deezer.page.link` suivis | 500 titres max (limite volontaire) |
-| Texte | une ligne par titre : `Artiste - Titre`, `Artiste – Titre`, `Artiste | Titre`, puces et numéros ignorés | — |
+| Spotify (playlist, album) | page `open.spotify.com/embed/{playlist|album}/{id}`, JSON `__NEXT_DATA__` → `props.pageProps.state.data.entity.trackList[]` (`title`, `subtitle` = artistes, `duration` en ms). **Format vérifié en déc. 2026** (fixture réelle réduite dans `MeloTests/Fixtures`) | **Aucune limite** : au-delà de 100, le jeton anonyme de l'embed + GraphQL interne `api-partner.spotify.com/pathfinder/v1/query` (`fetchPlaylist`, hash lu dans le bundle `web-player.*.js`, pagination par `offset`/`totalCount`) ; repli sur les 100 titres de l'embed si ça échoue (avertissement) ; mix personnels inaccessibles |
+| Deezer | API publique `api.deezer.com/playlist/{id}` + `/tracks?limit=100&index=…` (pagination par `next`) ; liens courts `deezer.page.link` suivis ; ISRC lu | aucune limite (garde-fou à 10 000) |
+| Apple Music (playlist, album) | page publique `music.apple.com/…`, JSON `<script id="serialized-server-data">` → sections `trackLockup` (`title`, `artistName`, `duration` en ms) | lien partagé publiquement ; format non officiel, **pas encore vérifié sur une vraie page** (test sur JSON synthétique) |
+| SoundCloud (sets) | `client_id` public lu dans les scripts `a-v2.sndcdn.com/assets/*.js`, puis api-v2 `/resolve?url=…` ; titres incomplets complétés par `/tracks?ids=…` (50 par appel) ; ISRC lu dans `publisher_metadata` | sets publics ; non officiel, **pas encore vérifié en réseau réel** |
+| Texte / CSV | une ligne par titre : `Artiste - Titre`, `Artiste – Titre`, `Artiste | Titre`, puces et numéros ignorés. CSV avec en-tête (export Exportify : `Track Name`, `Artist Name(s)`, `Duration (ms)`, `ISRC` ; séparateur `,` ou `;`) détecté automatiquement | — |
 
-Correspondance (`TrackMatcher`) : normalisation (minuscules, accents, `(feat. …)`, `- Remastered…`), similarité de mots (Dice). Score = titre 55 % + artiste 30 % + durée 15 %. Seuil « sûr » : 0,7.
+Correspondance (`TrackMatcher`) : normalisation (minuscules, accents, `(feat. …)`, `- Remastered…`), similarité de mots (Dice). Score = titre 55 % + artiste 30 % + durée 15 %. Seuil « sûr » : 0,7. Si la source fournit un ISRC (Deezer, SoundCloud, CSV), il est cherché d'abord sur YouTube Music ; le résultat n'est retenu que s'il atteint 0,7, sinon recherche classique « artiste titre ».
 
-Projets consultés pour la méthode (aucun code copié, aucune dépendance ajoutée) : documentation de ScrapingBee/spotify-api, regi-lpf/s2y-spotify et rootscripts/riff sur la page embed Spotify et sa limite de 100 titres. Pour dépasser 100 titres, riff utilise le jeton anonyme de la page embed avec l'endpoint GraphQL interne `pathfinder` : non implémenté (fragile, non documenté).
+Projets consultés pour la méthode (aucun code copié, aucune dépendance ajoutée) : documentation de ScrapingBee/spotify-api, regi-lpf/s2y-spotify et rootscripts/riff sur la page embed Spotify et sa limite de 100 titres. Pour dépasser 100 titres, riff (PR #11), music-sync (PR #3) et downtify (PR #735) utilisent le jeton anonyme de la page embed avec l'endpoint GraphQL interne `pathfinder` et lisent le hash `fetchPlaylist` dans le bundle du web player : **implémenté en déc. 2026** (non officiel, peut casser ; repli automatique sur l'embed). YouTube : les playlists > 100 titres suivent les `continuationCommand` d'InnerTube (`browse` + `continuation`).
 
 ## Feuille de route
 
 - [x] Démarrage rapide (HLS VISIONOS) + indicateurs de chargement
-- [x] Import de playlists (YouTube, Spotify ≤ 100, Deezer, texte)
+- [x] Import de playlists (YouTube, Spotify, Deezer, Apple Music, SoundCloud, texte/CSV), sans limite de 100 titres
 - [ ] Finir le style terminal : `FullPlayerView` (grand lecteur), `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `CollectionDetailView`
-- [ ] Import : remplacer manuellement une correspondance « ? » (l'API `ImportViewModel.replace` existe, pas l'UI) ; import Spotify > 100 titres ; ajout à une playlist existante
+- [ ] Import : remplacer manuellement une correspondance « ? » (l'API `ImportViewModel.replace` existe, pas l'UI) ; ajout à une playlist existante
 - [ ] Mettre en cache les flux HLS déjà lus (lecture hors ligne courte)
 - [ ] Personnalisation : approche à redéfinir (thèmes complets ? accueil réorganisable ?)
 - [ ] Pages artiste
 - [ ] V2 : paroles, recommandations, minuterie de veille, égaliseur, fondu enchaîné, widgets + Live Activity, CarPlay, bannières pub via `AdProvider`
+
+## À faire (idées d'amélioration)
+
+Import de playlists
+- [ ] 1. Remplacer une correspondance « ? » depuis l'aperçu (choix parmi les candidats YouTube Music)
+- [ ] 2. Ajouter un import à une playlist existante
+- [ ] 3. Cache des correspondances « titre + artiste → id YouTube » (réimport instantané)
+- [ ] 4. Import en arrière-plan avec notification à la fin
+- [ ] 5. Synchronisation : réimporter une playlist et n'ajouter que les nouveaux titres
+- [x] 6. Autres sources : Apple Music (lien public), SoundCloud, fichier CSV / export Exportify (à valider en réseau réel)
+- [x] 7. Correspondance par ISRC quand la source le fournit (Deezer, SoundCloud, CSV)
+
+Lecture
+- [ ] 8. Préchargement du flux du titre suivant (enchaînement sans attente)
+- [ ] 9. Fondu enchaîné réglable (0–12 s)
+- [ ] 10. Paroles synchronisées (LRCLIB)
+- [ ] 11. Minuterie de veille (X minutes ou fin du titre)
+- [ ] 12. Égaliseur et normalisation du volume
+
+Bibliothèque
+- [ ] 13. Mode hors ligne (téléchargement d'une playlist)
+- [ ] 14. Tri et recherche dans une playlist
+- [ ] 15. Détection des doublons
+- [ ] 16. Export d'une playlist (texte, CSV, lien YouTube Music)
+
+Découverte
+- [ ] 17. Radio à partir d'un titre (`RD…`)
+- [ ] 18. Récap d'écoute à partir de l'historique
+
+Qualité et fiabilité
+- [ ] 19. Détecter le rejet de `clientVersion` InnerTube et l'expliquer clairement
+- [ ] 20. Widgets et Live Activity (écran verrouillé, Dynamic Island)
 
 ## Conventions
 

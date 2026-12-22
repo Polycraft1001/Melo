@@ -15,3 +15,7 @@ Melo.xcodeproj/
 # Swift Package Manager
 .build/
 .swiftpm/
+
+# Release artifacts
+dist/
+*.ipa
