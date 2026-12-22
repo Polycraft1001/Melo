@@ -56,9 +56,10 @@ struct FullPlayerView: View {
      .accessibilityLabel(Text("Fermer le lecteur"))
      Spacer()
      VStack(spacing: 0) {
-  Text("En lecture")
-      .font(.caption.weight(.semibold))
-      .foregroundStyle(.secondary)
+  Text("// EN LECTURE")
+      .font(.mono(.caption2, weight: .bold))
+      .tracking(1.6)
+      .foregroundStyle(Palette.accent)
   if let album = player.track?.albumTitle {
       Text(album).font(.caption).lineLimit(1)
   }
@@ -148,13 +149,16 @@ struct FullPlayerView: View {
      Spacer()
      Button { player.togglePlayPause() } label: {
   ZStack {
-      Circle().fill(.primary).frame(width: 76, height: 76)
+      // Same look as BigPlayButton: square, deep crimson, light frame and glow.
+      Rectangle().fill(Palette.accentDeep).frame(width: 76, height: 76)
+   .overlay(Rectangle().strokeBorder(Color(hex: 0xFF8787), lineWidth: 1))
+   .shadow(color: Palette.glow, radius: 14)
       if player.isLoading && !player.isPlaying {
-   ProgressView().tint(Color(.systemBackground)).controlSize(.large)
+   ProgressView().tint(Color(hex: 0xFFF4F4)).controlSize(.large)
       } else {
    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-.font(.system(size: 32))
-.foregroundStyle(Color(.systemBackground))
+.font(.system(size: 32, weight: .bold))
+.foregroundStyle(Color(hex: 0xFFF4F4))
 .contentTransition(.symbolEffect(.replace))
 .offset(x: player.isPlaying ? 0 : 2)
       }
@@ -218,7 +222,7 @@ struct FullPlayerView: View {
   .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
   .frame(width: 44, height: 44)
   .background {
-      if isOn { Circle().fill(.tint.opacity(0.18)) }
+      if isOn { Rectangle().fill(Palette.wash).overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1)) }
   }
   .contentTransition(.symbolEffect(.replace))
  }
@@ -253,9 +257,12 @@ private struct ProgressBar: View {
      GeometryReader { proxy in
   let width = proxy.size.width
   ZStack(alignment: .leading) {
-      Capsule().fill(.primary.opacity(0.2))
-      Capsule().fill(.primary)
+      // Terminal style: square bar, 1 px frame, crimson fill with a soft glow.
+      Rectangle().fill(Palette.field)
+   .overlay(Rectangle().strokeBorder(Palette.borderSoft, lineWidth: 1))
+      Rectangle().fill(Palette.accent)
    .frame(width: max(0, width * player.progress))
+   .shadow(color: Palette.glow, radius: isDragging ? 8 : 4)
   }
   .frame(height: isDragging ? 10 : 6)
   .frame(maxHeight: .infinity)
@@ -278,8 +285,8 @@ private struct ProgressBar: View {
   Spacer()
   Text(player.remainingText)
      }
-     .font(.caption.monospacedDigit())
-     .foregroundStyle(.secondary)
+     .font(.mono(.caption))
+     .foregroundStyle(Palette.textSecondary)
  }
  .accessibilityElement()
         .accessibilityLabel(Text("Position de lecture"))
@@ -312,7 +319,7 @@ private struct PlayerBackground: View {
        startPoint: .top, endPoint: .bottom)
   }
      case .plain:
-  Color(.systemBackground)
+  Palette.playerBase
      }
  }
  .ignoresSafeArea()
@@ -323,8 +330,6 @@ private struct PlayerBackground: View {
 #Preview {
     let environment = AppEnvironment.preview()
     FullPlayerView()
-        .environment(environment.appearance)
- .environment(environment.playerViewModel)
-        .environment(environment.library)
+        .meloEnvironment(environment)
         .onAppear { environment.playerViewModel.play(PreviewData.tracks) }
 }

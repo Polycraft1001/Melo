@@ -13,7 +13,7 @@ struct FavoritesView: View {
     message: "Appuie sur le cœur dans le lecteur pour retrouver tes titres ici."))
      } else {
   List {
-      PlayAllButtons(tracks: tracks)
+      PlayAllButtons(tracks: tracks).meloRow(top: 12, bottom: 12)
       ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
    Button { player.play(tracks, startAt: index) } label: {
 TrackRow(track: track)
@@ -22,12 +22,14 @@ TrackRow(track: track)
    .trackActions(track, removal: ("Retirer des favoris", {
 library.library.setFavorite(track, false)
    }))
+   .meloRow()
       }
   }
-  .listStyle(.plain)
+  .meloListStyle()
   .searchable(text: $library.favoritesFilter, prompt: Text("Filtrer les favoris"))
      }
  }
+ .background(Palette.background)
  .navigationTitle("Favoris")
     }
 }
@@ -46,9 +48,7 @@ struct PlayAllButtons: View {
   Label("Aléatoire", systemImage: "shuffle").frame(maxWidth: .infinity)
      }
  }
- .buttonStyle(.bordered)
- .controlSize(.large)
- .font(.headline)
+ .buttonStyle(MeloButtonStyle())
  .disabled(tracks.isEmpty)
  .listRowSeparator(.hidden)
     }
@@ -56,9 +56,5 @@ struct PlayAllButtons: View {
 
 #Preview {
     let environment = AppEnvironment.preview()
-    NavigationStack { FavoritesView() }
- .environment(environment.appearance)
- .environment(environment.playerViewModel)
- .environment(environment.libraryViewModel)
- .environment(environment.library)
+    NavigationStack { FavoritesView() }.meloEnvironment(environment)
 }

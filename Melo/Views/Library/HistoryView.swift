@@ -18,15 +18,17 @@ ForEach(group.entries) { entry in
     HistoryRow(entry: entry) {
  library.removeHistory([entry])
     }
+    .meloRow()
 }
    } header: {
-Text(Self.dayTitle(group.day))
+SectionHeader(title: LocalizedStringKey(Self.dayTitle(group.day))).padding(.horizontal, -16)
    }
       }
   }
-  .listStyle(.plain)
+  .meloListStyle()
      }
  }
+ .background(Palette.background)
  .navigationTitle("Historique")
  .toolbar {
      if !library.library.history.isEmpty {
@@ -66,9 +68,5 @@ private struct HistoryRow: View {
 
 #Preview {
     let environment = AppEnvironment.preview()
-    NavigationStack { HistoryView() }
-        .environment(environment.appearance)
- .environment(environment.playerViewModel)
- .environment(environment.libraryViewModel)
- .environment(environment.library)
+    NavigationStack { HistoryView() }.meloEnvironment(environment)
 }

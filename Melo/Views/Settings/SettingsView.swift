@@ -84,6 +84,8 @@ Text(playback.fadeDuration == 0 ? String(localized: "Désactivé") : String(loca
       Button("Réinitialiser l'apparence") { isConfirmingReset = true }
   }
      }
+     .scrollContentBackground(.hidden)
+     .background(Palette.background)
      .navigationTitle("Réglages")
      .confirmationDialog("Réinitialiser l'apparence ?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
   Button("Réinitialiser", role: .destructive) {
@@ -128,16 +130,16 @@ private struct AccentPicker: View {
     private func swatch(_ choice: AccentChoice) -> some View {
  ZStack {
      if let color = choice.color {
-  Circle().fill(color.gradient)
+  Rectangle().fill(color.gradient)
      } else {
-  Circle().fill(AngularGradient(colors: [.pink, .orange, .yellow, .green, .blue, .purple, .pink],
+  Rectangle().fill(AngularGradient(colors: [.pink, .orange, .yellow, .green, .blue, .purple, .pink],
     center: .center))
   Image(systemName: "photo")
       .font(.caption.weight(.bold))
       .foregroundStyle(.white)
      }
      if selection == choice {
-  Circle().strokeBorder(.primary, lineWidth: 2).padding(-4)
+  Rectangle().strokeBorder(.primary, lineWidth: 1).padding(-4)
      }
  }
  .frame(width: 36, height: 36)
@@ -156,7 +158,7 @@ private struct AppearancePreview: View {
      VStack(alignment: .leading, spacing: 4) {
   Text(track.title).font(.headline)
   Text(track.artistName).font(.subheadline).foregroundStyle(.secondary)
-  Capsule().fill(.tint).frame(width: 120, height: 4)
+  Rectangle().fill(.tint).frame(width: 120, height: 3)
      }
      Spacer()
      Image(systemName: "play.circle.fill")
@@ -164,7 +166,7 @@ private struct AppearancePreview: View {
   .foregroundStyle(.tint)
  }
  .padding()
- .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.background.secondary))
+ .meloPanel(fill: Palette.field)
  .accessibilityElement(children: .ignore)
  .accessibilityLabel(Text("Aperçu de l'apparence"))
     }

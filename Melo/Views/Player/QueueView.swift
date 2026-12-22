@@ -9,54 +9,63 @@ struct QueueView: View {
  NavigationStack {
      List {
   if let track = player.track {
-      Section("En lecture") {
-   TrackRow(track: track)
+      Section {
+   TrackRow(track: track).meloRow()
+      } header: {
+   SectionHeader(title: "En lecture").padding(.horizontal, -16)
       }
   }
-  Section {
+         Section {
       if player.upcoming.isEmpty {
-   Text("Rien d'autre dans la file. Ajoute des titres avec « Lire ensuite » ou « Ajouter à la file ».")
-.font(.subheadline)
-.foregroundStyle(.secondary)
+          Text("Rien d'autre dans la file. Ajoute des titres avec « Lire ensuite » ou « Ajouter à la file ».")
+       .font(.subheadline)
+       .foregroundStyle(Palette.textSecondary)
+       .padding(14)
+       .frame(maxWidth: .infinity, alignment: .leading)
+       .meloPanel()
+       .meloRow()
       }
       ForEach(player.upcoming) { item in
    Button { player.jump(to: item) } label: {
-TrackRow(track: item.track)
-   }
-   .buttonStyle(.plain)
+       TrackRow(track: item.track)
+          }
+          .buttonStyle(.plain)
+   .meloRow()
       }
       .onMove { player.moveInQueue(from: $0, to: $1) }
       .onDelete { player.removeFromQueue(at: $0) }
   } header: {
-      HStack {
-   Text("À suivre")
-   Spacer()
-   if player.isShuffled {
-Label("Aléatoire", systemImage: "shuffle").labelStyle(.iconOnly)
-    .accessibilityLabel(Text("Lecture aléatoire activée"))
+      HStack(spacing: 8) {
+   SectionHeader(title: "À suivre").padding(.horizontal, -16)
+          if player.isShuffled {
+Image(systemName: "shuffle")
+    .font(.mono(.caption, weight: .bold))
+    .foregroundStyle(Palette.accent)
+           .accessibilityLabel(Text("Lecture aléatoire activée"))
    }
       }
-  }
+         }
      }
-     .listStyle(.insetGrouped)
+     .meloListStyle()
      .environment(\.editMode, .constant(.active)) // reorder handles always visible
      .navigationTitle("File d'attente")
      .navigationBarTitleDisplayMode(.inline)
+     .toolbarBackground(Palette.background, for: .navigationBar)
      .toolbar {
-  ToolbarItem(placement: .confirmationAction) {
+         ToolbarItem(placement: .confirmationAction) {
       Button("OK") { dismiss() }
-  }
+         }
      }
- }
- .presentationDetents([.medium, .large])
- .presentationDragIndicator(.visible)
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Palette.background)
     }
 }
 
 #Preview {
     let environment = AppEnvironment.preview()
     QueueView()
- .environment(environment.appearance)
-        .environment(environment.playerViewModel)
+        .meloEnvironment(environment)
         .onAppear { environment.playerViewModel.play(PreviewData.tracks) }
 }

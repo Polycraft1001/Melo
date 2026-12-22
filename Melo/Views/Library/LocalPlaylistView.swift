@@ -38,18 +38,22 @@ struct LocalPlaylistView: View {
  detail: detail(count: tracks.count),
  artworkURL: nil, mosaic: playlist.artworkURLs, tracks: shown)
   .listRowSeparator(.hidden)
+  .listRowBackground(Color.clear)
   .listRowInsets(EdgeInsets())
 
      if entries.isEmpty {
   Text("Cette playlist est vide. Ajoute des titres depuis la recherche avec un appui long.")
       .font(.subheadline)
-      .foregroundStyle(.secondary)
-      .listRowSeparator(.hidden)
+      .foregroundStyle(Palette.textSecondary)
+      .padding(14)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .meloPanel()
+      .meloRow()
      } else if rows.isEmpty {
   Text("Aucun titre ne correspond à « \(filter) ».")
-      .font(.subheadline)
-      .foregroundStyle(.secondary)
-      .listRowSeparator(.hidden)
+      .font(.mono(.caption))
+      .foregroundStyle(Palette.textSecondary)
+      .meloRow()
      }
 
      ForEach(Array(rows.enumerated()), id: \.element.index) { position, row in
@@ -61,6 +65,7 @@ struct LocalPlaylistView: View {
   .trackActions(row.track, removal: ("Retirer de la playlist", {
       library.removeEntries([entry], from: playlist)
   }))
+  .meloRow()
      }
      .onMove(perform: canReorder ? { library.moveEntries(in: playlist, fromOffsets: $0, toOffset: $1) } : nil)
      .onDelete { offsets in
@@ -68,7 +73,7 @@ struct LocalPlaylistView: View {
      }
  }
  .searchable(text: $filter, prompt: Text("Chercher dans la playlist"))
- .listStyle(.plain)
+ .meloListStyle()
  .environment(\.editMode, $editMode)
  .navigationBarTitleDisplayMode(.inline)
  .toolbar {
