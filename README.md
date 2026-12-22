@@ -186,7 +186,7 @@ YouTube change régulièrement ses clients. Si `fastResolutionTiming` échoue :
 
 ## Import de playlists
 
-Accès : Bibliothèque → **Importer**. Étapes : coller → analyse → recherche sur YouTube Music (progression en direct, 4 recherches en parallèle) → aperçu (cases à décocher, ✓ / ? / ×) → création d'une playlist locale.
+Accès : Bibliothèque → **Importer**. Étapes : coller → analyse → recherche sur YouTube Music (progression en direct, 4 recherches en parallèle) → aperçu (cases à décocher, ✓ / ? / ×) → création d'une playlist locale, ou ajout à une playlist existante (sélecteur « Destination » ; les titres déjà présents sont ignorés et le bouton indique combien, via `LibraryRepository.addMissing`).
 
 Dans l'aperçu, le bouton à droite de chaque ligne (loupe pour « ? » et « × », flèches pour « ✓ ») ouvre une feuille listant les candidats YouTube Music classés par score (`PlaylistImporter.candidates`), avec un champ pour une autre recherche ; le titre choisi passe en « ✓ » et est coché (`ImportViewModel.replace`).
 
@@ -203,13 +203,21 @@ Correspondance (`TrackMatcher`) : normalisation (minuscules, accents, `(feat. �
 
 Projets consultés pour la méthode (aucun code copié, aucune dépendance ajoutée) : documentation de ScrapingBee/spotify-api, regi-lpf/s2y-spotify et rootscripts/riff sur la page embed Spotify et sa limite de 100 titres. Pour dépasser 100 titres, riff (PR #11), music-sync (PR #3) et downtify (PR #735) utilisent le jeton anonyme de la page embed avec l'endpoint GraphQL interne `pathfinder` et lisent le hash `fetchPlaylist` dans le bundle du web player : **implémenté en déc. 2026** (non officiel, peut casser ; repli automatique sur l'embed). YouTube : les playlists > 100 titres suivent les `continuationCommand` d'InnerTube (`browse` + `continuation`).
 
+## Playlists locales
+
+Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/PlaylistTools.swift`, testée par `PlaylistToolsTests`) :
+- **Chercher** : champ de recherche sur titre, artiste et album (sans tenir compte des accents ni de la casse).
+- **Trier** : ordre de la playlist, titre, artiste, durée (inconnue à la fin), ajout récent. Le tri est stable et ne modifie pas l'ordre enregistré. « Réorganiser » revient à l'ordre de la playlist et vide la recherche : le glisser-déposer n'est possible que dans cet ordre.
+- **Retirer les doublons** : même identifiant YouTube, la première occurrence est gardée (`LibraryRepository.removeDuplicates`).
+- **Exporter** (feuille de partage système, fichier temporaire) : texte `Artiste - Titre`, CSV (`Track Name`, `Artist Name(s)`, `Album Name`, `Duration (ms)`, `YouTube ID`) ou liens YouTube `watch_videos?video_ids=` (50 titres par lien). Les exports texte et CSV se réimportent tels quels dans Melo.
+
 ## Feuille de route
 
 - [x] Démarrage rapide (HLS VISIONOS) + indicateurs de chargement
 - [x] Import de playlists (YouTube, Spotify, Deezer, Apple Music, SoundCloud, texte/CSV), sans limite de 100 titres
 - [ ] Finir le style terminal : `FullPlayerView` (grand lecteur), `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `CollectionDetailView`
 - [x] Import : remplacer manuellement une correspondance « ? »
-- [ ] Import : ajout à une playlist existante
+- [x] Import : ajout à une playlist existante
 - [ ] Mettre en cache les flux HLS déjà lus (lecture hors ligne courte)
 - [ ] Personnalisation : approche à redéfinir (thèmes complets ? accueil réorganisable ?)
 - [ ] Pages artiste
@@ -219,7 +227,7 @@ Projets consultés pour la méthode (aucun code copié, aucune dépendance ajout
 
 Import de playlists
 - [x] 1. Remplacer une correspondance « ? » depuis l'aperçu (choix parmi les candidats YouTube Music)
-- [ ] 2. Ajouter un import à une playlist existante
+- [x] 2. Ajouter un import à une playlist existante
 - [ ] 3. Cache des correspondances « titre + artiste → id YouTube » (réimport instantané)
 - [ ] 4. Import en arrière-plan avec notification à la fin
 - [ ] 5. Synchronisation : réimporter une playlist et n'ajouter que les nouveaux titres
@@ -235,9 +243,9 @@ Lecture
 
 Bibliothèque
 - [ ] 13. Mode hors ligne (téléchargement d'une playlist)
-- [ ] 14. Tri et recherche dans une playlist
-- [ ] 15. Détection des doublons
-- [ ] 16. Export d'une playlist (texte, CSV, lien YouTube Music)
+- [x] 14. Tri et recherche dans une playlist
+- [x] 15. Détection des doublons
+- [x] 16. Export d'une playlist (texte, CSV, lien YouTube Music)
 
 Découverte
 - [ ] 17. Radio à partir d'un titre (`RD…`)
