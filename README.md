@@ -252,8 +252,13 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
 ## Récap, widgets, Live Activity
 
 - **Récap d'écoute** (Bibliothèque → Récap) : `ListeningRecap.make` (7 jours, 30 jours, année, tout) donne le nombre d'écoutes, le temps estimé, les top titres et artistes (artiste principal), les écoutes par heure et la plus longue série de jours. L'historique stocké passe de 1 000 à 20 000 écoutes (`historyStorageLimit`, réglable dans les tests).
-- **Cible `MeloWidgets`** (app extension, `MeloWidgets/`) avec le code partagé dans `Shared/NowPlayingShared.swift` : widget d'accueil (petit et moyen, dernier titre lu, groupe d'app `group.org.francestudent.melo`) et Live Activity (écran verrouillé + Dynamic Island, barre de progression qui avance seule, boutons lecture/pause et suivant via `LiveActivityIntent`). `LiveActivityController` ne met à jour que sur un changement visible (titre, lecture/pause, écart > 2 s).
-- ⚠️ **SideStore et groupes d'app** : SideStore re-signe aussi l'extension. Le groupe d'app sert seulement au widget d'accueil (dernier titre) : s'il n'est pas accordé, le widget affiche « Rien écouté pour l'instant », sans autre conséquence. **Non testé sur iPhone.**
+- **Cible `MeloWidgets`** (app extension, `MeloWidgets/`), code partagé avec l'app dans `Shared/NowPlayingShared.swift` (groupe d'app `group.org.francestudent.melo`) :
+  - `NowPlayingWidget` : petit (pochette plein cadre), moyen (pochette, progression, commandes), grand (avec 3 titres récents), et écran verrouillé (rond, rectangle, ligne de texte).
+  - `RecentsWidget` : 4 dernières pochettes, un toucher relance le titre.
+  - `NowPlayingLiveActivity` : écran verrouillé et Dynamic Island, avec pochette, progression et précédent / lecture / suivant.
+  - `WidgetDesign.swift` : couleurs, polices, formes et fonds des 4 thèmes. Les couleurs sont recopiées de l'app : les modifier aux deux endroits.
+  - Pochettes : `LiveActivityController` les réduit à 400 px dans le groupe d'app (un widget ne télécharge pas d'image pendant son rendu) et supprime les anciennes. Mise à jour seulement sur un changement visible (titre, lecture/pause, écart > 2 s, pochette).
+- ⚠️ **SideStore et groupes d'app** : SideStore re-signe aussi l'extension. Sans groupe d'app accordé, les widgets affichent « Rien écouté pour l'instant » et la Live Activity n'a ni pochette ni thème choisi. **Non testé sur iPhone.**
 
 ## Feuille de route
 
