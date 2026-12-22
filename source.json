@@ -18,6 +18,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.4.0",
+          "buildVersion": "6",
+          "date": "2026-12-22",
+          "localizedDescription": "Widgets redessinés avec pochettes et commandes, widget « Écoutés récemment », widgets d'écran verrouillé, Live Activity avec pochette.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.4.0/Melo.ipa",
+          "size": 1552614,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.3.0",
           "buildVersion": "5",
           "date": "2026-12-22",
