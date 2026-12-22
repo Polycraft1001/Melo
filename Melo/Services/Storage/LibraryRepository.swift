@@ -99,6 +99,12 @@ final class LibraryRepository {
  return missing.count
     }
 
+    func setSourceLink(_ link: String, of playlist: StoredPlaylist) {
+        guard playlist.sourceLink != link else { return }
+        playlist.sourceLink = link
+ save()
+    }
+
     /// Entries that repeat an earlier track of the playlist (same YouTube id), in playlist order.
     func duplicateEntries(in playlist: StoredPlaylist) -> [PlaylistEntry] {
         var seen = Set<String>()

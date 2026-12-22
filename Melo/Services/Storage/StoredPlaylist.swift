@@ -6,6 +6,8 @@ import SwiftData
 final class StoredPlaylist {
     @Attribute(.unique) var playlistID: UUID
     var name: String
+    /// The link it was imported from, when it can be read again ("Synchroniser").
+    var sourceLink: String?
     var createdAt: Date
     var updatedAt: Date
     @Relationship(deleteRule: .cascade, inverse: \PlaylistEntry.playlist)

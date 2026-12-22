@@ -1,33 +1,44 @@
 import SwiftUI
 
-/// Import a playlist from YouTube, Spotify, Deezer or a text list.
+/// Import a playlist from YouTube, Spotify, Deezer, Apple Music, SoundCloud or a text/CSV list.
 /// Flow: paste → read → match on YouTube Music (live progress) → preview & untick → save.
 struct ImportPlaylistView: View {
+    /// Existing imported playlist to synchronise (re-read its link, add only new tracks).
+    var syncing: StoredPlaylist?
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ImportViewModel?
+    @State private var runner = ImportBackgroundRunner()
 
     var body: some View {
         NavigationStack {
      Group {
-  if let viewModel {
+         if let viewModel {
       ImportContent(viewModel: viewModel) { dismiss() }
   }
      }
      .background(Palette.background)
-     .navigationTitle("Importer")
+            .navigationTitle(syncing == nil ? "Importer" : "Synchroniser")
      .navigationBarTitleDisplayMode(.inline)
-     .toolbar {
-  ToolbarItem(placement: .cancellationAction) {
-      Button("Fermer") { viewModel?.cancel(); dismiss() }
-  }
+            .toolbar {
+         ToolbarItem(placement: .cancellationAction) {
+      Button("Fermer") { viewModel?.cancel(); runner.end(); dismiss() }
+         }
      }
         }
- .task {
-     if viewModel == nil {
-  viewModel = ImportViewModel(source: environment.source, library: environment.library)
-     }
- }
+        .task {
+            if viewModel == nil {
+         let model = ImportViewModel(source: environment.source, library: environment.library,
+  cache: .shared, syncing: syncing)
+         model.onMatchingStarted = { [runner] in runner.begin() }
+  model.onMatchingFinished = { [runner] name, found, total in
+      runner.finished(name: name, found: found, total: total)
+  }
+         viewModel = model
+         // Synchronising starts at once: the link is already known.
+         if model.isSyncing { model.start() }
+            }
+        }
     }
 }
 
@@ -167,6 +178,7 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
   }
   .pickerStyle(.menu)
   .tint(Palette.accent)
+  .disabled(viewModel.isSyncing)
   if viewModel.targetPlaylistID == nil {
       TextField("Nom de la playlist", text: $viewModel.playlistName)
    .font(.headline)
@@ -176,6 +188,11 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
   Text("\(viewModel.foundCount) titres trouvés sur \(viewModel.matches.count) · \(viewModel.selectedTracks.count) sélectionnés")
       .font(.mono(.caption))
       .foregroundStyle(Palette.textSecondary)
+  if viewModel.cachedCount > 0 {
+      Text("\(viewModel.cachedCount) déjà connus (sans recherche)")
+   .font(.mono(.caption2))
+   .foregroundStyle(Palette.textSecondary)
+  }
   if viewModel.mayBeTruncated {
       Text("Spotify n'affiche publiquement que les 100 premiers titres : la suite n'a pas pu être lue.")
    .font(.footnote)

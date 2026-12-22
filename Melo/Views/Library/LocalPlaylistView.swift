@@ -15,6 +15,8 @@ struct LocalPlaylistView: View {
     @State private var order: PlaylistTools.SortOrder = .custom
     @State private var duplicatesRemoved: Int?
     @State private var export: ExportFile?
+    @State private var isSyncing = false
+    @Environment(AppEnvironment.self) private var environment
 
     struct ExportFile: Identifiable {
         let id = UUID()
@@ -105,6 +107,11 @@ isRenaming = true
    } label: {
 Label("Renommer", systemImage: "pencil")
    }
+   if playlist.sourceLink != nil {
+Button { isSyncing = true } label: {
+    Label("Synchroniser avec la source", systemImage: "arrow.triangle.2.circlepath")
+}
+   }
    Button { player.addToQueue(tracks) } label: {
 Label("Ajouter à la file", systemImage: "text.badge.plus")
    }
@@ -140,6 +147,9 @@ Label("Supprimer la playlist", systemImage: "trash")
  .sheet(item: $export) { file in
      ShareSheet(items: [file.url]).ignoresSafeArea()
  }
+ .sheet(isPresented: $isSyncing) {
+     ImportPlaylistView(syncing: playlist).meloEnvironment(environment)
+ }
     }
 
     /// Writes the export to a temporary file so it is shared with a proper name and extension.
@@ -169,9 +179,7 @@ Label("Supprimer la playlist", systemImage: "trash")
 #Preview {
     let environment = AppEnvironment.preview()
     NavigationStack {
- LocalPlaylistView(playlist: environment.library.playlists[0])
+        LocalPlaylistView(playlist: environment.library.playlists[0])
     }
-    .environment(environment.appearance)
-    .environment(environment.playerViewModel)
-    .environment(environment.library)
+    .meloEnvironment(environment)
 }

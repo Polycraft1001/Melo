@@ -5,6 +5,8 @@ import Observation
 /// on YouTube Music. Nothing is saved until the user confirms the preview.
 struct PlaylistImporter: Sendable {
     let source: any MusicSourceService
+    /// `nil` disables the cache.
+    var cache: MatchCache?
     var session: URLSession = .shared
     var userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 
@@ -59,7 +61,19 @@ struct PlaylistImporter: Sendable {
     }
 
     /// Searches the track on YouTube Music and returns the best candidate.
+    /// A confident or hand-picked earlier match is reused from the cache without searching.
     func match(_ wanted: ImportedTrack) async -> ImportMatch {
+ if let cache, let hit = await cache.lookup(wanted) {
+     return .init(wanted: wanted, track: hit.track, score: hit.score, fromCache: true)
+ }
+ let result = await searchMatch(wanted)
+ if let cache, let track = result.track, result.confidence == .good {
+     await cache.store(track, score: result.score, for: wanted)
+ }
+ return result
+    }
+
+    private func searchMatch(_ wanted: ImportedTrack) async -> ImportMatch {
  do {
      // The ISRC points to the exact recording when YouTube Music indexes it.
      if let isrc = wanted.isrc,
@@ -193,6 +207,8 @@ struct ImportMatch: Identifiable, Sendable {
     var track: Track?
     var score: Double
     var failed = false
+    /// Reused from `MatchCache` (no search was made).
+    var fromCache = false
     /// The user can untick a match before saving.
     var isSelected = true
 
@@ -225,14 +241,29 @@ final class ImportViewModel {
     @ObservationIgnored private let importer: PlaylistImporter
     @ObservationIgnored private let library: LibraryRepository
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private let cache: MatchCache?
+    /// Called when matching ends; used to notify the user if the app went to the background.
+    @ObservationIgnored var onMatchingFinished: ((_ name: String, _ found: Int, _ total: Int) -> Void)?
+    @ObservationIgnored var onMatchingStarted: (() -> Void)?
 
     /// Searches run in parallel, a few at a time, to stay polite with YouTube.
     static let parallelSearches = 4
 
-    init(source: any MusicSourceService, library: LibraryRepository) {
-        importer = PlaylistImporter(source: source)
+    init(source: any MusicSourceService, library: LibraryRepository, cache: MatchCache? = nil,
+  syncing playlist: StoredPlaylist? = nil) {
+ importer = PlaylistImporter(source: source, cache: cache)
  self.library = library
+ self.cache = cache
+ if let playlist, let link = playlist.sourceLink {
+     input = link
+     targetPlaylistID = playlist.playlistID
+     isSyncing = true
+ }
     }
+
+    /// Opened from "Synchroniser": the link and the target playlist are fixed.
+    private(set) var isSyncing = false
+    var cachedCount: Int { matches.filter(\.fromCache).count }
 
     var detectedSourceName: String? { ImportSource.detect(input)?.displayName }
     var selectedTracks: [Track] { matches.filter(\.isSelected).compactMap(\.track) }
@@ -260,7 +291,11 @@ final class ImportViewModel {
  matches[index].track = track
  matches[index].score = 1
  matches[index].failed = false
-        matches[index].isSelected = true
+ matches[index].isSelected = true
+ if let cache {
+     let wanted = matches[index].wanted
+     Task { await cache.store(track, score: 1, for: wanted); await cache.persist() }
+ }
     }
 
     /// YouTube Music songs for a manual replacement, best candidates first.
@@ -287,11 +322,15 @@ final class ImportViewModel {
     @discardableResult
     func save() -> StoredPlaylist? {
  guard !selectedTracks.isEmpty else { return nil }
-        if let playlist = targetPlaylist {
+ let link = detectedSource.flatMap { $0.isLink ? input.trimmingCharacters(in: .whitespacesAndNewlines) : nil }
+ if let playlist = targetPlaylist {
      library.addMissing(selectedTracks, to: playlist)
+     if let link { library.setSourceLink(link, of: playlist) }
      return playlist
         }
-        return createPlaylist()
+ let created = createPlaylist()
+ if let created, let link { library.setSourceLink(link, of: created) }
+ return created
     }
 
     private func createPlaylist() -> StoredPlaylist? {
@@ -324,8 +363,11 @@ final class ImportViewModel {
      guard !Task.isCancelled else { return }
      playlistName = parsed.name
      mayBeTruncated = parsed.mayBeTruncated
+     onMatchingStarted?()
      try await matchAll(parsed.tracks)
+     await cache?.persist()
      phase = .preview
+     onMatchingFinished?(playlistName, foundCount, matches.count)
         } catch is CancellationError {
      return
  } catch {
