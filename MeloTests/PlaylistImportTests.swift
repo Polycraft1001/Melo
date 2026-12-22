@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import Melo
 
@@ -129,6 +130,37 @@ struct PlaylistImportTests {
         """)
         #expect(tracks.map(\.artist) == ["Daft Punk", "Stromae", "Justice", ""])
         #expect(tracks.map(\.title) == ["One More Time", "Alors on danse", "D.A.N.C.E.", "Bohemian Rhapsody"])
+    }
+
+    // MARK: Manual replacement
+
+    @Test func candidatesAreRankedByScore() async throws {
+        let source = MockMusicSource(tracks: [
+     track("Hey Jude (Cover)", "Random Band", 300),
+     track("Let It Be", "The Beatles", 243),
+     track("Hey Jude", "The Beatles", 431),
+ ])
+        let importer = PlaylistImporter(source: source)
+        let wanted = ImportedTrack(title: "Hey Jude", artist: "The Beatles", duration: 430)
+        // The mock matches the query as a substring: "Hey" keeps both versions of Hey Jude.
+        let ranked = try await importer.candidates(for: wanted, query: "Hey")
+        #expect(ranked.map(\.artistName) == ["The Beatles", "Random Band"])
+    }
+
+    @MainActor @Test func replaceSelectsTheChosenTrack() async throws {
+        let chosen = track("Hey Jude", "The Beatles", 431)
+        let library = LibraryRepository(context: ModelContext(try MeloSchema.makeContainer(inMemory: true)))
+ let viewModel = ImportViewModel(source: MockMusicSource(tracks: [chosen]), library: library)
+        viewModel.input = "Nobody - Unknown Song"
+        viewModel.start()
+ for _ in 0..<200 where viewModel.phase != .preview { try await Task.sleep(for: .milliseconds(10)) }
+        let row = try #require(viewModel.matches.first)
+        #expect(row.confidence == .none && !row.isSelected)
+
+        let options = try await viewModel.candidates(for: row.id, query: "Jude")
+        viewModel.replace(row.id, with: try #require(options.first))
+        #expect(viewModel.matches.first?.confidence == .good)
+        #expect(viewModel.selectedTracks.map(\.id) == [chosen.id])
     }
 
     // MARK: Matching

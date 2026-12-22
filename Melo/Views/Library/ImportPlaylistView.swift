@@ -35,6 +35,7 @@ private struct ImportContent: View {
     @Bindable var viewModel: ImportViewModel
     let close: () -> Void
     @FocusState private var inputFocused: Bool
+    @State private var replacing: ImportMatch?
 
     var body: some View {
         switch viewModel.phase {
@@ -188,36 +189,142 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
 
     private var matchList: some View {
         List(viewModel.matches) { match in
-     MatchRow(match: match) { viewModel.toggle(match.id) }
+     MatchRow(match: match, toggle: { viewModel.toggle(match.id) }, change: { replacing = match })
   .meloRow()
         }
-        .meloListStyle()
+ .meloListStyle()
+        .sheet(item: $replacing) { match in
+     ReplaceMatchSheet(match: match, viewModel: viewModel)
+        }
     }
 }
+
+/// Manual choice of the YouTube Music track for one imported row.
+private struct ReplaceMatchSheet: View {
+    let match: ImportMatch
+    let viewModel: ImportViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var results: [Track] = []
+    @State private var state: LoadState = .loading
+
+    enum LoadState: Equatable { case loading, loaded, failed }
+
+    var body: some View {
+ NavigationStack {
+     VStack(spacing: 0) {
+  VStack(alignment: .leading, spacing: 8) {
+      Text("Recherché : \(match.wanted.searchQuery)")
+   .font(.mono(.caption))
+   .foregroundStyle(Palette.textSecondary)
+   .lineLimit(2)
+      TextField("Autre recherche", text: $query)
+   .textInputAutocapitalization(.never)
+   .submitLabel(.search)
+   .onSubmit { Task { await load() } }
+   .padding(10)
+   .meloPanel(fill: Palette.field)
+  }
+  .padding(16)
+  content
+     }
+     .background(Palette.background)
+     .navigationTitle("Choisir le titre")
+     .navigationBarTitleDisplayMode(.inline)
+     .toolbar {
+  ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+     }
+        }
+        .task { await load() }
+    }
+
+    @ViewBuilder private var content: some View {
+ switch state {
+        case .loading:
+     ProgressView().frame(maxHeight: .infinity)
+        case .failed:
+     VStack(spacing: 12) {
+  Text("La recherche a échoué. Vérifie ta connexion.").foregroundStyle(Palette.textSecondary)
+  Button("Réessayer") { Task { await load() } }.buttonStyle(MeloButtonStyle(primary: false))
+     }
+     .frame(maxHeight: .infinity)
+        case .loaded where results.isEmpty:
+     Text("Aucun résultat.").foregroundStyle(Palette.textSecondary).frame(maxHeight: .infinity)
+        case .loaded:
+     List(results) { track in
+  Button {
+      viewModel.replace(match.id, with: track)
+      dismiss()
+  } label: {
+      HStack(spacing: 12) {
+   ArtworkView(url: track.artworkURL, size: 44, cornerStyle: .square)
+   VStack(alignment: .leading, spacing: 2) {
+Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+Text([track.artistName, track.formattedDuration].compactMap { $0 }.joined(separator: " · "))
+    .font(.mono(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
+   }
+   Spacer(minLength: 0)
+   if track.id == match.track?.id {
+Image(systemName: "checkmark").foregroundStyle(Palette.accent)
+   }
+      }
+      .contentShape(Rectangle())
+  }
+  .buttonStyle(.plain)
+  .meloRow()
+     }
+     .meloListStyle()
+        }
+    }
+
+    private func load() async {
+        state = .loading
+ do {
+     results = try await viewModel.candidates(for: match.id, query: query)
+     state = .loaded
+ } catch {
+     state = .failed
+ }
+    }
+}
+
 
 private struct MatchRow: View {
     let match: ImportMatch
     let toggle: () -> Void
+    let change: () -> Void
 
     var body: some View {
- Button(action: toggle) {
-     HStack(spacing: 12) {
-  Image(systemName: match.isSelected ? "checkmark.square.fill" : "square")
-      .font(.title3)
-      .foregroundStyle(match.isSelected ? Palette.accent : Palette.textSecondary)
-  ArtworkView(url: match.track?.artworkURL, size: 44, cornerStyle: .square)
-  VStack(alignment: .leading, spacing: 2) {
-      Text(match.wanted.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-      Text(match.wanted.artist).font(.mono(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
-      matchLine
+ HStack(spacing: 8) {
+     Button(action: toggle) {
+  HStack(spacing: 12) {
+      Image(systemName: match.isSelected ? "checkmark.square.fill" : "square")
+   .font(.title3)
+   .foregroundStyle(match.isSelected ? Palette.accent : Palette.textSecondary)
+      ArtworkView(url: match.track?.artworkURL, size: 44, cornerStyle: .square)
+      VStack(alignment: .leading, spacing: 2) {
+   Text(match.wanted.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+   Text(match.wanted.artist).font(.mono(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
+   matchLine
+      }
+      Spacer(minLength: 0)
   }
-  Spacer(minLength: 0)
+  .contentShape(Rectangle())
      }
-     .contentShape(Rectangle())
- }
- .buttonStyle(.plain)
- .disabled(match.track == nil)
-        .accessibilityAddTraits(match.isSelected ? .isSelected : [])
+     .buttonStyle(.plain)
+     .disabled(match.track == nil)
+     .accessibilityAddTraits(match.isSelected ? .isSelected : [])
+
+     Button(action: change) {
+  Image(systemName: match.confidence == .good ? "arrow.triangle.2.circlepath" : "magnifyingglass")
+      .font(.body.weight(.semibold))
+      .foregroundStyle(match.confidence == .good ? Palette.textSecondary : Palette.accent)
+      .frame(width: 36, height: 36)
+      .contentShape(Rectangle())
+     }
+     .buttonStyle(.plain)
+     .accessibilityLabel("Choisir un autre titre")
+        }
     }
 
     @ViewBuilder private var matchLine: some View {

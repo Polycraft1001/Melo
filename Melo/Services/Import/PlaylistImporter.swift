@@ -77,6 +77,18 @@ struct PlaylistImporter: Sendable {
 
     // MARK: - Private
 
+    /// Candidates for a manual choice, sorted by matching score (ties keep YouTube's order).
+    func candidates(for wanted: ImportedTrack, query: String) async throws -> [Track] {
+ let text = query.trimmingCharacters(in: .whitespaces)
+ let result = try await source.search(text.isEmpty ? wanted.searchQuery : text, category: .songs)
+        return result.tracks.enumerated()
+     .sorted { a, b in
+  let (sa, sb) = (TrackMatcher.score(a.element, for: wanted), TrackMatcher.score(b.element, for: wanted))
+  return sa != sb ? sa > sb : a.offset < b.offset
+     }
+     .map(\.element)
+    }
+
     private func readDeezer(id: String) async throws -> PlaylistImportParser.Parsed {
         let name = try PlaylistImportParser.deezerPlaylistName(try await get(URL(string: "https://api.deezer.com/playlist/\(id)")!))
         var tracks: [ImportedTrack] = []
@@ -246,8 +258,16 @@ final class ImportViewModel {
     func replace(_ id: UUID, with track: Track) {
         guard let index = matches.firstIndex(where: { $0.id == id }) else { return }
  matches[index].track = track
-        matches[index].score = 1
+ matches[index].score = 1
+ matches[index].failed = false
         matches[index].isSelected = true
+    }
+
+    /// YouTube Music songs for a manual replacement, best candidates first.
+    /// An empty `query` searches the original "artist title".
+    func candidates(for id: UUID, query: String = "") async throws -> [Track] {
+        guard let match = matches.first(where: { $0.id == id }) else { return [] }
+        return try await importer.candidates(for: match.wanted, query: query)
     }
 
     /// Saves the selected tracks as a new local playlist.
