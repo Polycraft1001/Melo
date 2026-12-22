@@ -51,9 +51,28 @@ final class YouTubeMusicSource: MusicSourceService {
 
     func playlist(id: String) async throws -> Playlist {
         let browseID = id.hasPrefix("VL") ? id : "VL" + id
-        return try InnerTubeParser.playlist(from: try await client.browse(id: browseID),
-         id: InnerTubeParser.playlistID(fromBrowseID: browseID))
+        let first = try await client.browse(id: browseID)
+        var playlist = try InnerTubeParser.playlist(from: first, id: InnerTubeParser.playlistID(fromBrowseID: browseID))
+        // InnerTube gives 100 tracks per page: follow the continuations to get them all.
+        var tracks = playlist.tracks ?? []
+        var token = InnerTubeParser.playlistContinuation(from: first)
+        var pages = 1
+ while let current = token, pages < Self.maxPlaylistPages {
+     let page = try await client.browseContinuation(token: current)
+     let more = try InnerTubeParser.playlistContinuationTracks(from: page)
+     guard !more.isEmpty else { break }
+     tracks += more
+     let next = InnerTubeParser.playlistContinuation(from: page)
+     token = next == current ? nil : next
+     pages += 1
+        }
+        playlist.tracks = tracks
+ if (playlist.trackCount ?? 0) < tracks.count { playlist.trackCount = tracks.count }
+ return playlist
     }
+
+    /// Safety guard against a continuation loop (200 pages ≈ 20 000 tracks).
+    static let maxPlaylistPages = 200
 
     func stream(for trackID: String, forceRefresh: Bool) async throws -> StreamInfo {
         let fast = fastResolver, slow = resolver

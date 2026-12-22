@@ -14,10 +14,19 @@
     "//" : {
 
     },
+    "// EN COURS" : {
+
+    },
     "// ERREUR" : {
 
     },
     "// LIMITES" : {
+
+    },
+    "// POUR COMMENCER" : {
+
+    },
+    "// REPRENDRE" : {
 
     },
     "// SOURCE" : {
@@ -219,7 +228,7 @@
     "Charger plus de résultats" : {
 
     },
-    "Cherche un titre, un artiste ou un album pour commencer. Tes écoutes, favoris et playlists apparaîtront ici." : {
+    "Cherche un titre ou importe une playlist Spotify, Deezer ou YouTube. Ton accueil se construira ensuite à partir de ce que tu écoutes." : {
 
     },
     "Chill" : {
@@ -372,6 +381,9 @@
     "La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire." : {
 
     },
+    "Lance un mix de cet artiste" : {
+
+    },
     "Le serveur met trop de temps à répondre." : {
 
     },
@@ -445,6 +457,9 @@
     "Mini-lecteur" : {
 
     },
+    "Mix" : {
+
+    },
     "Mode" : {
 
     },
@@ -478,7 +493,7 @@
     "Ouvre le lecteur" : {
 
     },
-    "Parcourir" : {
+    "Parce que tu écoutes %@" : {
 
     },
     "Parcourir tout" : {
@@ -499,10 +514,16 @@
     "Playlist · %lld titres" : {
 
     },
+    "Playlist Apple Music introuvable. Vérifie qu'elle est partagée publiquement." : {
+
+    },
     "Playlist Deezer introuvable. Vérifie qu'elle est publique." : {
 
     },
     "Playlist importée" : {
+
+    },
+    "Playlist SoundCloud introuvable. Vérifie qu'elle est publique." : {
 
     },
     "Playlist Spotify introuvable. Vérifie qu'elle est publique (les mix personnels comme « Daily Mix » ne sont pas lisibles)." : {
@@ -539,6 +560,9 @@
 
     },
     "Rap français" : {
+
+    },
+    "Recherche de nouveautés" : {
 
     },
     "Recherche sur YouTube Music" : {
@@ -635,6 +659,9 @@
 
     },
     "Ta musique, en streaming, sans téléchargement." : {
+
+    },
+    "Tes artistes" : {
 
     },
     "Tes favoris, playlists et ton historique restent sur ton iPhone. Melo n'a pas de compte et ne collecte aucune donnée personnelle." : {

@@ -8,8 +8,8 @@ struct PlaylistImporter: Sendable {
     var session: URLSession = .shared
     var userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 
-    /// Deezer playlists can be long: stop after this many tracks.
-    static let maxTracks = 500
+    /// Safety guard only (no functional limit): stops a runaway pagination.
+    static let maxTracks = 10_000
 
     func read(_ input: ImportSource) async throws -> PlaylistImportParser.Parsed {
         switch input {
@@ -20,10 +20,17 @@ struct PlaylistImporter: Sendable {
   ImportedTrack(title: $0.title, artist: $0.artistName, duration: $0.duration)
      }
      return .init(name: playlist.title, tracks: tracks)
-        case .spotify(let kind, let id):
+ case .spotify(let kind, let id):
      let url = URL(string: "https://open.spotify.com/embed/\(kind)/\(id)")!
      let html = String(decoding: try await get(url), as: UTF8.self)
-     return try PlaylistImportParser.spotifyEmbed(html: html)
+     let embed = try PlaylistImportParser.spotifyEmbed(html: html)
+     // The embed stops at 100 tracks: read the full playlist like the web player does.
+     guard kind == "playlist", embed.mayBeTruncated,
+    let token = PlaylistImportParser.spotifyEmbedToken(html: html),
+    let full = try? await readSpotifyPathfinder(id: id, token: token),
+    full.count > embed.tracks.count
+     else { return embed }
+     return .init(name: embed.name, tracks: full)
         case .deezerPlaylist(let id):
      return try await readDeezer(id: id)
         case .deezerShortLink(let url):
@@ -33,7 +40,13 @@ struct PlaylistImporter: Sendable {
   throw MusicSourceError.notFound
      }
      return try await readDeezer(id: id)
-        case .text(let text):
+        case .appleMusic(let url):
+     let html = String(decoding: try await get(url), as: UTF8.self)
+     let parsed = try PlaylistImportParser.appleMusicPage(html: html)
+     return .init(name: parsed.name, tracks: Array(parsed.tracks.prefix(Self.maxTracks)), mayBeTruncated: parsed.mayBeTruncated)
+ case .soundCloud(let url):
+     return try await readSoundCloud(url: url)
+ case .text(let text):
      let tracks = PlaylistImportParser.textList(text)
      guard !tracks.isEmpty else { throw MusicSourceError.notFound }
      return .init(name: String(localized: "Playlist importée"), tracks: Array(tracks.prefix(Self.maxTracks)))
@@ -47,7 +60,13 @@ struct PlaylistImporter: Sendable {
 
     /// Searches the track on YouTube Music and returns the best candidate.
     func match(_ wanted: ImportedTrack) async -> ImportMatch {
-        do {
+ do {
+     // The ISRC points to the exact recording when YouTube Music indexes it.
+     if let isrc = wanted.isrc,
+ let byCode = try? await source.search(isrc, category: .songs),
+        let best = TrackMatcher.best(byCode.tracks, for: wanted), best.score >= 0.7 {
+  return .init(wanted: wanted, track: best.track, score: best.score)
+     }
      let result = try await source.search(wanted.searchQuery, category: .songs)
      guard let best = TrackMatcher.best(result.tracks, for: wanted) else { return .init(wanted: wanted, track: nil, score: 0) }
      return .init(wanted: wanted, track: best.track, score: best.score)
@@ -71,8 +90,76 @@ struct PlaylistImporter: Sendable {
  return .init(name: name, tracks: Array(tracks.prefix(Self.maxTracks)))
     }
 
+    /// SoundCloud web client: `client_id` read from the site scripts, then api-v2 `/resolve`.
+    /// The set gives full rows for the first tracks only; the others are fetched by ids (50 per call).
+    private func readSoundCloud(url: URL) async throws -> PlaylistImportParser.Parsed {
+        let home = String(decoding: try await get(URL(string: "https://soundcloud.com/")!), as: UTF8.self)
+        var clientID: String?
+        for script in PlaylistImportParser.soundCloudScripts(html: home).reversed() {
+     if let id = PlaylistImportParser.soundCloudClientID(script: String(decoding: try await get(script), as: UTF8.self)) {
+  clientID = id
+  break
+     }
+        }
+        guard let clientID else { throw MusicSourceError.decoding }
+
+        var resolve = URLComponents(string: "https://api-v2.soundcloud.com/resolve")!
+        resolve.queryItems = [.init(name: "url", value: url.absoluteString), .init(name: "client_id", value: clientID)]
+ let (name, entries) = try PlaylistImportParser.soundCloudPlaylist(try await get(resolve.url!))
+
+        let missing = entries.compactMap { if case .id(let id) = $0 { id } else { nil } }
+        var fetched: [Int: ImportedTrack] = [:]
+        for start in stride(from: 0, to: missing.count, by: 50) {
+     let ids = missing[start..<min(start + 50, missing.count)].map(String.init).joined(separator: ",")
+     var tracks = URLComponents(string: "https://api-v2.soundcloud.com/tracks")!
+     tracks.queryItems = [.init(name: "ids", value: ids), .init(name: "client_id", value: clientID)]
+     fetched.merge(try PlaylistImportParser.soundCloudTracks(try await get(tracks.url!))) { $1 }
+ }
+        let tracks: [ImportedTrack] = entries.compactMap {
+     switch $0 {
+     case .track(let track): track
+     case .id(let id): fetched[id]
+     }
+        }
+        guard !tracks.isEmpty else { throw MusicSourceError.notFound }
+ return .init(name: name, tracks: Array(tracks.prefix(Self.maxTracks)))
+    }
+
     private func get(_ url: URL) async throws -> Data {
         try await send(URLRequest(url: url, timeoutInterval: 15)).0
+    }
+
+    /// Spotify's internal GraphQL (`pathfinder/v1`, persisted `fetchPlaylist`), paginated by offset.
+    /// Unofficial: the hash is read from the live web-player bundle so routine rotations keep working.
+    /// Any failure returns to the caller, which falls back to the 100 embed tracks.
+    private func readSpotifyPathfinder(id: String, token: String) async throws -> [ImportedTrack] {
+        let home = String(decoding: try await get(URL(string: "https://open.spotify.com/")!), as: UTF8.self)
+        guard let bundleURL = PlaylistImportParser.spotifyWebPlayerBundle(html: home) else { throw MusicSourceError.decoding }
+ let bundle = String(decoding: try await get(bundleURL), as: UTF8.self)
+        guard let hash = PlaylistImportParser.spotifyFetchPlaylistHash(bundle: bundle) else { throw MusicSourceError.decoding }
+
+        let pageSize = 500
+        var tracks: [ImportedTrack] = []
+        var offset = 0
+        while offset < Self.maxTracks {
+     let variables = #"{"uri":"spotify:playlist:\#(id)","offset":\#(offset),"limit":\#(pageSize),"enableWatchFeedEntrypoint":false}"#
+     let extensions = #"{"persistedQuery":{"version":1,"sha256Hash":"\#(hash)"}}"#
+     var components = URLComponents(string: "https://api-partner.spotify.com/pathfinder/v1/query")!
+     components.queryItems = [
+  URLQueryItem(name: "operationName", value: "fetchPlaylist"),
+  URLQueryItem(name: "variables", value: variables),
+  URLQueryItem(name: "extensions", value: extensions),
+     ]
+     var request = URLRequest(url: components.url!, timeoutInterval: 20)
+     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+     request.setValue("WebPlayer", forHTTPHeaderField: "app-platform")
+     request.setValue("application/json", forHTTPHeaderField: "Accept")
+     let page = try PlaylistImportParser.spotifyPathfinderPage(try await send(request).0)
+     tracks += page.tracks
+     offset += page.itemCount
+     if page.itemCount == 0 || offset >= page.totalCount { break }
+        }
+ return Array(tracks.prefix(Self.maxTracks))
     }
 
     private func send(_ request: URLRequest) async throws -> (Data, URLResponse) {
@@ -238,8 +325,12 @@ final class ImportViewModel {
         switch (mapped, source) {
         case (.notFound, .spotify), (.decoding, .spotify):
      return String(localized: "Playlist Spotify introuvable. Vérifie qu'elle est publique (les mix personnels comme « Daily Mix » ne sont pas lisibles).")
-        case (.notFound, .deezerPlaylist), (.notFound, .deezerShortLink):
+ case (.notFound, .deezerPlaylist), (.notFound, .deezerShortLink):
      return String(localized: "Playlist Deezer introuvable. Vérifie qu'elle est publique.")
+ case (.notFound, .appleMusic), (.decoding, .appleMusic):
+     return String(localized: "Playlist Apple Music introuvable. Vérifie qu'elle est partagée publiquement.")
+ case (.notFound, .soundCloud), (.decoding, .soundCloud):
+     return String(localized: "Playlist SoundCloud introuvable. Vérifie qu'elle est publique.")
  case (.notFound, .text):
      return String(localized: "Aucun titre reconnu. Écris un titre par ligne, par exemple « Daft Punk - One More Time ».")
  default:

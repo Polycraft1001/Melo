@@ -75,4 +75,19 @@ struct LiveImportTests {
         #expect(parsed.tracks.count >= 20)
  print("[IMPORT] Deezer « \(parsed.name) » : \(parsed.tracks.count) titres")
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func spotifyPlaylistOver100IsFullyRead() async throws {
+ let parsed = try await importer.read(.spotify(kind: "playlist", id: "37i9dQZF1DX4o1oenSJRJd"))
+        print("[IMPORT] Spotify « \(parsed.name) » : \(parsed.tracks.count) titres")
+        #expect(parsed.tracks.count > 100)
+        #expect(!parsed.mayBeTruncated)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func youtubePlaylistOver100IsFullyRead() async throws {
+        let tracks = try await importer.youtubeTracks(id: "PLw-VjHDlEOgs658kAHR_LAaILBXb-s6Q5")
+        print("[IMPORT] YouTube : \(tracks.count) titres")
+        #expect(tracks.count > 100)
+    }
 }

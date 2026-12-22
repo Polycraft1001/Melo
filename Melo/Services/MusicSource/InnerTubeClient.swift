@@ -100,6 +100,10 @@ struct InnerTubeClient: Sendable {
         }
     }
 
+    func browseContinuation(token: String) async throws -> Data {
+        try await post("browse", body: RequestBody(continuation: token))
+    }
+
     /// JSON body. `nil` properties are omitted by the synthesized `Encodable`.
     private struct RequestBody: Encodable {
         struct Context: Encodable {
@@ -117,5 +121,6 @@ struct InnerTubeClient: Sendable {
         var params: String?
         var input: String?
         var browseId: String?
+        var continuation: String?
     }
 }

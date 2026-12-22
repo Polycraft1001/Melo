@@ -76,6 +76,22 @@ enum InnerTubeParser {
    trackCount: count ?? tracks.count, artworkURL: artwork, tracks: tracks)
     }
 
+    /// Token of the next page of a playlist (first page or continuation), `nil` on the last page.
+    static func playlistContinuation(from data: Data) -> String? {
+        guard let root = try? JSONNode(data: data) else { return nil }
+        return root.findFirst("continuationCommand")["token"].string
+     ?? root.findFirst("nextContinuationData")["continuation"].string
+    }
+
+    /// Tracks of a continuation page (`onResponseReceivedActions` or `continuationContents`).
+    static func playlistContinuationTracks(from data: Data) throws -> [Track] {
+        let root = try JSONNode(data: data)
+ return root.findAll("musicResponsiveListItemRenderer").compactMap {
+     trackRow(from: $0, fallbackArtist: nil, fallbackArtistID: nil,
+albumTitle: nil, albumID: nil, fallbackArtwork: nil)
+        }
+    }
+
     // MARK: - Items
 
     /// One row of a search result.

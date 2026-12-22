@@ -18,6 +18,47 @@ struct PlaylistImportTests {
  #expect(ImportSource.detect(input) == expected)
     }
 
+    @Test func detectsAppleMusicAndSoundCloud() {
+        let apple = "https://music.apple.com/fr/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb"
+ #expect(ImportSource.detect(apple) == .appleMusic(URL(string: apple)!))
+        let sc = "https://soundcloud.com/user-123/sets/ma-playlist"
+        #expect(ImportSource.detect(sc) == .soundCloud(URL(string: sc)!))
+    }
+
+    // MARK: Apple Music, SoundCloud, CSV
+
+    @Test func parsesAppleMusicPage() throws {
+ let html = #"<html><script type="application/json" id="serialized-server-data">{"data":[{"data":{"sections":[{"itemKind":"containerDetailHeaderLockup","items":[{"title":"Ma playlist"}]},{"itemKind":"trackLockup","items":[{"title":"One More Time","artistName":"Daft Punk","duration":320000},{"title":""}]}]}}]}</script></html>"#
+        let parsed = try PlaylistImportParser.appleMusicPage(html: html)
+        #expect(parsed.name == "Ma playlist")
+        #expect(parsed.tracks == [ImportedTrack(title: "One More Time", artist: "Daft Punk", duration: 320)])
+        #expect(throws: (any Error).self) { try PlaylistImportParser.appleMusicPage(html: "<html></html>") }
+    }
+
+    @Test func parsesSoundCloudSet() throws {
+        let json = #"{"kind":"playlist","title":"Set","tracks":[{"id":1,"title":"Intro","duration":60000,"user":{"username":"dj"},"publisher_metadata":{"artist":"","isrc":"FRZ001"}},{"id":2}]}"#
+        let (name, entries) = try PlaylistImportParser.soundCloudPlaylist(Data(json.utf8))
+        #expect(name == "Set")
+        #expect(entries.count == 2)
+ guard case .track(let first) = entries[0] else { Issue.record("première entrée incomplète"); return }
+ #expect(first.artist == "dj" && first.duration == 60 && first.isrc == "FRZ001")
+        #expect(entries[1] == .id(2))
+ #expect(PlaylistImportParser.soundCloudClientID(script: #"x={client_id:"abcdefghijklmnopqrstuvwxyz012345"}"#) == "abcdefghijklmnopqrstuvwxyz012345")
+    }
+
+    @Test func parsesExportifyCSV() {
+        let csv = "Track Name,Artist Name(s),Duration (ms),ISRC\n\"Harder, Better\",Daft Punk;Justice,224000,GBDUW0000059\nOne More Time,Daft Punk,320000,\n"
+        let tracks = PlaylistImportParser.textList(csv)
+        #expect(tracks.count == 2)
+        #expect(tracks.first?.title == "Harder, Better")
+ #expect(tracks.first?.artist == "Daft Punk, Justice")
+        #expect(tracks.first?.duration == 224)
+        #expect(tracks.first?.isrc == "GBDUW0000059")
+        #expect(tracks.last?.isrc == nil)
+        // A plain list is not mistaken for a CSV.
+ #expect(PlaylistImportParser.csvList("Daft Punk - One More Time\nJustice - D.A.N.C.E.") == nil)
+    }
+
     @Test func textIsDetectedAsList() {
         #expect(ImportSource.detect("Daft Punk - One More Time\nJustice - D.A.N.C.E.") ==
   .text("Daft Punk - One More Time\nJustice - D.A.N.C.E."))
@@ -26,6 +67,27 @@ struct PlaylistImportTests {
 
     // MARK: Spotify
 
+    @Test func parsesSpotifyPathfinderPage() throws {
+        let json = #"{"data":{"playlistV2":{"name":"Mix","content":{"totalCount":250,"items":[{"itemV2":{"data":{"name":"One More Time","artists":{"items":[{"profile":{"name":"Daft Punk"}}]},"trackDuration":{"totalMilliseconds":320000}}}},{"itemV2":{"data":{}}}]}}}}"#
+ let page = try PlaylistImportParser.spotifyPathfinderPage(Data(json.utf8))
+ #expect(page.name == "Mix")
+        #expect(page.totalCount == 250)
+        #expect(page.itemCount == 2)
+        #expect(page.tracks == [ImportedTrack(title: "One More Time", artist: "Daft Punk", duration: 320)])
+    }
+
+    @Test func extractsSpotifyHashAndBundle() {
+        let hash = String(repeating: "a1", count: 32)
+        #expect(PlaylistImportParser.spotifyFetchPlaylistHash(bundle: #"x=new A("fetchPlaylist","query","\#(hash)",null)"#) == hash)
+        #expect(PlaylistImportParser.spotifyWebPlayerBundle(html: #"<script src="https://open.spotifycdn.com/cdn/build/web-player/web-player.b88ee5a7.js">"#)?
+     .lastPathComponent == "web-player.b88ee5a7.js")
+    }
+
+    @Test func readsYouTubeContinuationToken() {
+        let json = #"{"onResponseReceivedActions":[{"appendContinuationItemsAction":{"continuationItems":[{"continuationItemRenderer":{"continuationEndpoint":{"continuationCommand":{"token":"NEXT"}}}}]}}]}"#
+ #expect(InnerTubeParser.playlistContinuation(from: Data(json.utf8)) == "NEXT")
+ #expect(InnerTubeParser.playlistContinuation(from: Data("{}".utf8)) == nil)
+    }
     @Test func parsesSpotifyEmbedFixture() throws {
  let url = try #require(Bundle(for: ImportFixtureToken.self).url(forResource: "spotify_embed_playlist", withExtension: "html"))
         let parsed = try PlaylistImportParser.spotifyEmbed(html: String(contentsOf: url, encoding: .utf8))
