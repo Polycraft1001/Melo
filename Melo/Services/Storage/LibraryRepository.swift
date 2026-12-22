@@ -18,11 +18,14 @@ final class LibraryRepository {
     @ObservationIgnored let context: ModelContext
 
     static let historyDisplayLimit = 300
-    static let historyStorageLimit = 1000
+    /// Enough for a year of listening in the recap; small in tests.
+    static let historyStorageLimit = 20_000
+    @ObservationIgnored let historyStorageLimit: Int
     /// The same track replayed within this delay is not logged twice.
     static let historyDedupInterval: TimeInterval = 60
 
-    init(context: ModelContext) {
+    init(context: ModelContext, historyStorageLimit: Int = LibraryRepository.historyStorageLimit) {
+        self.historyStorageLimit = historyStorageLimit
         self.context = context
         reloadAll()
     }
@@ -197,9 +200,16 @@ final class LibraryRepository {
         reloadHistory()
     }
 
+    /// Every stored play since `start` (not limited to the 300 displayed), for the recap.
+    func plays(since start: Date?) -> [ListeningRecap.Play] {
+        var descriptor = FetchDescriptor<HistoryEntry>(sortBy: [SortDescriptor(\.playedAt, order: .reverse)])
+ if let start { descriptor.predicate = #Predicate { $0.playedAt >= start } }
+        return fetch(descriptor).map { ListeningRecap.Play(track: $0.track, playedAt: $0.playedAt) }
+    }
+
     private func pruneHistory() {
  let total = (try? context.fetchCount(FetchDescriptor<HistoryEntry>())) ?? 0
-        let overflowCount = total - Self.historyStorageLimit
+        let overflowCount = total - historyStorageLimit
  guard overflowCount > 0 else { return }
  // Oldest first, explicit limit (SwiftData ignores fetchOffset without a fetchLimit).
         var descriptor = FetchDescriptor<HistoryEntry>(sortBy: [SortDescriptor(\.playedAt, order: .forward)])

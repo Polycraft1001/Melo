@@ -105,6 +105,18 @@ struct PlaybackQueue: Sendable {
  self = PlaybackQueue(repeatMode: repeatMode)
     }
 
+    /// Keeps the played items and the current one, replaces everything after it (radio).
+    /// Shuffle is turned off: a radio has a meaningful order.
+    mutating func replaceUpcoming(with tracks: [Track]) {
+        guard let currentIndex else {
+     replace(with: tracks)
+     return
+        }
+        items.replaceSubrange((currentIndex + 1)..., with: tracks.map { QueueItem($0) })
+        isShuffled = false
+        originalOrder = items
+    }
+
     private init(repeatMode: RepeatMode) {
         self.repeatMode = repeatMode
     }

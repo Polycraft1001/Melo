@@ -51,6 +51,11 @@ struct InnerTubeClient: Sendable {
  try await post("browse", body: RequestBody(browseId: id))
     }
 
+    /// "Up next" queue; with `playlistId = "RDAMVM" + videoId` it is the track's radio.
+    func next(videoID: String, playlistID: String) async throws -> Data {
+        try await post("next", body: RequestBody(videoId: videoID, playlistId: playlistID, isAudioOnly: true))
+    }
+
     /// Filter parameters used by music.youtube.com for each search tab.
     static func searchParams(for category: SearchCategory) -> String? {
         switch category {
@@ -121,6 +126,9 @@ struct InnerTubeClient: Sendable {
         var params: String?
         var input: String?
         var browseId: String?
-        var continuation: String?
+ var continuation: String?
+ var videoId: String?
+        var playlistId: String?
+ var isAudioOnly: Bool?
     }
 }

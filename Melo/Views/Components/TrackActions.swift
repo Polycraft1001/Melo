@@ -46,6 +46,11 @@ struct TrackActions: ViewModifier {
 
     @ViewBuilder private var menuItems: some View {
  Button {
+     player.startRadio(from: track)
+ } label: {
+     Label("Lancer la radio", systemImage: "dot.radiowaves.left.and.right")
+ }
+ Button {
      player.playNext(track)
  } label: {
      Label("Lire ensuite", systemImage: "text.line.first.and.arrowtriangle.forward")

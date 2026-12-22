@@ -92,6 +92,7 @@ final class PlayerViewModel {
     func toggleShuffle() { service.setShuffled(!isShuffled) }
     func cycleRepeat() { service.cycleRepeatMode() }
     func playNext(_ track: Track) { service.playNext([track]) }
+    func startRadio(from track: Track) { service.startRadio(from: track) }
     func addToQueue(_ track: Track) { service.addToQueue([track]) }
     func playNext(_ tracks: [Track]) { service.playNext(tracks) }
     func addToQueue(_ tracks: [Track]) { service.addToQueue(tracks) }
@@ -125,6 +126,8 @@ final class PlayerViewModel {
     func skip(by seconds: TimeInterval) {
  service.seek(to: service.currentTime + seconds)
     }
+
+    func seek(to time: TimeInterval) { service.seek(to: time) }
 
     // MARK: - Artwork color
 

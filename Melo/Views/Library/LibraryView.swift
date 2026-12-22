@@ -24,6 +24,17 @@ struct LibraryView: View {
       }
   }
   .meloRow()
+  NavigationLink { RecapView() } label: {
+      CollectionRow(title: String(localized: "Récap d'écoute"),
+      detail: String(localized: "Top titres, artistes, heures")) {
+   Image(systemName: "chart.bar.fill")
+.font(.title2)
+.foregroundStyle(Palette.accent)
+.frame(width: 52, height: 52)
+.meloPanel(fill: Palette.field)
+      }
+  }
+  .meloRow()
 
   SectionHeader(title: "Playlists")
       .padding(.horizontal, -16)

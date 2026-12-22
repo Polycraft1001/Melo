@@ -45,6 +45,13 @@ final class MockMusicSource: MusicSourceService {
         return PreviewData.playlist
     }
 
+    /// Seed first, then the other known tracks.
+    func radio(for trackID: String) async throws -> [Track] {
+        try await simulate()
+        guard let seed = tracks.first(where: { $0.id == trackID }) else { throw MusicSourceError.notFound }
+        return [seed] + tracks.filter { $0.id != trackID }
+    }
+
     func stream(for trackID: String, forceRefresh: Bool) async throws -> StreamInfo {
         try await simulate()
         guard tracks.contains(where: { $0.id == trackID }) else { throw MusicSourceError.notFound }

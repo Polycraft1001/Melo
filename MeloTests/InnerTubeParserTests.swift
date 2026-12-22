@@ -142,4 +142,4 @@ struct InnerTubeParserTests {
 }
 
 /// Used to locate the test bundle.
-private final class FixtureToken {}
+final class FixtureToken {}

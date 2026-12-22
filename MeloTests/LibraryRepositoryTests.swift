@@ -64,11 +64,15 @@ struct LibraryRepositoryTests {
     }
 
     @Test func historyIsPrunedToStorageLimit() throws {
+ // Small limit: the real one (20 000) would make this test take minutes.
+        let limit = LibraryRepository.historyDisplayLimit + 50
+ let repository = LibraryRepository(context: ModelContext(try MeloSchema.makeContainer(inMemory: true)),
+historyStorageLimit: limit)
  let start = Date(timeIntervalSince1970: 1_000_000)
-        for index in 0...LibraryRepository.historyStorageLimit {
+        for index in 0...limit {
      repository.recordPlay(tracks[index % 2], at: start.addingTimeInterval(Double(index) * 120))
  }
-        #expect(try repository.context.fetchCount(FetchDescriptor<HistoryEntry>()) == LibraryRepository.historyStorageLimit)
+        #expect(try repository.context.fetchCount(FetchDescriptor<HistoryEntry>()) == limit)
  #expect(repository.history.count == LibraryRepository.historyDisplayLimit)
     }
 

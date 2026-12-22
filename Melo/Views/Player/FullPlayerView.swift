@@ -7,6 +7,7 @@ struct FullPlayerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var dragOffset: CGFloat = 0
+    @State private var isShowingLyrics = false
 
     var body: some View {
  @Bindable var player = player
@@ -33,6 +34,9 @@ struct FullPlayerView: View {
  .tint(appearance.playerBackground.forcesDarkScheme ? .white : appearance.resolvedAccent)
  .offset(y: dragOffset)
  .gesture(dismissGesture)
+ .sheet(isPresented: $isShowingLyrics) {
+     LyricsView().meloEnvironment(environment)
+ }
  .sheet(isPresented: $player.isQueuePresented) {
      QueueView().meloEnvironment(environment)
  }
@@ -67,6 +71,11 @@ struct FullPlayerView: View {
       }
   }
   SleepTimerMenu(service: player.service)
+  if let track = player.track {
+      Button { player.startRadio(from: track) } label: {
+   Label("Lancer la radio", systemImage: "dot.radiowaves.left.and.right")
+      }
+  }
   Button(role: .destructive) { player.stop() } label: {
       Label("Arrêter la lecture", systemImage: "stop.fill")
   }
@@ -177,6 +186,14 @@ struct FullPlayerView: View {
      AirPlayButton()
   .frame(width: 44, height: 44)
   .accessibilityLabel(Text("AirPlay"))
+     Spacer()
+     Button { isShowingLyrics = true } label: {
+  Image(systemName: "quote.bubble")
+      .font(.title3)
+      .frame(width: 44, height: 44)
+     }
+     .foregroundStyle(.secondary)
+     .accessibilityLabel(Text("Paroles"))
      Spacer()
      Button { player.isQueuePresented = true } label: {
   Image(systemName: "list.bullet")

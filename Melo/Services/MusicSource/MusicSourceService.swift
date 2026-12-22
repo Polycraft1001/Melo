@@ -31,6 +31,9 @@ protocol MusicSourceService: Sendable {
     /// Resolves stream URLs in advance (upcoming tracks, visible results). Best effort.
     func prefetch(_ trackIDs: [String]) async
 
+    /// Radio started from a track: the seed first, then similar tracks.
+    func radio(for trackID: String) async throws -> [Track]
+
     /// Prepares expensive one-time state (e.g. player JS) right after launch.
     func warmUp() async
 }
@@ -42,4 +45,5 @@ extension MusicSourceService {
 
     func prefetch(_ trackIDs: [String]) async {}
     func warmUp() async {}
+    func radio(for trackID: String) async throws -> [Track] { throw MusicSourceError.notFound }
 }

@@ -76,6 +76,39 @@ enum InnerTubeParser {
    trackCount: count ?? tracks.count, artworkURL: artwork, tracks: tracks)
     }
 
+    // MARK: - Radio (`next` with playlistId "RDAMVM{videoId}")
+
+    /// Tracks of a radio queue. The seed track comes first; rows without a video id are skipped.
+    static func radio(from data: Data) throws -> [Track] {
+        let root = try JSONNode(data: data)
+ let rows = root.findAll("playlistPanelVideoRenderer")
+        guard !rows.isEmpty else { throw MusicSourceError.decoding }
+        var seen = Set<String>()
+        return rows.compactMap { row -> Track? in
+     guard let id = row["videoId"].string, seen.insert(id).inserted else { return nil }
+     let title = text(of: row["title"])
+     guard !title.isEmpty else { return nil }
+     // "Artist et Other • 62 M de vues • 514 k J'aime" or "Artist • Album • 2013".
+     let byline = groups(of: runs(of: row["longBylineText"]))
+     let artistGroup = byline.first
+     let albumGroup = byline.dropFirst().first { $0.hasPageType("MUSIC_PAGE_TYPE_ALBUM") }
+     return Track(id: id, title: title,
+     artistName: artistGroup?.text ?? "",
+     artistID: artistGroup?.browseID(for: "MUSIC_PAGE_TYPE_ARTIST"),
+     albumTitle: albumGroup?.text,
+     albumID: albumGroup?.browseID(for: "MUSIC_PAGE_TYPE_ALBUM"),
+     duration: clockDuration(text(of: row["lengthText"])),
+     artworkURL: artworkURL(row))
+        }
+    }
+
+    /// "4:07" or "1:02:03" → seconds.
+    static func clockDuration(_ text: String) -> TimeInterval? {
+ let parts = text.split(separator: ":").map { Double($0) }
+ guard (2...3).contains(parts.count), parts.allSatisfy({ $0 != nil }) else { return nil }
+ return parts.compactMap { $0 }.reduce(0) { $0 * 60 + $1 }
+    }
+
     /// Token of the next page of a playlist (first page or continuation), `nil` on the last page.
     static func playlistContinuation(from data: Data) -> String? {
         guard let root = try? JSONNode(data: data) else { return nil }

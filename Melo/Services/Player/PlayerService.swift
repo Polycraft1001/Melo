@@ -55,6 +55,7 @@ final class PlayerService {
     /// Next track's HLS asset, opened ~20 s before the end of the current one.
     @ObservationIgnored private var preparedNext: (trackID: String, url: URL, asset: AVURLAsset)?
     @ObservationIgnored private var preloadTask: Task<Void, Never>?
+    @ObservationIgnored private var radioTask: Task<Void, Never>?
     /// Seconds before the end of a track at which the next one is prepared.
     static let preloadLead: TimeInterval = 20
 
@@ -105,6 +106,23 @@ final class PlayerService {
     func play(_ track: Track) {
         play([track])
     }
+
+    /// Plays `track` at once, then replaces what follows with its radio.
+    /// The seed starts immediately; if the radio cannot be loaded the track just plays alone.
+    func startRadio(from track: Track) {
+ if currentTrack?.id != track.id { play([track]) }
+        let seedItem = queue.currentItem?.id
+ radioTask?.cancel()
+ radioTask = Task { [weak self, source] in
+     guard let tracks = try? await source.radio(for: track.id), !Task.isCancelled,
+           let self, self.queue.currentItem?.id == seedItem else { return }
+     self.queue.replaceUpcoming(with: tracks.filter { $0.id != track.id })
+            self.didChangeQueue()
+        }
+    }
+
+    /// Waits for the radio requested by `startRadio` (tests).
+    func waitForRadio() async { await radioTask?.value }
 
     func playNext(_ tracks: [Track]) {
         let wasEmpty = queue.isEmpty
