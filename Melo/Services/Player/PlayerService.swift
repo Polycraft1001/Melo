@@ -56,6 +56,11 @@ final class PlayerService {
     @ObservationIgnored private var preparedNext: (trackID: String, url: URL, asset: AVURLAsset)?
     @ObservationIgnored private var preloadTask: Task<Void, Never>?
     @ObservationIgnored private var radioTask: Task<Void, Never>?
+    @ObservationIgnored let settings: PlaybackSettings
+    /// Set by `AppEnvironment` when offline downloads are available.
+    @ObservationIgnored weak var offline: OfflineStore?
+    /// Normalisation gain of the current stream (1 when unknown or disabled).
+    @ObservationIgnored private var trackGain: Float = 1
     /// Seconds before the end of a track at which the next one is prepared.
     static let preloadLead: TimeInterval = 20
 
@@ -85,8 +90,10 @@ final class PlayerService {
     /// A track counts as "listened" (history) after this many seconds.
     static let historyThreshold: TimeInterval = 10
 
-    init(source: any MusicSourceService, imageLoader: ImageLoader = .shared) {
+    init(source: any MusicSourceService, settings: PlaybackSettings = PlaybackSettings(defaults: UserDefaults(suiteName: "melo.default")!),
+  imageLoader: ImageLoader = .shared) {
         self.source = source
+ self.settings = settings
  self.audioSession = AudioSessionManager()
  self.nowPlaying = NowPlayingManager(imageLoader: imageLoader)
         player.automaticallyWaitsToMinimizeStalling = true
@@ -253,6 +260,12 @@ final class PlayerService {
         nowPlaying.setTrack(track, duration: track.duration)
         updateRemoteCommands()
 
+ // Downloaded copy first: no network, no expiry.
+ if let local = offline?.localURL(for: track.id) {
+     start(StreamInfo(trackID: track.id, url: local, expiresAt: .distantFuture), autoplay: autoplay, at: position)
+     return
+ }
+
  loadTask = Task { [weak self, source] in
      do {
   let stream = try await source.stream(for: track.id, forceRefresh: forceRefresh)
@@ -280,6 +293,8 @@ final class PlayerService {
  preloadTask?.cancel()
  preloadTask = nil
         let item = AVPlayerItem(asset: asset)
+ trackGain = PlaybackSettings.normalizationGain(loudnessDB: stream.loudnessDB)
+ applyVolume(at: position)
  // Small buffer: we stream, we never keep the file.
         item.preferredForwardBufferDuration = 30
         observe(item)
@@ -314,6 +329,15 @@ final class PlayerService {
      guard !Task.isCancelled else { return }
      await source.prefetch(ids)
         }
+    }
+
+    /// Volume = normalisation gain × fade factor. Updated by the 0.5 s time observer, which
+    /// is smooth enough for fades of several seconds.
+    private func applyVolume(at time: TimeInterval) {
+        let gain = settings.normalizeVolume ? trackGain : 1
+ let fade = PlaybackSettings.fadeFactor(time: time, duration: duration, fade: settings.fadeDuration)
+ let volume = gain * fade
+ if abs(player.volume - volume) > 0.005 { player.volume = volume }
     }
 
     /// Opens the next track's HLS playlist ahead of time so the change of track has no gap.
@@ -465,6 +489,7 @@ final class PlayerService {
     private func tick(_ seconds: TimeInterval) {
  guard seconds.isFinite, status == .playing || status == .paused else { return }
  currentTime = seconds
+ applyVolume(at: seconds)
  if let duration, duration - seconds <= Self.preloadLead, status == .playing { preloadNext() }
  if seconds >= Self.historyThreshold, let item = queue.currentItem, historyRecordedFor != item.id {
      historyRecordedFor = item.id

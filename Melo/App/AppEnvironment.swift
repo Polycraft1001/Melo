@@ -11,6 +11,8 @@ final class AppEnvironment {
     let library: LibraryRepository
     let appearance: AppearanceSettings
     let player: PlayerService
+    let playback: PlaybackSettings
+    let offline: OfflineStore
     let playerViewModel: PlayerViewModel
     let searchViewModel: SearchViewModel
     let libraryViewModel: LibraryViewModel
@@ -22,12 +24,20 @@ final class AppEnvironment {
     }
 
     init(source: any MusicSourceService, container: ModelContainer,
-  appearance: AppearanceSettings = AppearanceSettings()) {
+  appearance: AppearanceSettings = AppearanceSettings(),
+  playback: PlaybackSettings = PlaybackSettings()) {
         self.source = source
         self.container = container
         self.appearance = appearance
         library = LibraryRepository(context: container.mainContext)
- player = PlayerService(source: source)
+ self.playback = playback
+ player = PlayerService(source: source, settings: playback)
+ // No background session in previews and tests.
+ let isLive = !(ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+ || NSClassFromString("XCTestCase") != nil || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil)
+ offline = OfflineStore(source: source, defaults: isLive ? .standard : UserDefaults(suiteName: "melo.preview")!,
+startSession: isLive)
+ player.offline = offline
  playerViewModel = PlayerViewModel(service: player, library: library, appearance: appearance)
  searchViewModel = SearchViewModel(source: source)
  libraryViewModel = LibraryViewModel(library: library)
@@ -52,7 +62,8 @@ final class AppEnvironment {
     static func preview(withSampleData: Bool = true) -> AppEnvironment {
  let environment = AppEnvironment(source: MockMusicSource(latency: .milliseconds(300)),
        container: try! MeloSchema.makeContainer(inMemory: true),
-       appearance: AppearanceSettings(defaults: UserDefaults(suiteName: "melo.preview")!))
+       appearance: AppearanceSettings(defaults: UserDefaults(suiteName: "melo.preview")!),
+       playback: PlaybackSettings(defaults: UserDefaults(suiteName: "melo.preview")!))
  environment.hasAcceptedDisclaimer = true
         if withSampleData {
      let library = environment.library

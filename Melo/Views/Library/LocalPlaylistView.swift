@@ -17,6 +17,7 @@ struct LocalPlaylistView: View {
     @State private var export: ExportFile?
     @State private var isSyncing = false
     @Environment(AppEnvironment.self) private var environment
+    @Environment(OfflineStore.self) private var offline
 
     struct ExportFile: Identifiable {
         let id = UUID()
@@ -110,6 +111,18 @@ Label("Renommer", systemImage: "pencil")
    if playlist.sourceLink != nil {
 Button { isSyncing = true } label: {
     Label("Synchroniser avec la source", systemImage: "arrow.triangle.2.circlepath")
+}
+   }
+   let downloaded = tracks.filter { offline.state(of: $0.id) == .downloaded }.count
+   if downloaded < tracks.count {
+Button { offline.download(tracks) } label: {
+    Label(downloaded == 0 ? "Télécharger (hors ligne)" : "Télécharger le reste (\(tracks.count - downloaded))",
+   systemImage: "arrow.down.circle")
+}
+   }
+   if downloaded > 0 {
+Button(role: .destructive) { offline.remove(tracks.map(\.id)) } label: {
+    Label("Supprimer les téléchargements", systemImage: "trash.circle")
 }
    }
    Button { player.addToQueue(tracks) } label: {

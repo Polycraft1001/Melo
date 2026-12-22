@@ -12,6 +12,7 @@ struct TrackRow: View {
     @Environment(PlayerViewModel.self) private var player
     @Environment(LibraryRepository.self) private var library
     @Environment(AppEnvironment.self) private var environment
+    @Environment(OfflineStore.self) private var offline
     @State private var isPickingPlaylist = false
 
     private var isCurrent: Bool { player.track?.id == track.id }
@@ -29,6 +30,15 @@ struct TrackRow: View {
       .lineLimit(1)
   HStack(spacing: 5) {
       if track.isExplicit { ExplicitBadge() }
+      switch offline.state(of: track.id) {
+      case .downloaded:
+   Image(systemName: "arrow.down.circle.fill").font(.caption2).foregroundStyle(Palette.accent)
+.accessibilityLabel(Text("Téléchargé"))
+      case .downloading, .queued:
+   Image(systemName: "arrow.down.circle.dotted").font(.caption2).foregroundStyle(Palette.textSecondary)
+.accessibilityLabel(Text("Téléchargement en cours"))
+      default: EmptyView()
+      }
       Text(subtitle)
           .font(.mono(.caption))
    .foregroundStyle(Palette.textSecondary)

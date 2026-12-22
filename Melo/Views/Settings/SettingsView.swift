@@ -3,12 +3,14 @@ import SwiftUI
 /// Settings: appearance customization, playback, about.
 struct SettingsView: View {
     @Environment(AppearanceSettings.self) private var appearance
+    @Environment(PlaybackSettings.self) private var playback
     @Environment(LibraryViewModel.self) private var library
     @State private var isConfirmingReset = false
     @State private var isConfirmingHistoryClear = false
 
     var body: some View {
  @Bindable var appearance = appearance
+ @Bindable var playback = playback
  NavigationStack {
      Form {
   Section {
@@ -41,6 +43,27 @@ struct SettingsView: View {
       }
   } header: {
       Text("Interface")
+  }
+
+  Section {
+      Toggle("Normaliser le volume", isOn: $playback.normalizeVolume)
+      VStack(alignment: .leading, spacing: 6) {
+   HStack {
+Text("Fondu entre les titres")
+Spacer()
+Text(playback.fadeDuration == 0 ? String(localized: "Désactivé") : String(localized: "\(Int(playback.fadeDuration)) s"))
+    .font(.mono(.caption)).foregroundStyle(.secondary)
+   }
+   Slider(value: $playback.fadeDuration, in: PlaybackSettings.fadeRange, step: 1)
+      }
+  } header: {
+      Text("Lecture")
+  } footer: {
+      Text("La normalisation baisse les titres plus forts que la référence de YouTube (-14 LUFS). Le fondu baisse le son à la fin d'un titre et le remonte au début du suivant.")
+  }
+
+  Section("Données d'écoute") {
+      Button("Oublier les correspondances d'import") { Task { await MatchCache.shared.clear() } }
   }
 
   Section("Interaction") {
@@ -150,7 +173,6 @@ private struct AppearancePreview: View {
 #Preview {
     let environment = AppEnvironment.preview()
     SettingsView()
-        .environment(environment.appearance)
-        .environment(environment.libraryViewModel)
+               .meloEnvironment(environment)
  .tint(environment.appearance.resolvedAccent)
 }

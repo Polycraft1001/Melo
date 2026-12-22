@@ -50,7 +50,7 @@ struct InnerTubeStreamResolver: Sendable {
  }
         return StreamInfo(trackID: trackID, url: audioURL,
             expiresAt: Date.now.addingTimeInterval(player.expiresIn ?? StreamInfo.defaultLifetime),
-     mimeType: "application/vnd.apple.mpegurl")
+     mimeType: "application/vnd.apple.mpegurl", loudnessDB: player.loudnessDB)
     }
 
     // MARK: - Network
@@ -97,9 +97,11 @@ struct InnerTubeStreamResolver: Sendable {
  } catch {
      throw MusicSourceError.from(error)
         }
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-     throw http.statusCode == 429 ? MusicSourceError.rateLimited : MusicSourceError.httpStatus(http.statusCode)
-        }
+ if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+     if http.statusCode == 429 { throw MusicSourceError.rateLimited }
+     throw MusicSourceError.innerTubeRejection(status: http.statusCode, body: data)
+  ?? MusicSourceError.httpStatus(http.statusCode)
+ }
         return (data, response)
     }
 
@@ -107,7 +109,17 @@ struct InnerTubeStreamResolver: Sendable {
 
     struct PlayerResponse: Equatable {
         let hlsManifestURL: URL
-        let expiresIn: TimeInterval?
+ let expiresIn: TimeInterval?
+        /// `playerConfig.audioConfig.loudnessDb`: dB above YouTube's target (-14 LUFS).
+        var loudnessDB: Double? = nil
+    }
+
+    /// dB above the target: `loudnessDb` when given, else absolute LKFS minus target LKFS (-14 by default).
+    static func loudness(audioConfig: [String: Any]?) -> Double? {
+        guard let config = audioConfig else { return nil }
+        if let db = (config["loudnessDb"] as? NSNumber)?.doubleValue { return db }
+        guard let absolute = (config["trackAbsoluteLoudnessLkfs"] as? NSNumber)?.doubleValue else { return nil }
+ return absolute - ((config["loudnessTargetLkfs"] as? NSNumber)?.doubleValue ?? -14)
     }
 
     static func parsePlayerResponse(_ data: Data) throws -> PlayerResponse {
@@ -141,7 +153,8 @@ struct InnerTubeStreamResolver: Sendable {
         }
         let expires = (streaming?["expiresInSeconds"] as? String).flatMap(TimeInterval.init)
      ?? streaming?["expiresInSeconds"] as? TimeInterval
- return PlayerResponse(hlsManifestURL: hls, expiresIn: expires)
+ let loudness = Self.loudness(audioConfig: (root["playerConfig"] as? [String: Any])?["audioConfig"] as? [String: Any])
+ return PlayerResponse(hlsManifestURL: hls, expiresIn: expires, loudnessDB: loudness)
     }
 
     /// Picks the audio rendition of an HLS master playlist.

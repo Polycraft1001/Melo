@@ -11,6 +11,8 @@ struct StreamInfo: Hashable, Sendable {
     let expiresAt: Date
     var mimeType: String?
     var bitrate: Int?
+    /// YouTube's loudness of the track relative to its target, in dB (positive: louder). Used for normalisation.
+    var loudnessDB: Double?
 
     /// Safety margin so we never start a track with a URL about to die.
     static let expirationMargin: TimeInterval = 5 * 60
@@ -19,14 +21,15 @@ struct StreamInfo: Hashable, Sendable {
     static let defaultLifetime: TimeInterval = 5 * 60 * 60
 
     init(trackID: String, url: URL, expiresAt: Date? = nil,
-         mimeType: String? = nil, bitrate: Int? = nil, now: Date = .now) {
+         mimeType: String? = nil, bitrate: Int? = nil, loudnessDB: Double? = nil, now: Date = .now) {
         self.trackID = trackID
  self.url = url
         self.expiresAt = expiresAt
      ?? Self.expirationDate(from: url)
             ?? now.addingTimeInterval(Self.defaultLifetime)
  self.mimeType = mimeType
-        self.bitrate = bitrate
+ self.bitrate = bitrate
+        self.loudnessDB = loudnessDB
     }
 
     func isExpired(at date: Date = .now) -> Bool {

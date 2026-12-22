@@ -103,6 +103,8 @@ extension View {
  self
      .environment(environment)
      .environment(environment.appearance)
+     .environment(environment.playback)
+     .environment(environment.offline)
      .environment(environment.library)
      .environment(environment.playerViewModel)
      .environment(environment.searchViewModel)
