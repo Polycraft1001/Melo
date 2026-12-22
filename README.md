@@ -35,6 +35,19 @@ xcodebuild build-for-testing -project Melo.xcodeproj -scheme Melo \
   -clonedSourcePackagesDirPath .build/spm CODE_SIGNING_ALLOWED=NO
 ```
 
+## Installer avec SideStore
+
+Source SideStore / AltStore : `https://raw.githubusercontent.com/Polycraft1001/Melo/main/source.json`
+(SideStore → Sources → « + » → coller l'URL ; SideStore re-signe l'IPA avec ton Apple ID).
+
+Publier une version :
+1. Augmenter `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` dans `project.yml`.
+2. `./scripts/build-ipa.sh` → `dist/Melo.ipa` non signé (affiche version, build et taille).
+3. Créer la release GitHub `vX.Y.Z` avec `Melo.ipa` en pièce jointe.
+4. Dans `source.json`, mettre à jour `version`, `buildVersion`, `date`, `downloadURL` et `size`, puis pousser.
+
+`icon.png` (à la racine) sert d'icône dans SideStore. `AppIcon.appiconset` est encore vide : l'app n'a pas d'icône.
+
 ## Tests
 
 Swift Testing. **Aucun simulateur iOS n'est installé** sur la machine de dev : les tests tournent sur le Mac (Apple Silicon) en mode « Designed for iPhone ».

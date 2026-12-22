@@ -1,0 +1,37 @@
+{
+  "name": "Melo",
+  "identifier": "org.francestudent.melo.source",
+  "subtitle": "Streaming musical personnel",
+  "description": "Source SideStore / AltStore du projet personnel Melo.",
+  "website": "https://github.com/Polycraft1001/Melo",
+  "tintColor": "#C8102E",
+  "apps": [
+    {
+      "name": "Melo",
+      "bundleIdentifier": "org.francestudent.melo",
+      "developerName": "Polycraft1001",
+      "subtitle": "Recherche et lecture de musique",
+      "localizedDescription": "App iOS (SwiftUI) de streaming musical : recherche, lecture, bibliothèque locale et import de playlists (YouTube, Spotify, Deezer, Apple Music, SoundCloud, texte/CSV). Projet personnel, non affilié à YouTube, YouTube Music ni Google.",
+      "iconURL": "https://raw.githubusercontent.com/Polycraft1001/Melo/main/icon.png",
+      "tintColor": "#C8102E",
+      "category": "entertainment",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-12-22",
+   "localizedDescription": "Première version : import Apple Music, SoundCloud, CSV et correspondance ISRC.",
+   "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.1.0/Melo.ipa",
+   "size": 1011491,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
