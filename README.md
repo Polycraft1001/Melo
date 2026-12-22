@@ -46,7 +46,7 @@ Publier une version :
 3. Créer la release GitHub `vX.Y.Z` avec `Melo.ipa` en pièce jointe.
 4. Dans `source.json`, mettre à jour `version`, `buildVersion`, `date`, `downloadURL` et `size`, puis pousser.
 
-Icône : générée par `python3 scripts/make-icon.py` (Pillow) → `AppIcon.appiconset/AppIcon.png` (1024 px, sans transparence) et `icon.png` (512 px, utilisée par la source SideStore). Style terminal : fond bleu-noir, cadre et barres d'égaliseur cramoisis.
+Icône : générée par `python3 scripts/make-icon.py` (Pillow) → `AppIcon.appiconset/AppIcon.png` (1024 px, sans transparence) et `icon.png` (512 px, utilisée par la source SideStore). Melon coupé, anneau de pépins et symbole lecture.
 
 ## Tests
 
@@ -109,16 +109,16 @@ MeloWidgets/       extension WidgetKit : widget d'accueil + Live Activity
 Shared/     code commun app + extension (ActivityAttributes, intents, WidgetTrack)
 ```
 
-### Design (style « terminal », inspiré d'autismclient.com)
+### Design (identité « melon »)
 
-Choisi par l'utilisateur après une refonte « Spotify » qu'il n'a pas aimée. Repris des variables CSS du site :
+Direction propre à Melo, tirée de son nom : l'écorce pour les fonds, la chair pour l'accent, les pépins pour les indicateurs. Elle remplace le style « terminal », inspiré d'un site existant.
 
-- `Views/Components/Theme.swift` → `Palette` : fond `#0B0C10`, rangées `#101116`, en-têtes `#181A20`, champs `#111217`, accent cramoisi `#FF3B3B`, bouton plein `#8F1F24`, bordure `#B32B2B`, bordure douce `#662C2C99`, voile rouge `#FF2A2A24`, lueur `#FF3B3B59`, couleurs de catégories (`#FF6464`, `#74E8FF`, `#FFD86A`, `#80B9FF`, `#FF92D4`).
-- **Angles droits partout** (`--radius: 0`), bordures de 1 px, lueur rouge sur les éléments actifs.
-- Titres en **majuscules monospace** avec un grand interlettrage (`.meloHeading()`, `Font.mono(_:)`), en-têtes de section `// TITRE` suivis d'un filet rouge. Le site utilise une police Minecraft : elle a été remplacée par la monospace système, pour la lisibilité et pour éviter les problèmes de licence.
-- Modificateurs et composants : `.meloPanel(highlighted:)`, `.meloListStyle()`, `.meloRow()`, `SelectionBar` (barre rouge à gauche du titre en cours), `MeloButtonStyle` (principal ou secondaire), `BigPlayButton`, `Chip`, `ArtworkCard`, `SymbolArtwork` / `LikedArtwork` / `HistoryArtwork`, `BrowseGrid`, `LoadingDots`, `ScanningBar`.
-- Valeurs par défaut : thème sombre, accent `.crimson`, pochettes carrées. Les anciens accents (vert, etc.) restent dans les réglages.
-- **Écrans encore à passer au nouveau style** : `FullPlayerView`, `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `AboutView`. Ils utilisent la palette, mais pas encore les bordures et la typographie.
+- `Views/Components/Theme.swift` → `Palette` (versions claire et sombre) : fond `#0C1712`, rangées `#14241C`, puces `#1D3328`, accent `#FF9664` (`#B83E12` en clair, pour la lisibilité). Un texte posé sur `accentDeep` utilise toujours `onAccent`.
+- Formes rondes : `Radius.panel` (20), `Radius.tile` (14), boutons en capsule, bouton de lecture circulaire.
+- Police système arrondie : `Font.melo(_:weight:)`, `.meloHeading()`. Pas de majuscules forcées.
+- **Élément signature** : `MelonRing` (`MelonViews.swift`), 60 pépins autour de la pochette ronde du grand lecteur. Ils se colorent avec la lecture ; glisser sur l'anneau change la position. Passer par le haut s'arrête au début ou à la fin du titre (`MelonRingTests`).
+- `SeedShape` sert aussi à `SelectionBar`, `NowPlayingIndicator` et `LoadingDots`. `MelonSlice` décore la carte « Reprendre » et l'écran de bienvenue.
+- Valeurs par défaut : thème sombre, accent `.melon`, pochettes arrondies. Les anciens accents restent dans les réglages.
 - **Barre d'onglets** (`App/RootView.swift`) : sur iOS 26.1 et plus, `TabView` avec l'API `Tab`, donc **Liquid Glass** natif. L'onglet Rechercher utilise `role: .search` (bulle de verre séparée à droite), la barre se réduit quand on fait défiler vers le bas (`tabBarMinimizeBehavior(.onScrollDown)`) et le mini-lecteur devient l'accessoire de verre au-dessus de la barre (`tabViewBottomAccessory(isEnabled:)`, vue `MiniPlayerAccessory`, version compacte quand la barre est réduite). Sur iOS 17 à 26.0, l'ancienne barre reste en place, avec `MiniPlayerView` épinglé au-dessus. Le seuil est 26.1 parce que `isEnabled:` n'existe pas en 26.0 (sans lui, une capsule vide resterait affichée sans lecture en cours).
 - **Accueil** (`HomeView` + `HomeViewModel`) : construit uniquement à partir des écoutes, sans grille de genres. Il contient la carte « Reprendre » (dernier titre), les raccourcis (6 au maximum), « Tes artistes » (classement selon l'historique et les likes, artiste principal sans les « feat. » ; un appui lance un mix aléatoire de ses titres), « Parce que tu écoutes X » (recherche des titres des 2 artistes les plus écoutés, en excluant ceux déjà entendus, rechargée si le top change ou par un tirer-pour-rafraîchir), puis Incontournables, Récents et Playlists. Au premier lancement, deux boutons proposent Rechercher et Importer. `BrowseGrid` sert encore dans l'onglet Rechercher.
 - Guide UI : skill `ui-ux-pro-max` (checklist `references/pro-rules.md`).
