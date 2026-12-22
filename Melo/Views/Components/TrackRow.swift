@@ -20,7 +20,7 @@ struct TrackRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-     SelectionBar(isOn: isCurrent).padding(.vertical, -appearance.listDensity.rowPadding)
+     SelectionBar(isOn: isCurrent)
      leading
 
      VStack(alignment: .leading, spacing: 3) {
@@ -40,7 +40,7 @@ struct TrackRow: View {
       default: EmptyView()
       }
       Text(subtitle)
-          .font(.mono(.caption))
+          .font(.melo(.caption))
    .foregroundStyle(Palette.textSecondary)
    .lineLimit(1)
          }
@@ -50,7 +50,7 @@ struct TrackRow: View {
      if showsMenuButton { menuButton }
         }
  .padding(.vertical, appearance.listDensity.rowPadding)
-        .background(isCurrent ? Palette.wash : .clear)
+        .background(isCurrent ? Palette.wash : .clear, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
  .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(track.accessibilityDescription))
@@ -67,7 +67,7 @@ struct TrackRow: View {
       NowPlayingIndicator(isAnimating: player.isPlaying)
   } else {
       Text("\(index)")
-          .font(.mono(.subheadline))
+          .font(.melo(.subheadline))
           .foregroundStyle(Palette.textSecondary)
          }
      }
@@ -125,10 +125,10 @@ struct TrackRow: View {
 struct ExplicitBadge: View {
     var body: some View {
         Text("E")
-            .font(.system(size: 9, weight: .bold, design: .monospaced))
+            .font(.system(size: 9, weight: .bold, design: .rounded))
      .foregroundStyle(Palette.accent)
      .frame(width: 14, height: 14)
-     .overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1))
+     .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Palette.border, lineWidth: 1))
      .accessibilityLabel(Text("Explicite"))
     }
 }

@@ -13,6 +13,7 @@ struct SettingsView: View {
  @Bindable var playback = playback
  NavigationStack {
      Form {
+  Group {
   Section {
       AppearancePreview()
    .listRowInsets(EdgeInsets())
@@ -52,7 +53,7 @@ struct SettingsView: View {
 Text("Fondu entre les titres")
 Spacer()
 Text(playback.fadeDuration == 0 ? String(localized: "Désactivé") : String(localized: "\(Int(playback.fadeDuration)) s"))
-    .font(.mono(.caption)).foregroundStyle(.secondary)
+    .font(.melo(.caption)).foregroundStyle(.secondary)
    }
    Slider(value: $playback.fadeDuration, in: PlaybackSettings.fadeRange, step: 1)
       }
@@ -83,6 +84,8 @@ Text(playback.fadeDuration == 0 ? String(localized: "Désactivé") : String(loca
       }
       Button("Réinitialiser l'apparence") { isConfirmingReset = true }
   }
+     }
+  .listRowBackground(Palette.surface)
      }
      .scrollContentBackground(.hidden)
      .background(Palette.background)
@@ -130,16 +133,16 @@ private struct AccentPicker: View {
     private func swatch(_ choice: AccentChoice) -> some View {
  ZStack {
      if let color = choice.color {
-  Rectangle().fill(color.gradient)
+  Circle().fill(color)
      } else {
-  Rectangle().fill(AngularGradient(colors: [.pink, .orange, .yellow, .green, .blue, .purple, .pink],
+  Circle().fill(AngularGradient(colors: [.pink, .orange, .yellow, .green, .blue, .purple, .pink],
     center: .center))
   Image(systemName: "photo")
       .font(.caption.weight(.bold))
       .foregroundStyle(.white)
      }
      if selection == choice {
-  Rectangle().strokeBorder(.primary, lineWidth: 1).padding(-4)
+  Circle().strokeBorder(.primary, lineWidth: 2).padding(-4)
      }
  }
  .frame(width: 36, height: 36)
@@ -158,7 +161,7 @@ private struct AppearancePreview: View {
      VStack(alignment: .leading, spacing: 4) {
   Text(track.title).font(.headline)
   Text(track.artistName).font(.subheadline).foregroundStyle(.secondary)
-  Rectangle().fill(.tint).frame(width: 120, height: 3)
+  Capsule().fill(.tint).frame(width: 120, height: 4)
      }
      Spacer()
      Image(systemName: "play.circle.fill")

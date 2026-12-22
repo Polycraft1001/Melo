@@ -110,7 +110,7 @@ private struct CollectionRow<Artwork: View>: View {
      artwork()
      VStack(alignment: .leading, spacing: 3) {
   Text(title).font(.body.weight(.semibold)).lineLimit(1)
-  Text(detail).font(.mono(.caption)).foregroundStyle(Palette.textSecondary)
+  Text(detail).font(.melo(.caption)).foregroundStyle(Palette.textSecondary)
      }
  }
  .padding(.vertical, 2)
@@ -125,11 +125,11 @@ struct PlaylistRow: View {
     var body: some View {
  HStack(spacing: 12) {
      PlaylistMosaicView(urls: playlist.artworkURLs, size: 52)
-  .overlay(Rectangle().strokeBorder(Palette.borderSoft, lineWidth: 1))
+  
      VStack(alignment: .leading, spacing: 3) {
   Text(playlist.name).font(.body.weight(.semibold)).lineLimit(1)
   Text("Playlist · \(playlist.trackCount) titres")
-      .font(.mono(.caption))
+      .font(.melo(.caption))
       .foregroundStyle(Palette.textSecondary)
      }
  }

@@ -39,7 +39,7 @@ struct QueueView: View {
    SectionHeader(title: "À suivre").padding(.horizontal, -16)
           if player.isShuffled {
 Image(systemName: "shuffle")
-    .font(.mono(.caption, weight: .bold))
+    .font(.melo(.caption, weight: .bold))
     .foregroundStyle(Palette.accent)
            .accessibilityLabel(Text("Lecture aléatoire activée"))
    }

@@ -51,7 +51,7 @@ struct LocalPlaylistView: View {
       .meloRow()
      } else if rows.isEmpty {
   Text("Aucun titre ne correspond à « \(filter) ».")
-      .font(.mono(.caption))
+      .font(.melo(.caption))
       .foregroundStyle(Palette.textSecondary)
       .meloRow()
      }

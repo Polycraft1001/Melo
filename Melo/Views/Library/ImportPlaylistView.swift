@@ -62,7 +62,7 @@ private struct ImportContent: View {
  case .preview: previewStep
  case .failed(let message):
      VStack(spacing: 18) {
-  Text("// ERREUR").font(.mono(.caption, weight: .bold)).tracking(2).foregroundStyle(Palette.accent)
+  Text("Erreur").font(.melo(.caption, weight: .bold)).foregroundStyle(Palette.accent)
   Text(message).multilineTextAlignment(.center).foregroundStyle(Palette.textSecondary)
   Button("Réessayer") { viewModel.start() }.buttonStyle(MeloButtonStyle())
   Button("Modifier le lien") { viewModel.reset() }.buttonStyle(MeloButtonStyle(primary: false))
@@ -78,14 +78,14 @@ private struct ImportContent: View {
  ScrollView {
      VStack(alignment: .leading, spacing: 20) {
   VStack(alignment: .leading, spacing: 6) {
-      Text("// SOURCE").font(.mono(.caption, weight: .bold)).tracking(2).foregroundStyle(Palette.accent)
+      Text("Source").font(.melo(.caption, weight: .bold)).foregroundStyle(Palette.accent)
       Text("Colle un lien de playlist YouTube, YouTube Music, Spotify ou Deezer, ou une liste de titres (un par ligne, « Artiste - Titre »).")
    .font(.subheadline)
    .foregroundStyle(Palette.textSecondary)
   }
 
   TextEditor(text: $viewModel.input)
-      .font(.mono(.footnote))
+      .font(.melo(.footnote))
       .scrollContentBackground(.hidden)
       .focused($inputFocused)
       .frame(minHeight: 140)
@@ -94,7 +94,7 @@ private struct ImportContent: View {
       .overlay(alignment: .topLeading) {
    if viewModel.input.isEmpty {
        Text("https://open.spotify.com/playlist/…")
-    .font(.mono(.footnote))
+    .font(.melo(.footnote))
     .foregroundStyle(Palette.textSecondary.opacity(0.6))
     .padding(14)
     .allowsHitTesting(false)
@@ -104,9 +104,9 @@ private struct ImportContent: View {
   HStack {
       if let name = viewModel.detectedSourceName {
    Label {
-Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
+Text(name).font(.melo(.caption, weight: .semibold))
    } icon: {
-       Rectangle().fill(Palette.accent).frame(width: 6, height: 6)
+       SeedShape().fill(Palette.accent).frame(width: 6, height: 11)
    }
    .foregroundStyle(Palette.accent)
       }
@@ -129,7 +129,7 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
   .disabled(viewModel.detectedSourceName == nil)
 
   VStack(alignment: .leading, spacing: 6) {
-      Text("// LIMITES").font(.mono(.caption2, weight: .bold)).tracking(2).foregroundStyle(Palette.textSecondary)
+      Text("Limites").font(.melo(.caption2, weight: .bold)).foregroundStyle(Palette.textSecondary)
       Text("Spotify : playlists et albums publics, 100 premiers titres. Les mix personnels (Daily Mix, Découvertes de la semaine) ne sont pas accessibles. Deezer : playlists publiques.")
    .font(.footnote)
    .foregroundStyle(Palette.textSecondary)
@@ -148,11 +148,10 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
      }
      GeometryReader { proxy in
   ZStack(alignment: .leading) {
-      Rectangle().fill(Palette.borderSoft)
+      Capsule().fill(Palette.borderSoft)
       if let fraction {
-   Rectangle().fill(Palette.accent)
+   Capsule().fill(Palette.accent)
        .frame(width: proxy.size.width * fraction)
-.shadow(color: Palette.glow, radius: 4)
        .animation(.easeOut(duration: 0.2), value: fraction)
       } else {
    ScanningBar(width: proxy.size.width)
@@ -160,7 +159,7 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
   }
      }
      .frame(height: 2)
-     if let detail { Text(detail).font(.mono(.caption)).foregroundStyle(Palette.textSecondary) }
+     if let detail { Text(detail).font(.melo(.caption)).foregroundStyle(Palette.textSecondary) }
      Button("Annuler") { viewModel.cancel() }.buttonStyle(MeloButtonStyle(primary: false))
  }
         .padding(24)
@@ -186,11 +185,11 @@ Text(name).font(.mono(.caption, weight: .semibold)).textCase(.uppercase)
    .meloPanel(fill: Palette.field)
   }
   Text("\(viewModel.foundCount) titres trouvés sur \(viewModel.matches.count) · \(viewModel.selectedTracks.count) sélectionnés")
-      .font(.mono(.caption))
+      .font(.melo(.caption))
       .foregroundStyle(Palette.textSecondary)
   if viewModel.cachedCount > 0 {
       Text("\(viewModel.cachedCount) déjà connus (sans recherche)")
-   .font(.mono(.caption2))
+   .font(.melo(.caption2))
    .foregroundStyle(Palette.textSecondary)
   }
   if viewModel.mayBeTruncated {
@@ -252,7 +251,7 @@ private struct ReplaceMatchSheet: View {
      VStack(spacing: 0) {
   VStack(alignment: .leading, spacing: 8) {
       Text("Recherché : \(match.wanted.searchQuery)")
-   .font(.mono(.caption))
+   .font(.melo(.caption))
    .foregroundStyle(Palette.textSecondary)
    .lineLimit(2)
       TextField("Autre recherche", text: $query)
@@ -298,7 +297,7 @@ private struct ReplaceMatchSheet: View {
    VStack(alignment: .leading, spacing: 2) {
 Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
 Text([track.artistName, track.formattedDuration].compactMap { $0 }.joined(separator: " · "))
-    .font(.mono(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
+    .font(.melo(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
    }
    Spacer(minLength: 0)
    if track.id == match.track?.id {
@@ -341,7 +340,7 @@ private struct MatchRow: View {
       ArtworkView(url: match.track?.artworkURL, size: 44, cornerStyle: .square)
       VStack(alignment: .leading, spacing: 2) {
    Text(match.wanted.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-   Text(match.wanted.artist).font(.mono(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
+   Text(match.wanted.artist).font(.melo(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
    matchLine
       }
       Spacer(minLength: 0)
@@ -368,13 +367,13 @@ private struct MatchRow: View {
  switch match.confidence {
         case .good:
      Text("→ \(match.track?.title ?? "") · \(match.track?.artistName ?? "")")
-  .font(.mono(.caption2)).foregroundStyle(.green).lineLimit(1)
+  .font(.melo(.caption2)).foregroundStyle(.green).lineLimit(1)
         case .unsure:
      Text("? \(match.track?.title ?? "") · \(match.track?.artistName ?? "")")
-  .font(.mono(.caption2)).foregroundStyle(.orange).lineLimit(1)
+  .font(.melo(.caption2)).foregroundStyle(.orange).lineLimit(1)
         case .none:
      Text(match.failed ? "× erreur réseau" : "× introuvable")
-  .font(.mono(.caption2)).foregroundStyle(Palette.accent)
+  .font(.melo(.caption2)).foregroundStyle(Palette.accent)
  }
     }
 }

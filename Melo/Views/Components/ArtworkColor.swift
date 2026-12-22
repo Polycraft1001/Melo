@@ -32,22 +32,24 @@ struct ArtworkGradientBackground: View {
     }
 }
 
-/// Square symbol cover with a dark panel, colored border and glow (terminal style).
+/// Symbol cover on a flat rind panel, with the corners chosen by the user.
 struct SymbolArtwork: View {
     var size: CGFloat
     let symbol: String
-    var color: Color = Palette.accent
+    var color: Color = Palette.accentDeep
+
+    @Environment(AppearanceSettings.self) private var appearance
 
     var body: some View {
  ZStack {
-     LinearGradient(colors: [color.opacity(0.35), Palette.playerBase], startPoint: .topLeading, endPoint: .bottomTrailing)
+     Color(hex: 0x1D3328)
      Image(systemName: symbol)
   .font(.system(size: size * 0.38, weight: .bold))
   .foregroundStyle(color)
-  .shadow(color: color.opacity(0.6), radius: size * 0.1)
+  
  }
  .frame(width: size, height: size)
- .overlay(Rectangle().strokeBorder(color.opacity(0.8), lineWidth: 1))
+ .clipShape(appearance.artworkCorners.shape(for: size))
  .accessibilityHidden(true)
     }
 }
@@ -61,5 +63,5 @@ struct LikedArtwork: View {
 /// Artwork of the history entry.
 struct HistoryArtwork: View {
     var size: CGFloat
-    var body: some View { SymbolArtwork(size: size, symbol: "clock.arrow.circlepath", color: Color(hex: 0x74E8FF)) }
+    var body: some View { SymbolArtwork(size: size, symbol: "clock.arrow.circlepath", color: Palette.rind) }
 }

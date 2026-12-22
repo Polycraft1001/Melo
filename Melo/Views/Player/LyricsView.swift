@@ -53,7 +53,7 @@ struct LyricsView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(24)
   Text("Paroles non synchronisées · LRCLIB")
-      .font(.mono(.caption2)).foregroundStyle(Palette.textSecondary).padding(.bottom, 24)
+      .font(.melo(.caption2)).foregroundStyle(Palette.textSecondary).padding(.bottom, 24)
      }
  }
     }
@@ -99,7 +99,7 @@ Text(line.text.isEmpty ? "♪" : line.text)
    .id(index)
       }
       Text("Paroles synchronisées · LRCLIB")
-   .font(.mono(.caption2)).foregroundStyle(Palette.textSecondary)
+   .font(.melo(.caption2)).foregroundStyle(Palette.textSecondary)
   }
   .padding(24)
      }

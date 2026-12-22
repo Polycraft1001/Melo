@@ -51,9 +51,8 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
 
     private var header: some View {
  VStack(alignment: .leading, spacing: 4) {
-     Text("MELO").font(.mono(.caption, weight: .bold)).tracking(3).foregroundStyle(Palette.accent)
      Text(home.greeting)
-  .meloHeading(.title2)
+  .meloHeading(.largeTitle)
   .accessibilityAddTraits(.isHeader)
         }
  .padding(.horizontal, 16)
@@ -63,9 +62,9 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
     /// First launch: two clear ways to get started instead of an empty page.
     private var welcome: some View {
  VStack(alignment: .leading, spacing: 12) {
-     Text("// POUR COMMENCER").font(.mono(.caption, weight: .bold)).tracking(1.5).foregroundStyle(Palette.accent)
+     MelonSlice(size: 96)
      Text("Bienvenue sur Melo")
-  .font(.headline)
+         .meloHeading(.title2)
      Text("Cherche un titre ou importe une playlist Spotify, Deezer ou YouTube. Ton accueil se construira ensuite à partir de ce que tu écoutes.")
   .font(.subheadline)
   .foregroundStyle(Palette.textSecondary)
@@ -83,29 +82,29 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .meloPanel(highlighted: true)
-        .padding(.horizontal, 16)
+        .meloPanel()
+ .padding(.horizontal, 16)
     }
 
     /// Big card to pick up where the user left off.
     private func resumeCard(_ track: Track) -> some View {
  let isCurrent = player.track?.id == track.id
         return HStack(spacing: 14) {
-     ArtworkView(url: track.artworkURL, size: 76, cornerStyle: .square)
-  .overlay(Rectangle().strokeBorder(Palette.borderSoft, lineWidth: 1))
+     ArtworkView(url: track.artworkURL, size: 76)
      VStack(alignment: .leading, spacing: 4) {
-  Text(isCurrent ? "// EN COURS" : "// REPRENDRE")
-      .font(.mono(.caption2, weight: .bold)).tracking(1.5)
+  Text(isCurrent ? "En cours" : "Reprendre")
+      .font(.melo(.footnote, weight: .bold))
       .foregroundStyle(Palette.accent)
   Text(track.title)
       .font(.headline)
       .lineLimit(2)
   Text(track.artistName)
-      .font(.mono(.caption))
+      .font(.melo(.caption))
       .foregroundStyle(Palette.textSecondary)
       .lineLimit(1)
      }
      .frame(maxWidth: .infinity, alignment: .leading)
+     .padding(.trailing, 22) // keeps the text off the slice
      BigPlayButton(isPlaying: isCurrent && player.isPlaying, size: 48) {
   if isCurrent {
       player.togglePlayPause()
@@ -116,7 +115,9 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
      }
  }
         .padding(12)
-        .meloPanel(highlighted: true, fill: Palette.surface)
+ // The play button sits at the heart of a melon slice cut by the card edge.
+        .background(alignment: .trailing) { MelonSlice(size: 120).offset(x: 24) }
+        .meloPanel()
         .padding(.horizontal, 16)
         .trackActions(track)
     }
@@ -193,7 +194,7 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
     private var discoveriesPlaceholder: some View {
         HStack(spacing: 8) {
      LoadingDots()
-     Text("Recherche de nouveautés").font(.mono(.caption2)).textCase(.uppercase).tracking(1)
+     Text("Recherche de nouveautés").font(.melo(.caption2))
         }
  .foregroundStyle(Palette.accent)
  .padding(.horizontal, 16)
@@ -261,15 +262,14 @@ private struct ShortcutTile<Artwork: View>: View {
  HStack(spacing: 10) {
      artwork()
      Text(title)
-         .font(.footnote.weight(.bold))
+         .font(.melo(.footnote, weight: .bold))
          .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
          .lineLimit(2)
   .multilineTextAlignment(.leading)
      Spacer(minLength: 0)
         }
  .frame(height: 56)
- .meloPanel(highlighted: isCurrent)
-        .clipped()
+ .meloPanel(highlighted: isCurrent, radius: Radius.tile)
  .accessibilityElement(children: .combine)
     }
 }
@@ -286,7 +286,7 @@ struct BrowseGrid: View {
   Button { select(category) } label: {
       let color = Palette.categoryColors[(categories.firstIndex(of: category) ?? 0) % Palette.categoryColors.count]
       ZStack(alignment: .topLeading) {
-   LinearGradient(colors: [color.opacity(0.18), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+   color.opacity(0.16)
           Image(systemName: category.symbol)
        .font(.system(size: 40, weight: .bold))
        .foregroundStyle(color.opacity(0.35))
@@ -295,16 +295,14 @@ struct BrowseGrid: View {
        .accessibilityHidden(true)
    VStack(alignment: .leading, spacing: 2) {
        Text(category.title)
-    .font(.mono(.subheadline, weight: .bold))
-    .textCase(.uppercase)
+    .font(.melo(.headline, weight: .bold))
     .foregroundStyle(color)
-Rectangle().fill(color).frame(width: 18, height: 2)
    }
           .padding(12)
       }
       .frame(height: 88)
       .meloPanel(fill: Palette.surface)
-      .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 2) }
+      
          }
          .buttonStyle(PressableButtonStyle(scale: 0.96))
          .accessibilityLabel(Text(category.title))

@@ -12,7 +12,7 @@ struct FullPlayerView: View {
     var body: some View {
  @Bindable var player = player
         GeometryReader { proxy in
-     let artworkSize = min(proxy.size.width - 48, proxy.size.height * 0.42)
+     let artworkSize = min(proxy.size.width - 32, proxy.size.height * 0.46)
      VStack(spacing: 0) {
   header
   Spacer(minLength: 12)
@@ -20,7 +20,7 @@ struct FullPlayerView: View {
   Spacer(minLength: 16)
   VStack(spacing: dynamicTypeSize.isAccessibilitySize ? 16 : 24) {
       titleRow
-      ProgressBar()
+      PlaybackTimes()
       transportControls
       secondaryControls
   }
@@ -56,10 +56,9 @@ struct FullPlayerView: View {
      .accessibilityLabel(Text("Fermer le lecteur"))
      Spacer()
      VStack(spacing: 0) {
-  Text("// EN LECTURE")
-      .font(.mono(.caption2, weight: .bold))
-      .tracking(1.6)
-      .foregroundStyle(Palette.accent)
+  Text("En lecture")
+      .font(.melo(.footnote, weight: .bold))
+      .foregroundStyle(.secondary)
   if let album = player.track?.albumTitle {
       Text(album).font(.caption).lineLimit(1)
   }
@@ -92,9 +91,8 @@ struct FullPlayerView: View {
     }
 
     private func artwork(size: CGFloat) -> some View {
- ArtworkView(url: player.track?.artworkURL, size: size)
-     .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
-     .scaleEffect(player.isPlaying ? 1 : 0.86)
+ ArtworkView(url: player.track?.artworkURL, size: size * (MelonRing.coverRatio - 0.02), cornerStyle: .circle)
+     .scaleEffect(player.isPlaying ? 1 : 0.92)
      .animation(.spring(response: 0.45, dampingFraction: 0.75), value: player.isPlaying)
      .id(player.track?.id)
      .transition(.opacity)
@@ -105,13 +103,15 @@ struct FullPlayerView: View {
      })
      .accessibilityAction(named: Text("Suivant")) { player.next() }
      .accessibilityAction(named: Text("Précédent")) { player.previous() }
+     .frame(width: size, height: size)
+     .overlay { MelonRing(size: size) }
     }
 
     private var titleRow: some View {
  HStack(alignment: .center, spacing: 12) {
      VStack(alignment: .leading, spacing: 4) {
   Text(player.track?.title ?? "")
-      .font(.title2.bold())
+      .font(.melo(.title2, weight: .heavy))
       .lineLimit(2)
   Text(player.track?.artistName ?? "")
       .font(.title3)
@@ -149,16 +149,14 @@ struct FullPlayerView: View {
      Spacer()
      Button { player.togglePlayPause() } label: {
   ZStack {
-      // Same look as BigPlayButton: square, deep crimson, light frame and glow.
-      Rectangle().fill(Palette.accentDeep).frame(width: 76, height: 76)
-   .overlay(Rectangle().strokeBorder(Color(hex: 0xFF8787), lineWidth: 1))
-   .shadow(color: Palette.glow, radius: 14)
+      // Same look as BigPlayButton.
+      Circle().fill(Palette.accentDeep).frame(width: 76, height: 76)
       if player.isLoading && !player.isPlaying {
-   ProgressView().tint(Color(hex: 0xFFF4F4)).controlSize(.large)
+   ProgressView().tint(Palette.onAccent).controlSize(.large)
       } else {
    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
 .font(.system(size: 32, weight: .bold))
-.foregroundStyle(Color(hex: 0xFFF4F4))
+.foregroundStyle(Palette.onAccent)
 .contentTransition(.symbolEffect(.replace))
 .offset(x: player.isPlaying ? 0 : 2)
       }
@@ -222,7 +220,7 @@ struct FullPlayerView: View {
   .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
   .frame(width: 44, height: 44)
   .background {
-      if isOn { Rectangle().fill(Palette.wash).overlay(Rectangle().strokeBorder(Palette.border, lineWidth: 1)) }
+      if isOn { Circle().fill(Color.primary.opacity(0.14)) }
   }
   .contentTransition(.symbolEffect(.replace))
  }
@@ -247,53 +245,20 @@ struct FullPlayerView: View {
     }
 }
 
-/// Seekable progress bar with times.
-private struct ProgressBar: View {
+/// Elapsed and remaining time. The ring around the cover handles seeking.
+private struct PlaybackTimes: View {
     @Environment(PlayerViewModel.self) private var player
-    @State private var isDragging = false
 
     var body: some View {
- VStack(spacing: 6) {
-     GeometryReader { proxy in
-  let width = proxy.size.width
-  ZStack(alignment: .leading) {
-      // Terminal style: square bar, 1 px frame, crimson fill with a soft glow.
-      Rectangle().fill(Palette.field)
-   .overlay(Rectangle().strokeBorder(Palette.borderSoft, lineWidth: 1))
-      Rectangle().fill(Palette.accent)
-   .frame(width: max(0, width * player.progress))
-   .shadow(color: Palette.glow, radius: isDragging ? 8 : 4)
-  }
-  .frame(height: isDragging ? 10 : 6)
-  .frame(maxHeight: .infinity)
-  .contentShape(Rectangle())
-  .gesture(DragGesture(minimumDistance: 0)
-      .onChanged { value in
-   isDragging = true
-   player.beginScrubbing(at: min(max(value.location.x / width, 0), 1))
-      }
-      .onEnded { _ in
-   isDragging = false
-   player.endScrubbing()
-      })
-  .animation(.spring(response: 0.3), value: isDragging)
-     }
-     .frame(height: 24)
-
-     HStack {
-  Text(player.elapsedText)
-  Spacer()
-  Text(player.remainingText)
-     }
-     .font(.mono(.caption))
-     .foregroundStyle(Palette.textSecondary)
- }
- .accessibilityElement()
-        .accessibilityLabel(Text("Position de lecture"))
- .accessibilityValue(Text("\(player.elapsedText) sur \(DurationFormatter.string(from: player.duration))"))
- .accessibilityAdjustableAction { direction in
-     player.skip(by: direction == .increment ? 10 : -10)
- }
+        HStack {
+     Text(player.elapsedText)
+     Spacer()
+     Text(player.remainingText)
+        }
+ .font(.melo(.footnote, weight: .semibold))
+        .monospacedDigit()
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true) // already spoken by the ring
     }
 }
 

@@ -11,11 +11,11 @@ struct MeloWidgetsBundle: WidgetBundle {
     }
 }
 
-// MARK: - Palette (terminal style, same values as the app)
+// MARK: - Palette (melon identity, same values as the app)
 
 private enum WidgetPalette {
-    static let background = Color(red: 11 / 255, green: 12 / 255, blue: 16 / 255)
-    static let accent = Color(red: 1, green: 59 / 255, blue: 59 / 255)
+    static let background = Color(red: 12 / 255, green: 23 / 255, blue: 18 / 255)
+    static let accent = Color(red: 1, green: 150 / 255, blue: 100 / 255)
     static let secondary = Color.white.opacity(0.6)
 }
 
@@ -58,13 +58,13 @@ struct NowPlayingWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-     Text(entry.track?.isPlaying == true ? "// EN LECTURE" : "// DERNIER TITRE")
-         .font(.system(.caption2, design: .monospaced).weight(.bold))
+     Text(entry.track?.isPlaying == true ? "En lecture" : "Dernier titre")
+         .font(.system(.caption2, design: .rounded).weight(.bold))
          .foregroundStyle(WidgetPalette.accent)
      Spacer(minLength: 0)
      if let track = entry.track {
          Text(track.title).font(.headline).foregroundStyle(.white).lineLimit(2)
-  Text(track.artist).font(.system(.caption, design: .monospaced)).foregroundStyle(WidgetPalette.secondary).lineLimit(1)
+  Text(track.artist).font(.system(.caption, design: .rounded)).foregroundStyle(WidgetPalette.secondary).lineLimit(1)
             } else {
          Text("Rien écouté pour l'instant").font(.subheadline).foregroundStyle(WidgetPalette.secondary)
      }
@@ -116,7 +116,7 @@ private struct LockScreenView: View {
   Image(systemName: "waveform").font(.title2).foregroundStyle(WidgetPalette.accent)
          VStack(alignment: .leading, spacing: 2) {
       Text(state.title).font(.headline).foregroundStyle(.white).lineLimit(1)
-      Text(state.artist).font(.system(.caption, design: .monospaced)).foregroundStyle(WidgetPalette.secondary).lineLimit(1)
+      Text(state.artist).font(.system(.caption, design: .rounded)).foregroundStyle(WidgetPalette.secondary).lineLimit(1)
   }
          Spacer(minLength: 0)
   Controls(isPlaying: state.isPlaying)

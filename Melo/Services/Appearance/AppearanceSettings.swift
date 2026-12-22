@@ -41,9 +41,9 @@ final class AppearanceSettings {
     init(defaults: UserDefaults = .standard) {
  self.defaults = defaults
  theme = Self.load(defaults, .theme) ?? .dark
- accent = Self.load(defaults, .accent) ?? .crimson
+ accent = Self.load(defaults, .accent) ?? .melon
         playerBackground = Self.load(defaults, .playerBackground) ?? .gradient
-        artworkCorners = Self.load(defaults, .artworkCorners) ?? .square
+        artworkCorners = Self.load(defaults, .artworkCorners) ?? .rounded
  listDensity = Self.load(defaults, .listDensity) ?? .comfortable
         miniPlayerStyle = Self.load(defaults, .miniPlayerStyle) ?? .floating
         hapticsEnabled = defaults.object(forKey: Key.haptics.rawValue) as? Bool ?? true
@@ -51,9 +51,9 @@ final class AppearanceSettings {
 
     func reset() {
         theme = .dark
- accent = .crimson
+ accent = .melon
         playerBackground = .gradient
-        artworkCorners = .square
+        artworkCorners = .rounded
         listDensity = .comfortable
         miniPlayerStyle = .floating
  hapticsEnabled = true

@@ -26,9 +26,9 @@ struct RecapView: View {
   ForEach(Array(recap.topTracks.enumerated()), id: \.offset) { index, ranked in
       Button { player.play(recap.topTracks.map(\.item), startAt: index) } label: {
    HStack(spacing: 12) {
-Text("\(index + 1)").font(.mono(.headline, weight: .bold)).foregroundStyle(Palette.accent).frame(width: 24)
+Text("\(index + 1)").font(.melo(.headline, weight: .bold)).foregroundStyle(Palette.accent).frame(width: 24)
 TrackRow(track: ranked.item)
-Text("×\(ranked.count)").font(.mono(.caption)).foregroundStyle(Palette.textSecondary)
+Text("×\(ranked.count)").font(.melo(.caption)).foregroundStyle(Palette.textSecondary)
    }
       }
       .buttonStyle(.plain)
@@ -38,10 +38,10 @@ Text("×\(ranked.count)").font(.mono(.caption)).foregroundStyle(Palette.textSeco
   SectionHeader(title: "Top artistes")
   ForEach(Array(recap.topArtists.enumerated()), id: \.offset) { index, ranked in
       HStack(spacing: 12) {
-   Text("\(index + 1)").font(.mono(.headline, weight: .bold)).foregroundStyle(Palette.accent).frame(width: 24)
+   Text("\(index + 1)").font(.melo(.headline, weight: .bold)).foregroundStyle(Palette.accent).frame(width: 24)
    Text(ranked.item).font(.body.weight(.semibold)).lineLimit(1)
    Spacer()
-   Text("\(ranked.count) écoutes").font(.mono(.caption)).foregroundStyle(Palette.textSecondary)
+   Text("\(ranked.count) écoutes").font(.melo(.caption)).foregroundStyle(Palette.textSecondary)
       }
   }
 
@@ -68,7 +68,7 @@ Text("×\(ranked.count)").font(.mono(.caption)).foregroundStyle(Palette.textSeco
 
     private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
  VStack(alignment: .leading, spacing: 2) {
-     Text(value).font(.mono(.title2, weight: .bold)).foregroundStyle(Palette.accent)
+     Text(value).font(.melo(.title2, weight: .bold)).foregroundStyle(Palette.accent)
      Text(label).font(.caption).foregroundStyle(Palette.textSecondary)
         }
  .frame(maxWidth: .infinity, alignment: .leading)
@@ -85,15 +85,15 @@ private struct HourChart: View {
  VStack(spacing: 4) {
      HStack(alignment: .bottom, spacing: 2) {
   ForEach(0..<24, id: \.self) { hour in
-      Rectangle()
-   .fill(hours[hour] == peak ? Palette.accent : Palette.accent.opacity(0.35))
+      Capsule()
+          .fill(hours[hour] == peak ? Palette.accent : Palette.accent.opacity(0.35))
    .frame(height: max(2, 70 * CGFloat(hours[hour]) / CGFloat(peak)))
   }
      }
      HStack {
   Text("0 h"); Spacer(); Text("12 h"); Spacer(); Text("23 h")
      }
-     .font(.mono(.caption2)).foregroundStyle(Palette.textSecondary)
+     .font(.melo(.caption2)).foregroundStyle(Palette.textSecondary)
  }
  .accessibilityElement(children: .ignore)
  .accessibilityLabel(Text("Répartition des écoutes par heure"))
