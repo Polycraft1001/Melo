@@ -18,12 +18,21 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.1.1",
+          "buildVersion": "2",
+          "date": "2026-12-22",
+          "localizedDescription": "Icône de l'app ; dans l'aperçu d'import, choix manuel du titre YouTube Music pour les correspondances incertaines.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.1.1/Melo.ipa",
+          "size": 1095435,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.1.0",
           "buildVersion": "1",
           "date": "2026-12-22",
-   "localizedDescription": "Première version : import Apple Music, SoundCloud, CSV et correspondance ISRC.",
-   "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.1.0/Melo.ipa",
-   "size": 1011491,
+          "localizedDescription": "Première version : import Apple Music, SoundCloud, CSV et correspondance ISRC.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.1.0/Melo.ipa",
+          "size": 1011491,
           "minOSVersion": "17.0"
         }
       ],

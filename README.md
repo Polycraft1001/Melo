@@ -46,7 +46,7 @@ Publier une version :
 3. Créer la release GitHub `vX.Y.Z` avec `Melo.ipa` en pièce jointe.
 4. Dans `source.json`, mettre à jour `version`, `buildVersion`, `date`, `downloadURL` et `size`, puis pousser.
 
-`icon.png` (à la racine) sert d'icône dans SideStore. `AppIcon.appiconset` est encore vide : l'app n'a pas d'icône.
+Icône : générée par `python3 scripts/make-icon.py` (Pillow) → `AppIcon.appiconset/AppIcon.png` (1024 px, sans transparence) et `icon.png` (512 px, utilisée par la source SideStore). Style terminal : fond bleu-noir, cadre et barres d'égaliseur cramoisis.
 
 ## Tests
 
@@ -188,6 +188,8 @@ YouTube change régulièrement ses clients. Si `fastResolutionTiming` échoue :
 
 Accès : Bibliothèque → **Importer**. Étapes : coller → analyse → recherche sur YouTube Music (progression en direct, 4 recherches en parallèle) → aperçu (cases à décocher, ✓ / ? / ×) → création d'une playlist locale.
 
+Dans l'aperçu, le bouton à droite de chaque ligne (loupe pour « ? » et « × », flèches pour « ✓ ») ouvre une feuille listant les candidats YouTube Music classés par score (`PlaylistImporter.candidates`), avec un champ pour une autre recherche ; le titre choisi passe en « ✓ » et est coché (`ImportViewModel.replace`).
+
 | Source | Méthode | Limites |
 |---|---|---|
 | YouTube / YouTube Music | lien avec `list=` → `playlist(id:)` existant, pas de recherche nécessaire | playlists publiques ou non répertoriées |
@@ -206,7 +208,8 @@ Projets consultés pour la méthode (aucun code copié, aucune dépendance ajout
 - [x] Démarrage rapide (HLS VISIONOS) + indicateurs de chargement
 - [x] Import de playlists (YouTube, Spotify, Deezer, Apple Music, SoundCloud, texte/CSV), sans limite de 100 titres
 - [ ] Finir le style terminal : `FullPlayerView` (grand lecteur), `QueueView`, `FavoritesView`, `HistoryView`, `LocalPlaylistView`, `SettingsView`, `CollectionDetailView`
-- [ ] Import : remplacer manuellement une correspondance « ? » (l'API `ImportViewModel.replace` existe, pas l'UI) ; ajout à une playlist existante
+- [x] Import : remplacer manuellement une correspondance « ? »
+- [ ] Import : ajout à une playlist existante
 - [ ] Mettre en cache les flux HLS déjà lus (lecture hors ligne courte)
 - [ ] Personnalisation : approche à redéfinir (thèmes complets ? accueil réorganisable ?)
 - [ ] Pages artiste
@@ -215,7 +218,7 @@ Projets consultés pour la méthode (aucun code copié, aucune dépendance ajout
 ## À faire (idées d'amélioration)
 
 Import de playlists
-- [ ] 1. Remplacer une correspondance « ? » depuis l'aperçu (choix parmi les candidats YouTube Music)
+- [x] 1. Remplacer une correspondance « ? » depuis l'aperçu (choix parmi les candidats YouTube Music)
 - [ ] 2. Ajouter un import à une playlist existante
 - [ ] 3. Cache des correspondances « titre + artiste → id YouTube » (réimport instantané)
 - [ ] 4. Import en arrière-plan avec notification à la fin
