@@ -30,7 +30,7 @@ struct SkinPicker: View {
      }
      VStack(alignment: .leading, spacing: 2) {
   Text(skin.title)
-      .font(.system(.headline, design: skin.fontDesign).weight(skin.headingWeight).width(skin.fontWidth))
+      .font(.system(.headline, design: skin.fontDesign).weight(skin.headingWeight).width(skin.headingWidth))
       .textCase(skin.uppercasesHeadings ? .uppercase : nil)
       .foregroundStyle(.primary)
          Text(skin.tagline)

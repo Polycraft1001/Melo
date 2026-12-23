@@ -10,8 +10,8 @@ struct ThemeBackground: View {
             case .poster: halftone
      case .arcade: grid
      case .aurora: lights
-        case .hardtekk: SteelBackdrop()
-        case .whitegirl: GlitterBackdrop()
+        case .hardtekk: MarbleBackdrop()
+        case .whitegirl: PopStarBackdrop()
         case .disco: DanceFloorBackdrop()
         case .lofi: RainBackdrop()
      }
@@ -126,8 +126,8 @@ struct ThemeEmblem: View {
   Circle().fill(.white.opacity(0.35)).frame(width: size * 0.4, height: size * 0.4)
       .blur(radius: size * 0.1)
       .offset(x: -size * 0.12, y: -size * 0.14)
-        case .hardtekk: SpeakerEmblem(colors: colors, size: size)
-        case .whitegirl: HeartEmblem(colors: colors, size: size)
+        case .hardtekk: MonumentEmblem(size: size)
+        case .whitegirl: BowEmblem(size: size)
         case .disco: MirrorBallEmblem(colors: colors, size: size)
         case .lofi: CassetteEmblem(colors: colors, size: size)
      }

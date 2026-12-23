@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Rotates its content while `isRunning`, and keeps the angle when it stops.
-private struct Spinning<Content: View>: View {
+struct Spinning<Content: View>: View {
     let isRunning: Bool
     var degreesPerSecond = 60.0
     @ViewBuilder let content: Content
@@ -27,114 +27,6 @@ private struct Spinning<Content: View>: View {
     private func angle(at date: Date) -> Double {
  let elapsed = startedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0
         return (baseAngle + elapsed * degreesPerSecond).truncatingRemainder(dividingBy: 360)
-    }
-}
-
-/// Hardtekk: cover bolted on a steel speaker, pulsing at a fixed 150 BPM (not the tempo of the track).
-struct HardtekkSpeaker: View {
-    let url: URL?
-    let size: CGFloat
-    let isPlaying: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let isStill = !isPlaying || reduceMotion
- ZStack {
-     RoundedRectangle(cornerRadius: 6)
-         .fill(LinearGradient(colors: [Color(hex: 0x3A413A), Color(hex: 0x141814)],
-         startPoint: .topLeading, endPoint: .bottomTrailing))
-     HazardStripes()
-         .fill(Palette.accentDeep)
-         .clipShape(RoundedRectangle(cornerRadius: 6).inset(by: 5).stroke(lineWidth: 10))
-     bolts
-     TimelineView(.animation(minimumInterval: 1 / 30, paused: isStill)) { context in
-         cone.scaleEffect(isStill ? 1 : Self.kick(at: context.date))
-     }
-        }
-        .frame(width: size, height: size)
-        .shadow(color: .black.opacity(0.45), radius: 14, y: 8)
-    }
-
-    private var cone: some View {
- ZStack {
-     Circle().fill(Color(hex: 0x0B0D0B))
-     Circle().strokeBorder(Color(hex: 0x5A645A), lineWidth: size * 0.02)
-     ArtworkView(url: url, size: size * 0.64, cornerStyle: .circle)
-     Circle().strokeBorder(Palette.accentDeep, lineWidth: 3).frame(width: size * 0.65, height: size * 0.65)
-        }
- .frame(width: size * 0.78, height: size * 0.78)
-    }
-
-    private var bolts: some View {
-        ForEach(0..<4, id: \.self) { index in
-     Circle()
-         .fill(Color(hex: 0x98A298))
-  .overlay(Rectangle().fill(.black.opacity(0.6)).frame(width: size * 0.03, height: 2)
-      .rotationEffect(.degrees(Double(index) * 40 + 15)))
-  .frame(width: size * 0.045, height: size * 0.045)
-         .offset(x: size * (index.isMultiple(of: 2) ? -0.4 : 0.4), y: size * (index < 2 ? -0.4 : 0.4))
-        }
-    }
-
-    /// Quick attack, then decay, like a kick drum.
-    private static func kick(at date: Date) -> CGFloat {
- let beat = (date.timeIntervalSinceReferenceDate * 150 / 60).truncatingRemainder(dividingBy: 1)
- return 1 + 0.035 * pow(1 - beat, 3)
-    }
-}
-
-/// Diagonal warning stripes.
-struct HazardStripes: Shape {
-    var width: CGFloat = 14
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        for x in stride(from: rect.minX - rect.height, to: rect.maxX, by: width * 2) {
-     path.move(to: CGPoint(x: x, y: rect.maxY))
-     path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            path.addLine(to: CGPoint(x: x + rect.height + width, y: rect.minY))
-     path.addLine(to: CGPoint(x: x + width, y: rect.maxY))
-     path.closeSubpath()
- }
-        return path
-    }
-}
-
-/// White Girl Music: instant photo with hearts and sparkles.
-struct PolaroidStage: View {
-    let url: URL?
-    let size: CGFloat
-    let isPlaying: Bool
-
-    var body: some View {
-        VStack(spacing: 0) {
-     ArtworkView(url: url, size: size * 0.7, cornerStyle: .square)
-         .padding(size * 0.04)
-     Image(systemName: "heart.fill")
-         .font(.system(size: size * 0.06))
-  .foregroundStyle(Color(hex: 0xFF5C9E))
-  .padding(.bottom, size * 0.04)
-        }
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color(hex: 0xFFFBFC)))
-        .shadow(color: Palette.accentDeep.opacity(0.5), radius: 18, y: 8)
- .overlay(alignment: .topTrailing) {
-     sticker("sparkles", size: 0.15, color: Palette.second).offset(x: size * 0.07, y: -size * 0.05)
- }
-        .overlay(alignment: .bottomLeading) {
-     sticker("heart.fill", size: 0.13, color: Palette.accentDeep)
-         .rotationEffect(.degrees(-18))
-  .offset(x: -size * 0.06, y: size * 0.02)
-        }
- .rotationEffect(.degrees(isPlaying ? 3 : -2))
-        .scaleEffect(isPlaying ? 1 : 0.95)
-    }
-
-    private func sticker(_ name: String, size ratio: CGFloat, color: Color) -> some View {
-        Image(systemName: name)
-            .font(.system(size: size * ratio, weight: .bold))
-            .foregroundStyle(color)
-     .shadow(color: .white, radius: 2)
     }
 }
 
@@ -237,29 +129,43 @@ struct CassetteStage: View {
 enum ScrubberArt {
     private static var idle: GraphicsContext.Shading { .color(.primary.opacity(0.25)) }
 
-    /// Kick drum waveform: tall attack, then decay.
-    static func kicks(in context: GraphicsContext, size: CGSize, progress: Double, isDragging: Bool) {
- let step: CGFloat = 5
-        let count = max(Int(size.width / step), 1)
- let full = size.height * (isDragging ? 0.95 : 0.75)
-        for index in 0..<count {
-     let decay = 1 - CGFloat(index % 8) / 8
-     let height = max(4, full * decay * decay)
-     let bar = CGRect(x: CGFloat(index) * step, y: (size.height - height) / 2, width: 3, height: height)
-     let isOn = Double(index) / Double(count) < progress
-            context.fill(Path(bar), with: isOn ? .style(.tint) : idle)
+    /// Printed dots shaped like a sound wave.
+    static func halftone(in context: GraphicsContext, size: CGSize, progress: Double, isDragging: Bool) {
+        let step: CGFloat = 6
+ let columns = max(Int(size.width / step), 1)
+        let force: CGFloat = isDragging ? 1.25 : 1
+ for column in 0..<columns {
+     let beat = 1 - CGFloat(column % 9) / 9
+     let isOn = Double(column) / Double(columns) < progress
+     var dots = Path()
+     for row in -3...3 {
+         let diameter = min(step, step * force * (0.35 + beat - CGFloat(abs(row)) * 0.28))
+  guard diameter > 0.8 else { continue }
+  dots.addEllipse(in: CGRect(x: (CGFloat(column) + 0.5) * step - diameter / 2,
+        y: size.height / 2 + CGFloat(row) * step - diameter / 2,
+        width: diameter, height: diameter))
+     }
+            context.fill(dots, with: isOn ? .style(.tint) : idle)
         }
     }
 
-    /// Ribbon with a heart as its knob.
-    static func heart(in context: GraphicsContext, size: CGSize, progress: Double, isDragging: Bool) {
-        let y = size.height / 2
- let side: CGFloat = isDragging ? 32 : 24
- let x = min(max(size.width * progress, side / 2), max(size.width - side / 2, side / 2))
- context.fill(Path(roundedRect: CGRect(x: 0, y: y - 3, width: size.width, height: 6), cornerRadius: 3), with: idle)
-        context.fill(Path(roundedRect: CGRect(x: 0, y: y - 3, width: x, height: 6), cornerRadius: 3), with: .style(.tint))
-        let box = CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side)
-        context.fill(HeartShape().path(in: box), with: .style(.tint))
+    /// Lip gloss tube filling up, with its cap as the knob.
+    static func gloss(in context: GraphicsContext, size: CGSize, progress: Double, isDragging: Bool) {
+        let height: CGFloat = isDragging ? 20 : 15
+        let cap = CGSize(width: 22, height: height + 9)
+ let y = size.height / 2
+        let x = min(max(size.width * progress, cap.width / 2), max(size.width - cap.width / 2, cap.width / 2))
+        let tube = CGRect(x: 0, y: y - height / 2, width: size.width, height: height)
+ context.fill(Path(roundedRect: tube, cornerRadius: height / 2), with: idle)
+        context.fill(Path(roundedRect: CGRect(x: 0, y: tube.minY, width: x, height: height), cornerRadius: height / 2),
+       with: .style(.tint))
+        let shine = CGRect(x: 7, y: tube.minY + 3, width: max(0, x - 24), height: 2.5)
+        context.fill(Path(roundedRect: shine, cornerRadius: 1.2), with: .color(.white.opacity(0.65)))
+ let knob = CGRect(x: x - cap.width / 2, y: y - cap.height / 2, width: cap.width, height: cap.height)
+        context.fill(Path(roundedRect: knob, cornerRadius: 6), with: .linearGradient(
+     Gradient(colors: [.white, Color(hex: 0xD9CDE6), .white]),
+            startPoint: CGPoint(x: knob.minX, y: y), endPoint: CGPoint(x: knob.maxX, y: y)))
+        context.stroke(Path(roundedRect: knob, cornerRadius: 6), with: .style(.tint), lineWidth: 1.5)
     }
 
     /// Row of dance floor lights.

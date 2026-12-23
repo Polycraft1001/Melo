@@ -74,7 +74,7 @@ xcodebuild test -project Melo.xcodeproj -scheme Melo \
 | `StartupTimingTests` | *(réseau)* résolution rapide, démarrage AVPlayer + seek, comparaison YouTubeKit |
 | `LiveImportTests` | *(réseau)* album Spotify réel lu et retrouvé sur YouTube Music, playlist Deezer réelle |
 
-État au 23 décembre 2026 (version 0.5.0, simulateur iPhone 18 Pro) : les 161 tests passent, tests réseau désactivés.
+État au 23 décembre 2026 (version 0.5.1, simulateur iPhone 18 Pro) : les 163 tests passent, tests réseau désactivés.
 
 ## Architecture
 
@@ -117,8 +117,8 @@ Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les
 | Affiche | papier, encre, condensé | pochette inclinée, ombre pleine | barre encrée |
 | Arcade | néons, coins coupés, monospace | écran à lignes de balayage | segments LED |
 | Aurore | verre, halos, police fine | pochette et halo coloré | onde |
-| Hardtekk | acier, vert acide, police large | enceinte qui pulse (150 BPM fixe, pas le tempo du titre) | forme d'onde de kicks |
-| White Girl Music | rose, paillettes, police arrondie | photo instantanée et stickers | ruban et cœur |
+| Hardtekk | marbre noir et blanc, rouge, police très étroite | pochette en noir et blanc devant un mot du titre géant (`ThemeHardtekk.swift`) | onde en points d'imprimerie |
+| White Girl Music | pop des années 2000, rose vif, police arrondie | CD irisé, strass et nœud (`ThemeWhiteGirl.swift`) | tube de gloss |
 | Disco | prune, or, serif | anneau de facettes qui tourne | lumières de piste |
 | Lo-fi | vert sauge, pluie, monospace | cassette et ses bobines | bande magnétique |
 

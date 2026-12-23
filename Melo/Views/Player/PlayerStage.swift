@@ -27,8 +27,8 @@ struct PlayerStage: View {
        .opacity(player.isPlaying ? 0.9 : 0.3)
       }
       .scaleEffect(player.isPlaying ? 1 : 0.92)
-        case .hardtekk: HardtekkSpeaker(url: url, size: size * 0.92, isPlaying: player.isPlaying)
-        case .whitegirl: PolaroidStage(url: url, size: size, isPlaying: player.isPlaying)
+        case .hardtekk: MonumentStage(track: player.track, size: size * 0.96, isPlaying: player.isPlaying)
+        case .whitegirl: PopStarStage(url: url, size: size, isPlaying: player.isPlaying)
         case .disco: MirrorBallStage(url: url, size: size, isPlaying: player.isPlaying)
         case .lofi: CassetteStage(url: url, size: size, isPlaying: player.isPlaying,
          progress: min(max(player.progress, 0), 1))
@@ -140,8 +140,8 @@ struct ThemeScrubber: View {
   case .poster: drawInkBar(in: context, size: size, progress: progress)
          case .arcade: drawMeter(in: context, size: size, progress: progress)
   case .aurora: drawWave(in: context, size: size, progress: progress)
-        case .hardtekk: ScrubberArt.kicks(in: context, size: size, progress: progress, isDragging: isDragging)
-        case .whitegirl: ScrubberArt.heart(in: context, size: size, progress: progress, isDragging: isDragging)
+        case .hardtekk: ScrubberArt.halftone(in: context, size: size, progress: progress, isDragging: isDragging)
+        case .whitegirl: ScrubberArt.gloss(in: context, size: size, progress: progress, isDragging: isDragging)
         case .disco: ScrubberArt.lights(in: context, size: size, progress: progress, isDragging: isDragging)
         case .lofi: ScrubberArt.tape(in: context, size: size, progress: progress, isDragging: isDragging)
   }

@@ -14,8 +14,8 @@ enum WidgetSkin: String {
         case .poster: Color(red: 20 / 255, green: 20 / 255, blue: 20 / 255)
         case .arcade: Color(red: 8 / 255, green: 6 / 255, blue: 26 / 255)
  case .aurora: Color(red: 10 / 255, green: 18 / 255, blue: 36 / 255)
-        case .hardtekk: Color(red: 11 / 255, green: 13 / 255, blue: 11 / 255)
-        case .whitegirl: Color(red: 36 / 255, green: 16 / 255, blue: 27 / 255)
+        case .hardtekk: Color(red: 10 / 255, green: 10 / 255, blue: 10 / 255)
+        case .whitegirl: Color(red: 38 / 255, green: 6 / 255, blue: 26 / 255)
         case .disco: Color(red: 23 / 255, green: 10 / 255, blue: 36 / 255)
         case .lofi: Color(red: 26 / 255, green: 33 / 255, blue: 30 / 255)
  }
@@ -28,8 +28,8 @@ enum WidgetSkin: String {
         case .poster: Color(red: 38 / 255, green: 36 / 255, blue: 34 / 255)
         case .arcade: Color(red: 52 / 255, green: 20 / 255, blue: 92 / 255)
         case .aurora: Color(red: 28 / 255, green: 74 / 255, blue: 98 / 255)
-        case .hardtekk: Color(red: 47 / 255, green: 58 / 255, blue: 42 / 255)
-        case .whitegirl: Color(red: 122 / 255, green: 47 / 255, blue: 85 / 255)
+        case .hardtekk: Color(red: 60 / 255, green: 60 / 255, blue: 60 / 255)
+        case .whitegirl: Color(red: 160 / 255, green: 18 / 255, blue: 95 / 255)
         case .disco: Color(red: 84 / 255, green: 36 / 255, blue: 122 / 255)
         case .lofi: Color(red: 59 / 255, green: 81 / 255, blue: 70 / 255)
         }
@@ -41,8 +41,8 @@ enum WidgetSkin: String {
         case .poster: Color(red: 1, green: 106 / 255, blue: 85 / 255)
         case .arcade: Color(red: 1, green: 92 / 255, blue: 200 / 255)
         case .aurora: Color(red: 143 / 255, green: 240 / 255, blue: 208 / 255)
-        case .hardtekk: Color(red: 182 / 255, green: 255 / 255, blue: 26 / 255)
-        case .whitegirl: Color(red: 255 / 255, green: 156 / 255, blue: 198 / 255)
+        case .hardtekk: Color(red: 255 / 255, green: 69 / 255, blue: 69 / 255)
+        case .whitegirl: Color(red: 255 / 255, green: 124 / 255, blue: 196 / 255)
         case .disco: Color(red: 255 / 255, green: 209 / 255, blue: 102 / 255)
         case .lofi: Color(red: 169 / 255, green: 214 / 255, blue: 180 / 255)
  }
@@ -56,7 +56,7 @@ enum WidgetSkin: String {
         case .poster: .system(size: size, weight: weight).width(.condensed)
         case .arcade: .system(size: size * 0.92, weight: weight, design: .monospaced)
         case .aurora: .system(size: size, weight: weight, design: .rounded)
-        case .hardtekk: .system(size: size * 0.92, weight: weight).width(.expanded)
+        case .hardtekk: .system(size: size, weight: weight).width(.condensed)
         case .whitegirl: .system(size: size, weight: weight, design: .rounded)
         case .disco: .system(size: size, weight: weight, design: .serif)
         case .lofi: .system(size: size * 0.92, weight: weight, design: .monospaced)
@@ -82,7 +82,7 @@ enum WidgetSkin: String {
         case .poster: AnyShape(Rectangle())
         case .arcade: AnyShape(CutCorners(cut: side * 0.14))
  case .aurora: AnyShape(RoundedRectangle(cornerRadius: side * 0.24, style: .continuous))
-        case .hardtekk: AnyShape(RoundedRectangle(cornerRadius: side * 0.03, style: .continuous))
+        case .hardtekk: AnyShape(RoundedRectangle(cornerRadius: 0, style: .continuous))
         case .whitegirl: AnyShape(RoundedRectangle(cornerRadius: side * 0.2, style: .continuous))
         case .disco: AnyShape(RoundedRectangle(cornerRadius: side * 0.14, style: .continuous))
         case .lofi: AnyShape(RoundedRectangle(cornerRadius: side * 0.09, style: .continuous))
@@ -94,7 +94,7 @@ enum WidgetSkin: String {
         case .vinyl, .aurora: AnyShape(Circle())
  case .poster: AnyShape(Rectangle())
         case .arcade: AnyShape(CutCorners(cut: 8))
-        case .hardtekk: AnyShape(RoundedRectangle(cornerRadius: 3))
+        case .hardtekk: AnyShape(Rectangle())
         case .whitegirl: AnyShape(Circle())
         case .disco: AnyShape(Circle())
         case .lofi: AnyShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -176,25 +176,33 @@ struct WidgetBackdrop: View {
   startRadius: 0, endRadius: size.width * 0.55))
      }
  case .hardtekk:
-     // Warning stripes along the top.
-     let band: CGFloat = 12
-     for x in stride(from: -band, to: size.width, by: 20) {
-         var stripe = Path()
-         stripe.move(to: CGPoint(x: x, y: band))
-         stripe.addLine(to: CGPoint(x: x + band, y: 0))
-  stripe.addLine(to: CGPoint(x: x + band + 10, y: 0))
-         stripe.addLine(to: CGPoint(x: x + 10, y: band))
-  stripe.closeSubpath()
-         context.fill(stripe, with: .color(skin.accent.opacity(0.32)))
+     // Tall grey letters, then a burst of printed light.
+     let word = context.resolve(Text(verbatim: "HARDTEKK")
+         .font(.system(size: 100, weight: .black).width(.compressed)).foregroundStyle(.white.opacity(0.09)))
+     let measured = word.measure(in: CGSize(width: 10_000, height: 1_000))
+     var letters = context
+     letters.scaleBy(x: size.width / measured.width, y: size.height / (measured.height * 0.6))
+     letters.draw(word, at: CGPoint(x: 0, y: -measured.height * 0.2), anchor: .topLeading)
+     for row in -6...6 {
+         for column in -6...6 {
+      let dot = 7 * max(0, 1 - hypot(Double(row), Double(column)) / 6.5)
+      let spot = CGRect(x: size.width * 0.88 + Double(column) * 6 - dot / 2,
+   y: size.height * 0.2 + Double(row) * 6 - dot / 2, width: dot, height: dot)
+      context.fill(Path(ellipseIn: spot), with: .color(.white.opacity(0.3)))
+         }
      }
  case .whitegirl:
-     // Scattered glitter.
-     for index in 0..<22 {
+     // Rainbow edge of a CD, then sparkles.
+     for (index, color) in [Color.white, skin.accent, .purple, .cyan].enumerated() {
+         let radius = size.height * (0.42 + Double(index) * 0.07)
+         let ring = CGRect(x: size.width - radius, y: -radius, width: radius * 2, height: radius * 2)
+  context.stroke(Path(ellipseIn: ring), with: .color(color.opacity(0.22)), lineWidth: size.height * 0.05)
+            }
+     for index in 0..<18 {
          let x = CGFloat((index * 73) % 101) / 100 * size.width
-  let y = CGFloat((index * 47) % 97) / 96 * size.height
+         let y = CGFloat((index * 47) % 97) / 96 * size.height
   let side = CGFloat(2 + index % 4)
-         context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: side, height: side)),
-        with: .color((index.isMultiple(of: 3) ? .white : skin.accent).opacity(0.3)))
+  context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: side, height: side)), with: .color(.white.opacity(0.4)))
      }
         case .disco:
      // Reflections spreading from the mirror ball.
@@ -275,7 +283,11 @@ struct HeroCover: View {
  case .arcade, .aurora:
      WidgetCover(id: id, side: side, skin: skin)
          .shadow(color: skin.accent.opacity(0.45), radius: 9)
- case .hardtekk, .lofi:
+ case .hardtekk:
+     WidgetCover(id: id, side: side, skin: skin)
+  .grayscale(1)
+         .contrast(1.2)
+        case .lofi:
      WidgetCover(id: id, side: side, skin: skin)
          .overlay { skin.shape(side: side).stroke(skin.accent, lineWidth: 2) }
  case .whitegirl, .disco:

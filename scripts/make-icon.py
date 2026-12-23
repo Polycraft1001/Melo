@@ -133,29 +133,26 @@ def arcade():
 
 
 def hardtekk():
-    """Steel speaker with acid green warning stripes."""
-    image = gradient((58, 65, 58), (14, 17, 14))
+    """Marble column in front of giant grey letters, red credits, halftone light."""
+    image = gradient((20, 20, 20), (4, 4, 4))
     draw = ImageDraw.Draw(image)
-    for x in range(-2, 14):
-        left = x * 0.12
-        for top in (0, 0.88):
-            points = [(left, top + 0.12), (left + 0.12, top), (left + 0.18, top), (left + 0.06, top + 0.12)]
-            draw.polygon([(px * S, py * S) for px, py in points], fill=(182, 255, 26))
-    circle(draw, 0.5, 0.5, 0.35, fill=(9, 11, 9), outline=(120, 132, 120), width=int(0.02 * S))
-    circle(draw, 0.5, 0.5, 0.285, outline=(48, 56, 48), width=int(0.02 * S))
-    circle(draw, 0.5, 0.5, 0.21, fill=(182, 255, 26))
-    play(draw, 0.5, 0.5, 0.2, (13, 20, 0))
-    return image
-
-
-def heart(draw, x, y, size, color):
-    points = []
-    for step in range(200):
-        t = 2 * math.pi * step / 200
-        px = 16 * math.sin(t) ** 3
-        py = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
-        points.append(((x + px * size / 32) * S, (y - (py + 2.5) * size / 32) * S))
-    draw.polygon(points, fill=color)
+    box = lambda a, b, c, d: [a * S, b * S, c * S, d * S]
+    grey, red = (122, 122, 122), (224, 32, 42)
+    for area in ((0.07, 0.12, 0.2, 0.9), (0.33, 0.12, 0.46, 0.9), (0.2, 0.45, 0.33, 0.57), (0.52, 0.12, 0.93, 0.24), (0.66, 0.12, 0.79, 0.9)): draw.rectangle(box(*area), fill=grey)
+    for area in ((0.07, 0.05, 0.3, 0.075), (0.7, 0.05, 0.93, 0.075)): draw.rectangle(box(*area), fill=red)
+    # Marble: light from the left, one slice at a time.
+    shade = lambda t: (int(246 - 206 * t ** 0.8),) * 3
+    slices = lambda a, b, c, d: [draw.rectangle(box(a + (c - a) * i / 80, b, a + (c - a) * (i + 1) / 80, d), fill=shade(i / 80)) for i in range(80)]
+    draw.rectangle(box(0.24, 0.28, 0.76, 1), fill=(6, 6, 6))
+    slices(0.25, 0.29, 0.75, 0.37)
+    slices(0.29, 0.385, 0.71, 0.43)
+    for index in range(5): slices(0.33 + index * 0.07, 0.445, 0.385 + index * 0.07, 1)
+    dots = [(row, column, 0.021 * (1 - math.hypot(row, column) / 9)) for row in range(-9, 10) for column in range(-9, 10) if math.hypot(row, column) < 8.6]
+    for row, column, radius in dots: circle(draw, 0.77 + column * 0.021, 0.7 + row * 0.021, radius * 0.75, fill=(255, 255, 255))
+    circle(draw, 0.5, 0.64, 0.15, fill=red)
+    play(draw, 0.5, 0.64, 0.15, (255, 255, 255))
+    noise = Image.effect_noise((S // 2, S // 2), 26).resize((S, S)).convert("RGB")
+    return Image.blend(image, ImageChops.overlay(image, noise), 0.6)
 
 
 def sparkle(draw, x, y, size, color):
@@ -167,16 +164,36 @@ def sparkle(draw, x, y, size, color):
     draw.polygon(points, fill=color)
 
 
+def curve(a, b, c, d):
+    """Points of a cubic Bezier curve."""
+    steps = [i / 40 for i in range(41)]
+    return [tuple((1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * q + 3 * (1 - t) * t * t * r + t ** 3 * s for p, q, r, s in zip(a, b, c, d)) for t in steps]
+
+
+def bow(draw, x, y, width, color, edge):
+    """Same outline as `BowShape` in the app; (x, y) is the knot."""
+    loop = curve((0.5, 0.42), (0.62, 0), (1, 0), (0.98, 0.36)) + curve((0.98, 0.36), (0.98, 0.72), (0.64, 0.7), (0.5, 0.42))
+    tail = curve((0.5, 0.42), (0.62, 0.6), (0.7, 0.8), (0.82, 1)) + [(0.68, 0.92), (0.6, 1)] + curve((0.6, 1), (0.57, 0.8), (0.53, 0.6), (0.5, 0.42))
+    place = lambda points, side: [((x + side * (px - 0.5) * width) * S, (y + (py - 0.42) * width * 0.78) * S) for px, py in points]
+    shapes = [place(points, side) for points in (tail, loop) for side in (1, -1)]
+    for shape in shapes: draw.polygon(shape, fill=color); draw.line(shape + shape[:1], fill=edge, width=int(0.009 * S), joint="curve")
+    draw.ellipse([(x - width * 0.085) * S, (y - width * 0.1) * S, (x + width * 0.085) * S, (y + width * 0.1) * S], fill=(196, 0, 100), outline=edge, width=int(0.009 * S))
+
+
 def whitegirl():
-    """Glossy pink heart with sparkles."""
-    image = gradient((255, 226, 237), (255, 158, 199))
+    """Shiny CD with a satin bow on hot pink."""
+    image = gradient((255, 92, 180), (214, 0, 116))
     draw = ImageDraw.Draw(image)
-    heart(draw, 0.5, 0.53, 0.76, (255, 255, 255))
-    heart(draw, 0.5, 0.53, 0.68, (240, 72, 143))
-    play(draw, 0.5, 0.52, 0.22, (255, 255, 255))
-    sparkle(draw, 0.82, 0.2, 0.12, (255, 255, 255))
-    sparkle(draw, 0.17, 0.82, 0.08, (255, 255, 255))
-    sparkle(draw, 0.16, 0.2, 0.055, (201, 140, 84))
+    tones = [(255, 193, 227), (227, 232, 255), (197, 255, 241), (255, 247, 194), (255, 159, 212), (217, 199, 255), (255, 255, 255)]
+    mix = lambda t: tuple(int(p + (q - p) * (t % 1)) for p, q in zip(tones[int(t) % 7], tones[(int(t) + 1) % 7]))
+    circle(draw, 0.5, 0.56, 0.375, fill=(255, 255, 255))
+    area = [(0.5 - 0.36) * S, (0.56 - 0.36) * S, (0.5 + 0.36) * S, (0.56 + 0.36) * S]
+    for step in range(360): draw.pieslice(area, step, step + 1.5, fill=mix(step * 7 / 360))
+    circle(draw, 0.5, 0.56, 0.29, outline=(255, 255, 255), width=int(0.005 * S))
+    circle(draw, 0.5, 0.56, 0.15, fill=(240, 20, 140), outline=(255, 255, 255), width=int(0.014 * S))
+    play(draw, 0.5, 0.56, 0.14, (255, 255, 255))
+    bow(draw, 0.5, 0.22, 0.52, (255, 128, 200), (255, 255, 255))
+    for x, y, size in ((0.86, 0.3, 0.08), (0.13, 0.36, 0.055), (0.83, 0.86, 0.1)): sparkle(draw, x, y, size, (255, 255, 255))
     return image
 
 

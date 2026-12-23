@@ -24,7 +24,7 @@ enum Theme {
         case .aurora:
      return UIFont.systemFont(ofSize: size, weight: size > 20 ? .light : .medium)
         case .hardtekk:
-     return UIFont.systemFont(ofSize: size * 0.85, weight: .black, width: .expanded)
+     return UIFont.systemFont(ofSize: size * 1.1, weight: .black, width: .compressed)
         case .whitegirl:
      let font = UIFont.systemFont(ofSize: size, weight: .bold)
      return font.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? font
@@ -123,7 +123,7 @@ extension View {
     /// Heading in the typeface and weight of the theme.
     func meloHeading(_ style: Font.TextStyle = .headline) -> some View {
         self
-     .font(.melo(style, weight: Theme.skin.headingWeight))
+     .font(.melo(style, weight: Theme.skin.headingWeight).width(Theme.skin.headingWidth))
      .textCase(Theme.skin.uppercasesHeadings ? .uppercase : nil)
     }
 
@@ -161,7 +161,7 @@ struct ThemeMark: Shape {
         case .aurora:
      return Path(roundedRect: rect, cornerRadius: min(rect.width, rect.height) / 2)
         case .hardtekk:
-     return HazardStripes(width: max(rect.width / 3, 1)).path(in: rect)
+     return Path(rect.insetBy(dx: rect.width * 0.25, dy: 0))
         case .whitegirl:
      let side = max(rect.width, min(rect.height, 10))
      return HeartShape().path(in: CGRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side))

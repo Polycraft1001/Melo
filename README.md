@@ -29,8 +29,8 @@ Chaque thème change les couleurs, les formes, la police, le fond, le grand lect
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewPoster.imageset/IconPreviewPoster.png" width="56" alt=""> | **Affiche** | encre et papier | pochette inclinée, ombre pleine | barre encrée |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewArcade.imageset/IconPreviewArcade.png" width="56" alt=""> | **Arcade** | néons et pixels | écran à lignes de balayage | segments LED |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewAurora.imageset/IconPreviewAurora.png" width="56" alt=""> | **Aurore** | verre et lumière | pochette et halo coloré | onde |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewHardtekk.imageset/IconPreviewHardtekk.png" width="56" alt=""> | **Hardtekk** | acier, vert acide, bandes de chantier | enceinte qui pulse | forme d'onde de kicks |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewWhitegirl.imageset/IconPreviewWhitegirl.png" width="56" alt=""> | **White Girl Music** | rose, paillettes et iced latte | photo instantanée et stickers | ruban et cœur |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewHardtekk.imageset/IconPreviewHardtekk.png" width="56" alt=""> | **Hardtekk** | marbre noir et blanc, lettres géantes, touches de rouge | pochette en noir et blanc devant le titre géant | onde en points d'imprimerie |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewWhitegirl.imageset/IconPreviewWhitegirl.png" width="56" alt=""> | **White Girl Music** | pop star des années 2000, rose vif et strass | CD irisé qui tourne, cadre en strass et nœud | tube de gloss |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewDisco.imageset/IconPreviewDisco.png" width="56" alt=""> | **Disco** | nuit prune et or | boule à facettes qui tourne | lumières de piste |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewLofi.imageset/IconPreviewLofi.png" width="56" alt=""> | **Lo-fi** | soir de pluie, vert sauge | cassette et ses bobines | bande magnétique |
 

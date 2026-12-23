@@ -52,6 +52,24 @@ struct ThemeTests {
         }
     }
 
+    @Test func giantWordIsReadable() {
+        #expect(GiantWord.headline(title: "Le Temps", artist: "X") == "TEMPS")
+        #expect(GiantWord.headline(title: "Montagem Xonada", artist: "X") == "MONTAGEM")
+        #expect(GiantWord.headline(title: "???", artist: "") == "HARDTEKK")
+    }
+
+    /// The two illustrated players must draw something, with and without a track.
+    @Test func illustratedStagesRender() {
+ let environment = AppEnvironment.preview()
+        let track = PreviewData.tracks.first
+ for view in [AnyView(MonumentStage(track: track, size: 300, isPlaying: true)),
+       AnyView(MonumentStage(track: nil, size: 300, isPlaying: false)),
+       AnyView(PopStarStage(url: track?.artworkURL, size: 300, isPlaying: true)),
+       AnyView(PopStarStage(url: nil, size: 300, isPlaying: false))] {
+     #expect(ImageRenderer(content: view.meloEnvironment(environment)).uiImage?.size.width == 300)
+        }
+    }
+
     /// Every theme needs its own icon, with a preview in the asset catalog.
     @Test(arguments: AppSkin.allCases) func themeHasItsIcon(skin: AppSkin) {
         let choice = AppIconChoice(skin: skin)

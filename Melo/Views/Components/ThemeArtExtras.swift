@@ -1,50 +1,6 @@
 import SwiftUI
 
-// Backgrounds and emblems of the Hardtekk, White Girl Music, Disco and Lo-fi themes.
-
-/// Hardtekk: steel mesh under a strip of warning stripes.
-struct SteelBackdrop: View {
-    var body: some View {
- let line = Palette.textSecondary, stripe = Palette.accentDeep
-        ZStack(alignment: .topTrailing) {
-     Canvas { context, size in
-  var mesh = Path()
-  for x in stride(from: -size.height, to: size.width, by: 22) {
-      mesh.move(to: CGPoint(x: x, y: 0))
-      mesh.addLine(to: CGPoint(x: x + size.height, y: size.height))
-      mesh.move(to: CGPoint(x: x + size.height, y: 0))
-      mesh.addLine(to: CGPoint(x: x, y: size.height))
-  }
-         context.stroke(mesh, with: .color(line.opacity(0.07)), lineWidth: 1)
-     }
-     HazardStripes(width: 18).fill(stripe.opacity(0.22)).frame(height: 54).clipped()
-        }
-    }
-}
-
-/// White Girl Music: soft pink light with scattered hearts and sparkles.
-struct GlitterBackdrop: View {
-    var body: some View {
-        let pink = Palette.accentDeep, latte = Palette.second
-        ZStack {
-     LinearGradient(colors: [pink.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
-     Canvas { context, size in
-         for index in 0..<34 {
-      // Fixed scatter: the pattern never jumps between two redraws.
-      let x = CGFloat((index * 73) % 101) / 100 * size.width
-      let y = CGFloat((index * 47) % 97) / 96 * size.height
-      let side = CGFloat(6 + (index * 5) % 11)
-      let box = CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side)
-      if index.isMultiple(of: 3) {
-   context.fill(HeartShape().path(in: box), with: .color(pink.opacity(0.3)))
-      } else {
-          context.fill(SparkleShape().path(in: box), with: .color(latte.opacity(0.26)))
-      }
-         }
-     }
-        }
-    }
-}
+// Backgrounds and emblems of the Disco and Lo-fi themes.
 
 /// Four-pointed star.
 struct SparkleShape: Shape {
@@ -108,41 +64,6 @@ struct RainBackdrop: View {
 }
 
 // MARK: - Emblems
-
-struct SpeakerEmblem: View {
-    let colors: ThemeColors
-    let size: CGFloat
-
-    var body: some View {
- ZStack {
-     RoundedRectangle(cornerRadius: size * 0.06).fill(Color(hex: 0x2B312B))
-     RoundedRectangle(cornerRadius: size * 0.06).strokeBorder(colors.fill, lineWidth: size * 0.04)
-     Circle().fill(.black).padding(size * 0.13)
-     Circle().strokeBorder(colors.fill, lineWidth: size * 0.05).padding(size * 0.2)
-     Circle().fill(colors.second).padding(size * 0.37)
- }
-        .frame(width: size * 0.92, height: size * 0.92)
-    }
-}
-
-struct HeartEmblem: View {
-    let colors: ThemeColors
-    let size: CGFloat
-
-    var body: some View {
- ZStack {
-     HeartShape()
-         .fill(LinearGradient(colors: [colors.fill, Color(hex: 0xFF5C9E)], startPoint: .top, endPoint: .bottom))
-         .frame(width: size * 0.82, height: size * 0.78)
-     SparkleShape().fill(.white)
-  .frame(width: size * 0.26, height: size * 0.26)
-  .offset(x: -size * 0.14, y: -size * 0.12)
-     SparkleShape().fill(colors.second)
-         .frame(width: size * 0.3, height: size * 0.3)
-         .offset(x: size * 0.36, y: -size * 0.34)
-        }
-    }
-}
 
 struct MirrorBallEmblem: View {
     let colors: ThemeColors
