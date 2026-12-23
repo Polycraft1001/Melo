@@ -11,7 +11,7 @@ import Observation
 final class PlayerService {
     enum Status: Equatable {
         case idle
- case loading
+        case loading
         case playing
         case paused
         case failed(String)
@@ -43,11 +43,18 @@ final class PlayerService {
 
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?
+    /// Gives stall protection back to AVPlayer a few seconds after a start.
+    @ObservationIgnored private var stallProtectionTask: Task<Void, Never>?
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var itemObservations: [NSKeyValueObservation] = []
     /// With HLS and `automaticallyWaitsToMinimizeStalling == false`, a `play()` sent before
     /// the item is ready is dropped by AVPlayer: it is sent again on `.readyToPlay`.
     @ObservationIgnored private var playWhenReady = false
+    /// What the user last asked for. Tells a load that will start playing from a silent one.
+    @ObservationIgnored private var wantsPlayback = false
+    /// Queue item whose audio is in `player`. Nil while another track is being resolved:
+    /// the player then still holds the previous one, which must not be resumed.
+    @ObservationIgnored private var loadedItemID: UUID?
     @ObservationIgnored private var playerObservations: [NSKeyValueObservation] = []
     @ObservationIgnored private var endObserver: (any NSObjectProtocol)?
     /// Track id for which the stream URL was already refreshed once after an error.
@@ -65,6 +72,10 @@ final class PlayerService {
     /// Seconds before the end of a track at which the next one is prepared.
     static let preloadLead: TimeInterval = 20
 
+    private var isCurrentItemLoaded: Bool {
+        loadedItemID != nil && loadedItemID == queue.currentItem?.id && player.currentItem != nil
+    }
+
     // MARK: - Sleep timer
 
     /// Set by the user from the full player. Observable so the menu shows the remaining time.
@@ -72,16 +83,16 @@ final class PlayerService {
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
 
     func setSleepTimer(_ choice: SleepTimer.Choice?) {
- sleepTask?.cancel()
+        sleepTask?.cancel()
         guard let choice else { sleepTimer = nil; return }
         let timer = SleepTimer(choice: choice, start: .now)
         sleepTimer = timer
         guard let deadline = timer.deadline else { return }   // end of track: handled in trackDidFinish
         sleepTask = Task { [weak self] in
-     try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
-     guard !Task.isCancelled, let self else { return }
-     self.pause()
-     self.sleepTimer = nil
+            try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+            guard !Task.isCancelled, let self else { return }
+            self.pause()
+            self.sleepTimer = nil
         }
     }
     @ObservationIgnored private var historyRecordedFor: UUID?
@@ -92,13 +103,13 @@ final class PlayerService {
     static let historyThreshold: TimeInterval = 10
 
     init(source: any MusicSourceService, settings: PlaybackSettings = PlaybackSettings(defaults: UserDefaults(suiteName: "melo.default")!),
-  imageLoader: ImageLoader = .shared) {
+         imageLoader: ImageLoader = .shared) {
         self.source = source
- self.settings = settings
- self.audioSession = AudioSessionManager()
- self.nowPlaying = NowPlayingManager(imageLoader: imageLoader)
+        self.settings = settings
+        self.audioSession = AudioSessionManager()
+        self.nowPlaying = NowPlayingManager(imageLoader: imageLoader)
         player.automaticallyWaitsToMinimizeStalling = true
- player.actionAtItemEnd = .pause
+        player.actionAtItemEnd = .pause
         configureObservers()
     }
 
@@ -106,9 +117,9 @@ final class PlayerService {
 
     /// Replaces the queue and plays `tracks[index]`.
     func play(_ tracks: [Track], startAt index: Int = 0, shuffled: Bool = false) {
- guard !tracks.isEmpty else { return }
+        guard !tracks.isEmpty else { return }
         queue.replace(with: tracks, startAt: index, shuffled: shuffled)
- loadCurrent(autoplay: true)
+        loadCurrent(autoplay: true)
     }
 
     func play(_ track: Track) {
@@ -118,13 +129,13 @@ final class PlayerService {
     /// Plays `track` at once, then replaces what follows with its radio.
     /// The seed starts immediately; if the radio cannot be loaded the track just plays alone.
     func startRadio(from track: Track) {
- if currentTrack?.id != track.id { play([track]) }
+        if currentTrack?.id != track.id { play([track]) }
         let seedItem = queue.currentItem?.id
- radioTask?.cancel()
- radioTask = Task { [weak self, source] in
-     guard let tracks = try? await source.radio(for: track.id), !Task.isCancelled,
-           let self, self.queue.currentItem?.id == seedItem else { return }
-     self.queue.replaceUpcoming(with: tracks.filter { $0.id != track.id })
+        radioTask?.cancel()
+        radioTask = Task { [weak self, source] in
+            guard let tracks = try? await source.radio(for: track.id), !Task.isCancelled,
+                  let self, self.queue.currentItem?.id == seedItem else { return }
+            self.queue.replaceUpcoming(with: tracks.filter { $0.id != track.id })
             self.didChangeQueue()
         }
     }
@@ -134,24 +145,24 @@ final class PlayerService {
 
     func playNext(_ tracks: [Track]) {
         let wasEmpty = queue.isEmpty
- queue.playNext(tracks)
+        queue.playNext(tracks)
         if wasEmpty { loadCurrent(autoplay: true) } else { didChangeQueue() }
     }
 
     func addToQueue(_ tracks: [Track]) {
         let wasEmpty = queue.isEmpty
         queue.append(tracks)
- if wasEmpty { loadCurrent(autoplay: true) } else { didChangeQueue() }
+        if wasEmpty { loadCurrent(autoplay: true) } else { didChangeQueue() }
     }
 
     func removeFromQueue(_ ids: Set<UUID>) {
- queue.remove(ids)
- didChangeQueue()
+        queue.remove(ids)
+        didChangeQueue()
     }
 
     func moveUpcoming(fromOffsets source: IndexSet, toOffset destination: Int) {
         queue.moveUpcoming(fromOffsets: source, toOffset: destination)
- didChangeQueue()
+        didChangeQueue()
     }
 
     func jump(to id: UUID) {
@@ -162,85 +173,111 @@ final class PlayerService {
     // MARK: - Transport commands
 
     func togglePlayPause() {
-        isPlaying ? pause() : resume()
+        if isPlaying || (status == .loading && wantsPlayback) { pause() } else { resume() }
     }
 
     func resume() {
         switch status {
- case .paused:
-     audioSession.activate()
-     player.play()
+        case .paused:
+            guard isCurrentItemLoaded else {
+                // Paused before the track was ready: the player still holds the previous one (or nothing).
+                if currentTrack != nil { loadCurrent(autoplay: true, resumeAt: currentTime) }
+                return
+            }
+            wantsPlayback = true
+            audioSession.activate()
+            if player.currentItem?.status != .readyToPlay {
+                // This `play()` may be dropped: it is sent again on `.readyToPlay`.
+                playWhenReady = true
+                status = .loading
+            }
+            player.play()
         case .idle, .failed:
-     // Nothing loaded yet (or last load failed): (re)load the current track.
-     if currentTrack != nil { loadCurrent(autoplay: true) }
-        case .loading, .playing:
-     break
+            // Nothing loaded yet (or last load failed): (re)load the current track.
+            if currentTrack != nil { loadCurrent(autoplay: true) }
+        case .loading:
+            // A silent load is in progress: restart it so that it plays.
+            if !wantsPlayback, currentTrack != nil { loadCurrent(autoplay: true, resumeAt: currentTime) }
+        case .playing:
+            break
         }
     }
 
     func pause() {
         playWhenReady = false
- if status == .loading {
-     loadTask?.cancel()
-     status = .paused
+        wantsPlayback = false
+        let wasLoading = status == .loading
+        if wasLoading {
+            loadTask?.cancel()
+            status = .paused
         }
         player.pause()
+        if wasLoading { publishNowPlaying() }
     }
 
     func next() {
- guard queue.advance(automatic: false) != nil else { return }
- loadCurrent(autoplay: true)
+        guard queue.advance(automatic: false) != nil else { return }
+        loadCurrent(autoplay: true)
     }
 
     func previous() {
         if currentTime > Self.restartThreshold || queue.currentIndex == 0 && queue.repeatMode == .off {
-     seek(to: 0)
-     return
- }
- queue.goBack()
- loadCurrent(autoplay: true)
+            seek(to: 0)
+            return
+        }
+        queue.goBack()
+        loadCurrent(autoplay: true)
     }
 
     func seek(to time: TimeInterval) {
         let target = max(0, min(time, duration ?? time))
- currentTime = target
-               // A small tolerance lets AVPlayer jump to the nearest HLS segment boundary
+        currentTime = target
+        // The player still holds the previous track: the load will start at `currentTime`.
+        guard isCurrentItemLoaded else {
+            publishNowPlaying()
+            return
+        }
+        // A small tolerance lets AVPlayer jump to the nearest HLS segment boundary
         // instead of decoding up to the exact frame: seeking feels instant.
         let tolerance = CMTime(seconds: 0.5, preferredTimescale: 600)
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600),
-      toleranceBefore: tolerance, toleranceAfter: tolerance) { [weak self] _ in
-     Task { @MainActor in
-  guard let self else { return }
-  // HLS without automatic waiting can stop after a seek: resume if we were playing.
-  if self.status == .playing || self.status == .loading, self.player.rate == 0 { self.player.play() }
-  self.publishNowPlaying()
-     }
- }
+                    toleranceBefore: tolerance, toleranceAfter: tolerance) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.isCurrentItemLoaded else { return }
+                // HLS without automatic waiting can stop after a seek: resume if we were playing.
+                if self.status == .playing || self.status == .loading, self.player.rate == 0 { self.player.play() }
+                self.publishNowPlaying()
+            }
+        }
     }
 
     func setShuffled(_ shuffled: Bool) {
         queue.setShuffled(shuffled)
- didChangeQueue()
+        didChangeQueue()
     }
 
     func cycleRepeatMode() {
- queue.repeatMode = queue.repeatMode.next
+        queue.repeatMode = queue.repeatMode.next
         didChangeQueue()
     }
 
     func stop() {
         preloadTask?.cancel()
         preloadTask = nil
- preparedNext = nil
- setSleepTimer(nil)
+        preparedNext = nil
+        setSleepTimer(nil)
         loadTask?.cancel()
         prefetchTask?.cancel()
+        stallProtectionTask?.cancel()
+        loadedItemID = nil
+        playWhenReady = false
+        wantsPlayback = false
         player.pause()
         player.replaceCurrentItem(with: nil)
         queue.clear()
- status = .idle
- currentTime = 0
- duration = nil
+        status = .idle
+        currentTime = 0
+        duration = nil
         nowPlaying.clear()
         liveActivity.end()
     }
@@ -250,72 +287,83 @@ final class PlayerService {
     private func loadCurrent(autoplay: Bool, forceRefresh: Bool = false, resumeAt position: TimeInterval = 0) {
         loadTask?.cancel()
         prefetchTask?.cancel()
+        stallProtectionTask?.cancel()
         guard let item = queue.currentItem else { stop(); return }
- let track = item.track
+        let track = item.track
 
         if !forceRefresh { refreshedTrackID = nil }
- if historyRecordedFor != item.id { historyRecordedFor = nil }
+        if historyRecordedFor != item.id { historyRecordedFor = nil }
+        loadedItemID = nil
+        playWhenReady = false
+        wantsPlayback = autoplay
         player.pause()
- status = .loading
+        status = .loading
         currentTime = position
         duration = track.duration
         nowPlaying.setTrack(track, duration: track.duration)
         updateRemoteCommands()
 
- // Downloaded copy first: no network, no expiry.
- if let local = offline?.localURL(for: track.id) {
-     start(StreamInfo(trackID: track.id, url: local, expiresAt: .distantFuture), autoplay: autoplay, at: position)
-     return
- }
+        // Downloaded copy first: no network, no expiry.
+        if let offline, let local = offline.localURL(for: track.id) {
+            start(StreamInfo(trackID: track.id, url: local, expiresAt: .distantFuture,
+                             loudnessDB: offline.loudnessDB(for: track.id)),
+                  autoplay: autoplay, at: position)
+            return
+        }
 
- loadTask = Task { [weak self, source] in
-     do {
-  let stream = try await source.stream(for: track.id, forceRefresh: forceRefresh)
-  guard !Task.isCancelled, let self, self.queue.currentItem?.id == item.id else { return }
-  self.start(stream, autoplay: autoplay, at: position)
-     } catch is CancellationError {
-  return
-     } catch {
-  guard !Task.isCancelled, let self, self.queue.currentItem?.id == item.id else { return }
-  self.handleLoadFailure(MusicSourceError.from(error), track: track)
-     }
- }
+        loadTask = Task { [weak self, source] in
+            do {
+                let stream = try await source.stream(for: track.id, forceRefresh: forceRefresh)
+                guard !Task.isCancelled, let self, self.queue.currentItem?.id == item.id else { return }
+                // `currentTime` and not `position`: the user may have seeked during the load.
+                self.start(stream, autoplay: autoplay, at: self.currentTime)
+            } catch is CancellationError {
+                return
+            } catch {
+                guard !Task.isCancelled, let self, self.queue.currentItem?.id == item.id else { return }
+                self.handleLoadFailure(MusicSourceError.from(error), track: track)
+            }
+        }
     }
 
     private func start(_ stream: StreamInfo, autoplay: Bool, at position: TimeInterval) {
- // Reuse the asset prepared near the end of the previous track (playlist already loaded).
- let asset: AVURLAsset
- if let prepared = preparedNext, prepared.trackID == currentTrack?.id, prepared.url == stream.url {
-     asset = prepared.asset
- } else {
-     // Precise duration is not needed to start: avoids extra work before the first bytes play.
-     asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
- }
- preparedNext = nil
- preloadTask?.cancel()
- preloadTask = nil
+        // Reuse the asset prepared near the end of the previous track (playlist already loaded).
+        let asset: AVURLAsset
+        if let prepared = preparedNext, prepared.trackID == currentTrack?.id, prepared.url == stream.url {
+            asset = prepared.asset
+        } else {
+            // Precise duration is not needed to start: avoids extra work before the first bytes play.
+            asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+        }
+        preparedNext = nil
+        preloadTask?.cancel()
+        preloadTask = nil
         let item = AVPlayerItem(asset: asset)
- trackGain = PlaybackSettings.normalizationGain(loudnessDB: stream.loudnessDB)
- applyVolume(at: position)
- // Small buffer: we stream, we never keep the file.
+        trackGain = PlaybackSettings.normalizationGain(loudnessDB: stream.loudnessDB)
+        applyVolume(at: position)
+        // Small buffer: we stream, we never keep the file.
         item.preferredForwardBufferDuration = 30
         observe(item)
- // Start as soon as a little audio is buffered instead of waiting for a "safe" buffer.
- player.automaticallyWaitsToMinimizeStalling = false
+        // Start as soon as a little audio is buffered instead of waiting for a "safe" buffer.
+        player.automaticallyWaitsToMinimizeStalling = false
         player.replaceCurrentItem(with: item)
+        loadedItemID = queue.currentItem?.id
         if position > 0 {
-     player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
- }
-               playWhenReady = autoplay
- if autoplay {
-     audioSession.activate()
-     player.play()
- } else {
-     status = .paused
+            player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
         }
-        // Once started, let AVPlayer protect against stalls again.
-        Task { [weak self] in
-     try? await Task.sleep(for: .seconds(5))
+        playWhenReady = autoplay
+        if autoplay {
+            audioSession.activate()
+            player.play()
+        } else {
+            status = .paused
+        }
+        // Once started, let AVPlayer protect against stalls again. Cancelled by the next load,
+        // otherwise the delay of one track would apply to the following one.
+        stallProtectionTask?.cancel()
+        stallProtectionTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
             self?.player.automaticallyWaitsToMinimizeStalling = true
         }
         prefetchUpcoming()
@@ -324,12 +372,12 @@ final class PlayerService {
     /// Resolves the next tracks' URLs in advance so they start instantly.
     private func prefetchUpcoming() {
         prefetchTask?.cancel()
- let ids = upcomingIDs(limit: 2)
- guard !ids.isEmpty else { return }
+        let ids = upcomingIDs(limit: 2)
+        guard !ids.isEmpty else { return }
         prefetchTask = Task { [source] in
-     try? await Task.sleep(for: .milliseconds(300)) // let the current track grab the bandwidth first
-     guard !Task.isCancelled else { return }
-     await source.prefetch(ids)
+            try? await Task.sleep(for: .milliseconds(300)) // let the current track grab the bandwidth first
+            guard !Task.isCancelled else { return }
+            await source.prefetch(ids)
         }
     }
 
@@ -337,9 +385,9 @@ final class PlayerService {
     /// is smooth enough for fades of several seconds.
     private func applyVolume(at time: TimeInterval) {
         let gain = settings.normalizeVolume ? trackGain : 1
- let fade = PlaybackSettings.fadeFactor(time: time, duration: duration, fade: settings.fadeDuration)
- let volume = gain * fade
- if abs(player.volume - volume) > 0.005 { player.volume = volume }
+        let fade = PlaybackSettings.fadeFactor(time: time, duration: duration, fade: settings.fadeDuration)
+        let volume = gain * fade
+        if abs(player.volume - volume) > 0.005 { player.volume = volume }
     }
 
     /// Opens the next track's HLS playlist ahead of time so the change of track has no gap.
@@ -347,22 +395,22 @@ final class PlayerService {
     /// next track and its URL are still the same.
     private func preloadNext() {
         guard preloadTask == nil, preparedNext == nil,
-       let next = queue.nextTrack, next.id != currentTrack?.id else { return }
- preloadTask = Task { [weak self, source] in
-     guard let stream = try? await source.stream(for: next.id, forceRefresh: false), !Task.isCancelled else { return }
-     let asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
-     _ = try? await asset.load(.isPlayable)
-     guard !Task.isCancelled, let self else { return }
-     self.preparedNext = (next.id, stream.url, asset)
+              let next = queue.nextTrack, next.id != currentTrack?.id else { return }
+        preloadTask = Task { [weak self, source] in
+            guard let stream = try? await source.stream(for: next.id, forceRefresh: false), !Task.isCancelled else { return }
+            let asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+            _ = try? await asset.load(.isPlayable)
+            guard !Task.isCancelled, let self else { return }
+            self.preparedNext = (next.id, stream.url, asset)
         }
     }
 
     private func upcomingIDs(limit: Int) -> [String] {
         var ids: [String] = []
         if let next = queue.nextTrack, next.id != currentTrack?.id { ids.append(next.id) }
- for item in queue.upcoming where ids.count < limit && !ids.contains(item.track.id) {
-     ids.append(item.track.id)
- }
+        for item in queue.upcoming where ids.count < limit && !ids.contains(item.track.id) {
+            ids.append(item.track.id)
+        }
         return ids
     }
 
@@ -375,158 +423,159 @@ final class PlayerService {
 
     /// Warms the stream extractor right after launch.
     func warmUp() {
- Task(priority: .utility) { [source] in await source.warmUp() }
+        Task(priority: .utility) { [source] in await source.warmUp() }
     }
 
     private func handleLoadFailure(_ error: MusicSourceError, track: Track) {
- status = .failed(error.errorDescription ?? "")
+        status = .failed(error.errorDescription ?? "")
         // A track that cannot be played (blocked, private…) should not stop the whole queue.
         if case .streamUnavailable = error, queue.hasNext {
-     Task { [weak self] in
-  try? await Task.sleep(for: .seconds(2))
-  guard let self, self.currentTrack?.id == track.id, case .failed = self.status else { return }
-  self.next()
-     }
- }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                guard let self, self.currentTrack?.id == track.id, case .failed = self.status else { return }
+                self.next()
+            }
+        }
     }
 
     /// The player failed while playing: stream URLs expire, so refresh once and resume.
     private func handlePlaybackError(_ error: (any Error)?) {
- guard let track = currentTrack else { return }
- if refreshedTrackID != track.id {
-     refreshedTrackID = track.id
-     loadCurrent(autoplay: true, forceRefresh: true, resumeAt: currentTime)
- } else {
-     handleLoadFailure(.streamUnavailable(.unavailable), track: track)
+        guard let track = currentTrack else { return }
+        if refreshedTrackID != track.id {
+            refreshedTrackID = track.id
+            loadCurrent(autoplay: true, forceRefresh: true, resumeAt: currentTime)
+        } else {
+            handleLoadFailure(.streamUnavailable(.unavailable), track: track)
         }
     }
 
     private func trackDidFinish() {
- if sleepTimer?.choice == .endOfTrack {
-     sleepTimer = nil
-     player.pause()
-     // Move on so that "play" resumes with the next track, not the end of this one.
-     if queue.advance(automatic: true) != nil { loadCurrent(autoplay: false) }
-     return
- }
- if queue.advance(automatic: true) != nil {
-     loadCurrent(autoplay: true)
- } else {
-     // End of the queue: go back to the start, paused.
-     player.pause()
-     seek(to: 0)
-     status = .paused
-     publishNowPlaying()
+        if sleepTimer?.choice == .endOfTrack {
+            sleepTimer = nil
+            player.pause()
+            // Move on so that "play" resumes with the next track, not the end of this one.
+            if queue.advance(automatic: true) != nil { loadCurrent(autoplay: false) }
+            return
+        }
+        if queue.advance(automatic: true) != nil {
+            loadCurrent(autoplay: true)
+        } else {
+            // End of the queue: go back to the start, paused.
+            player.pause()
+            seek(to: 0)
+            status = .paused
+            publishNowPlaying()
         }
     }
 
     private func didChangeQueue() {
- // The next track may have changed: drop the prepared one.
- preloadTask?.cancel()
- preloadTask = nil
- preparedNext = nil
- updateRemoteCommands()
+        // The next track may have changed: drop the prepared one.
+        preloadTask?.cancel()
+        preloadTask = nil
+        preparedNext = nil
+        updateRemoteCommands()
         prefetchUpcoming()
     }
 
     // MARK: - Observation
 
     private func configureObservers() {
- timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600),
-       queue: .main) { [weak self] time in
-     MainActor.assumeIsolated { self?.tick(time.seconds) }
- }
+        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600),
+                                                      queue: .main) { [weak self] time in
+            MainActor.assumeIsolated { self?.tick(time.seconds) }
+        }
 
- playerObservations = [
-     player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
-         let status = player.timeControlStatus
-  Task { @MainActor in self?.timeControlStatusChanged(status) }
-     },
+        playerObservations = [
+            player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
+                let status = player.timeControlStatus
+                Task { @MainActor in self?.timeControlStatusChanged(status) }
+            },
         ]
 
         audioSession.onEvent = { [weak self] event in self?.handle(event) }
         remoteCommands.register(.init(
             play: { [weak self] in self?.resume() },
-     pause: { [weak self] in self?.pause() },
-     togglePlayPause: { [weak self] in self?.togglePlayPause() },
+            pause: { [weak self] in self?.pause() },
+            togglePlayPause: { [weak self] in self?.togglePlayPause() },
             next: { [weak self] in self?.next() },
-     previous: { [weak self] in self?.previous() },
+            previous: { [weak self] in self?.previous() },
             seek: { [weak self] in self?.seek(to: $0) }
         ))
- updateRemoteCommands()
+        updateRemoteCommands()
     }
 
     private func observe(_ item: AVPlayerItem) {
- itemObservations = [
-     item.observe(\.status, options: [.new]) { [weak self] item, _ in
-  let status = item.status
-  let error = item.error
-  let itemID = ObjectIdentifier(item)
-  Task { @MainActor in
-      guard let self else { return }
-      if status == .failed { self.handlePlaybackError(error) }
-      if status == .readyToPlay, self.playWhenReady, self.player.currentItem.map(ObjectIdentifier.init) == itemID {
-   self.playWhenReady = false
-   if self.player.rate == 0 { self.player.play() }
-      }
-  }
-     },
-     item.observe(\.duration, options: [.new]) { [weak self] item, _ in
-  let seconds = item.duration.seconds
-  Task { @MainActor in
-      guard let self, seconds.isFinite, seconds > 0 else { return }
-      self.duration = seconds
-      self.publishNowPlaying()
-  }
-     },
+        itemObservations = [
+            item.observe(\.status, options: [.new]) { [weak self] item, _ in
+                let status = item.status
+                let error = item.error
+                let itemID = ObjectIdentifier(item)
+                Task { @MainActor in
+                    guard let self else { return }
+                    if status == .failed { self.handlePlaybackError(error) }
+                    if status == .readyToPlay, self.playWhenReady, self.player.currentItem.map(ObjectIdentifier.init) == itemID {
+                        self.playWhenReady = false
+                        if self.player.rate == 0 { self.player.play() }
+                    }
+                }
+            },
+            item.observe(\.duration, options: [.new]) { [weak self] item, _ in
+                let seconds = item.duration.seconds
+                Task { @MainActor in
+                    guard let self, seconds.isFinite, seconds > 0 else { return }
+                    self.duration = seconds
+                    self.publishNowPlaying()
+                }
+            },
         ]
 
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
-     object: item, queue: .main) { [weak self] _ in
-     MainActor.assumeIsolated { self?.trackDidFinish() }
- }
+                                                             object: item, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.trackDidFinish() }
+        }
     }
 
     private func tick(_ seconds: TimeInterval) {
- guard seconds.isFinite, status == .playing || status == .paused else { return }
- currentTime = seconds
- applyVolume(at: seconds)
- if let duration, duration - seconds <= Self.preloadLead, status == .playing { preloadNext() }
- if seconds >= Self.historyThreshold, let item = queue.currentItem, historyRecordedFor != item.id {
-     historyRecordedFor = item.id
-     onTrackStarted?(item.track)
+        // While another track loads, these ticks still come from the previous one.
+        guard isCurrentItemLoaded, seconds.isFinite, status == .playing || status == .paused else { return }
+        currentTime = seconds
+        applyVolume(at: seconds)
+        if let duration, duration - seconds <= Self.preloadLead, status == .playing { preloadNext() }
+        if seconds >= Self.historyThreshold, let item = queue.currentItem, historyRecordedFor != item.id {
+            historyRecordedFor = item.id
+            onTrackStarted?(item.track)
         }
     }
 
     private func timeControlStatusChanged(_ timeControl: AVPlayer.TimeControlStatus) {
         guard player.currentItem != nil else { return }
- isBuffering = timeControl == .waitingToPlayAtSpecifiedRate
+        isBuffering = timeControl == .waitingToPlayAtSpecifiedRate
         switch timeControl {
- case .playing:
-     status = .playing
- case .paused:
-     // Keep "loading" (new item being prepared) and "failed" (error message shown).
-     if status == .playing { status = .paused }
- case .waitingToPlayAtSpecifiedRate:
-     if status != .playing { status = .loading }
+        case .playing:
+            status = .playing
+        case .paused:
+            // Keep "loading" (new item being prepared) and "failed" (error message shown).
+            if status == .playing { status = .paused }
+        case .waitingToPlayAtSpecifiedRate:
+            if status != .playing { status = .loading }
         @unknown default: break
         }
- publishNowPlaying()
+        publishNowPlaying()
     }
 
     private func handle(_ event: AudioSessionManager.Event) {
         switch event {
         case .interruptionBegan:
-     resumeAfterInterruption = isPlaying
-     status = .paused
- case .interruptionEnded(let shouldResume):
-     if shouldResume && resumeAfterInterruption { resume() }
-     resumeAfterInterruption = false
+            resumeAfterInterruption = isPlaying
+            status = .paused
+        case .interruptionEnded(let shouldResume):
+            if shouldResume && resumeAfterInterruption { resume() }
+            resumeAfterInterruption = false
         case .outputLost:
-     pause()
+            pause()
         case .mediaServicesReset:
-     if currentTrack != nil { loadCurrent(autoplay: false, resumeAt: currentTime) }
+            if currentTrack != nil { loadCurrent(autoplay: false, resumeAt: currentTime) }
         }
     }
 
@@ -537,7 +586,7 @@ final class PlayerService {
 
     /// Fills the "recently played" widget from the history the first time.
     func seedWidgets(with tracks: [Track]) {
- liveActivity.seedRecents(with: tracks)
+        liveActivity.seedRecents(with: tracks)
     }
 
     private func updateRemoteCommands() {
