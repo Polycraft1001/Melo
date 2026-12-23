@@ -17,24 +17,33 @@
       "category": "entertainment",
       "screenshots": [],
       "versions": [
- {
-   "version": "0.5.1",
-   "buildVersion": "9",
-   "date": "2026-12-23",
-   "localizedDescription": "Thèmes Hardtekk (marbre noir et blanc, lettres géantes) et White Girl Music (pop star des années 2000) entièrement refaits.",
-   "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.5.1/Melo.ipa",
-   "size": 3904406,
-   "minOSVersion": "17.0"
- },
- {
-   "version": "0.5.0",
-   "buildVersion": "8",
-   "date": "2026-12-23",
-   "localizedDescription": "Nouvel accueil avec recommandations, mixes et artistes à découvrir. 4 nouveaux thèmes : Hardtekk, White Girl Music, Disco et Lo-fi.",
-   "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.5.0/Melo.ipa",
-   "size": 2855064,
+        {
+          "version": "0.6.0",
+          "buildVersion": "10",
+          "date": "2026-12-23",
+          "localizedDescription": "Fichiers locaux, playlists intelligentes et dossiers, sauvegarde complète, artistes suivis, hors ligne amélioré, Siri et Raccourcis.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.6.0/Melo.ipa",
+          "size": 4250899,
           "minOSVersion": "17.0"
- },
+        },
+        {
+          "version": "0.5.1",
+          "buildVersion": "9",
+          "date": "2026-12-23",
+          "localizedDescription": "Thèmes Hardtekk (marbre noir et blanc, lettres géantes) et White Girl Music (pop star des années 2000) entièrement refaits.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.5.1/Melo.ipa",
+          "size": 3904406,
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "0.5.0",
+          "buildVersion": "8",
+          "date": "2026-12-23",
+          "localizedDescription": "Nouvel accueil avec recommandations, mixes et artistes à découvrir. 4 nouveaux thèmes : Hardtekk, White Girl Music, Disco et Lo-fi.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.5.0/Melo.ipa",
+          "size": 2855064,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "0.4.1",
           "buildVersion": "7",
