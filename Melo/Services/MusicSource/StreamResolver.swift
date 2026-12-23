@@ -6,7 +6,7 @@ import YouTubeKit
 /// Only `.local` extraction is used: YouTubeKit's remote fallback would send the
 /// video ids to a third-party server.
 ///
-/// Startup speed (see README, "Performance"):
+/// Startup speed (see docs/DEVELOPPEMENT.md, "Performance"):
 /// - The first extraction downloads and parses YouTube's player JS; YouTubeKit caches it
 ///   statically, so `warmUp()` runs one throwaway extraction at launch.
 /// - YouTubeKit's `availableAt` follows the length of the pre-roll ad (often 5-30 s).

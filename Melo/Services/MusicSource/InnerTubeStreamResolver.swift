@@ -2,7 +2,7 @@ import Foundation
 
 /// Fast stream resolution through InnerTube's `player` endpoint with the `VISIONOS` client.
 ///
-/// Why (measured in Dec. 2026, see README "Performance"):
+/// Why (measured in Dec. 2026, see docs/DEVELOPPEMENT.md, "Performance"):
 /// - YouTubeKit downloads and runs YouTube's ~2 MB player JS for every track: ~8 s per track.
 /// - The `VISIONOS` client needs no JS (yt-dlp lists it as `REQUIRE_JS_PLAYER: False`) and
 ///   answers in ~0.15 s with an `hlsManifestUrl`.
