@@ -3,7 +3,7 @@ import UIKit
 
 /// App icons: the original melon and one per theme (drawn by `scripts/make-icon.py`).
 enum AppIconChoice: String, CaseIterable, Identifiable {
-    case melon, vinyl, poster, arcade, aurora
+    case melon, vinyl, poster, arcade, aurora, hardtekk, whitegirl, disco, lofi
 
     static let followsThemeKey = "appearance.iconFollowsTheme"
 
@@ -15,6 +15,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .poster: self = .poster
         case .arcade: self = .arcade
         case .aurora: self = .aurora
+        case .hardtekk: self = .hardtekk
+        case .whitegirl: self = .whitegirl
+        case .disco: self = .disco
+        case .lofi: self = .lofi
         }
     }
 
@@ -29,6 +33,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .poster: "Affiche"
         case .arcade: "Arcade"
  case .aurora: "Aurore"
+        case .hardtekk: "Hardtekk"
+        case .whitegirl: "White Girl Music"
+        case .disco: "Disco"
+        case .lofi: "Lo-fi"
  }
     }
 

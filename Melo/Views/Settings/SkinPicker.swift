@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The four themes, each card drawn with its own colors, shapes and typeface.
+/// All the themes, each card drawn with its own colors, shapes and typeface.
 struct SkinPicker: View {
     @Environment(AppearanceSettings.self) private var appearance
 

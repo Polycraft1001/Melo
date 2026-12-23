@@ -23,6 +23,16 @@ enum Theme {
      return UIFont.monospacedSystemFont(ofSize: size * 0.88, weight: .bold)
         case .aurora:
      return UIFont.systemFont(ofSize: size, weight: size > 20 ? .light : .medium)
+        case .hardtekk:
+     return UIFont.systemFont(ofSize: size * 0.85, weight: .black, width: .expanded)
+        case .whitegirl:
+     let font = UIFont.systemFont(ofSize: size, weight: .bold)
+     return font.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? font
+        case .disco:
+     let font = UIFont.systemFont(ofSize: size, weight: .heavy)
+     return font.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? font
+        case .lofi:
+     return UIFont.monospacedSystemFont(ofSize: size * 0.88, weight: .semibold)
         }
     }
 }
@@ -150,6 +160,15 @@ struct ThemeMark: Shape {
      return path
         case .aurora:
      return Path(roundedRect: rect, cornerRadius: min(rect.width, rect.height) / 2)
+        case .hardtekk:
+     return HazardStripes(width: max(rect.width / 3, 1)).path(in: rect)
+        case .whitegirl:
+     let side = max(rect.width, min(rect.height, 10))
+     return HeartShape().path(in: CGRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side))
+ case .disco:
+     return SparkleShape().path(in: rect)
+        case .lofi:
+            return Path(roundedRect: rect, cornerRadius: 2)
  }
     }
 }

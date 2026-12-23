@@ -140,7 +140,7 @@ extension View {
     /// Background of buttons and chips. Themes drawn with lines also get an outline.
     func meloControl(fill: Color) -> some View {
         let shape = Theme.skin.controlShape
-        let isOutlined = Theme.skin == .poster || Theme.skin == .arcade
+        let isOutlined = [.poster, .arcade, .hardtekk].contains(Theme.skin)
  return background(shape.fill(fill))
      .overlay { if isOutlined { shape.strokeBorder(Palette.borderSoft, lineWidth: Theme.skin.outlineWidth) } }
      .contentShape(shape)

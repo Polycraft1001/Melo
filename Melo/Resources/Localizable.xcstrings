@@ -124,6 +124,12 @@
     "Accueil" : {
 
     },
+    "Acier, acide et gros kicks" : {
+
+    },
+    "Actif" : {
+
+    },
     "Affiche" : {
 
     },
@@ -266,7 +272,13 @@
     "Bonsoir" : {
 
     },
+    "Boule à facettes et or" : {
+
+    },
     "Carrée" : {
+
+    },
+    "Cassette et soir de pluie" : {
 
     },
     "Ce titre est privé." : {
@@ -380,6 +392,9 @@
     "Destination" : {
 
     },
+    "Disco" : {
+
+    },
     "Données" : {
 
     },
@@ -470,6 +485,9 @@
     "Graphite" : {
 
     },
+    "Hardtekk" : {
+
+    },
     "heure préférée" : {
 
     },
@@ -489,6 +507,12 @@
 
     },
     "https://open.spotify.com/playlist/…" : {
+
+    },
+    "Icône de l'app" : {
+
+    },
+    "Identifiant" : {
 
     },
     "Import terminé" : {
@@ -512,10 +536,16 @@
     "Interface" : {
 
     },
+    "iOS a refusé le changement d'icône. Réessaie dans un instant." : {
+
+    },
     "J'ai compris" : {
 
     },
     "Jazz" : {
+
+    },
+    "L'installation n'a pas accordé le groupe d'app : les widgets restent vides. Réinstalle Melo avec SideStore." : {
 
     },
     "La couleur s'adapte à la pochette du titre en cours." : {
@@ -591,6 +621,9 @@
     "Lire la suite" : {
 
     },
+    "Lire un titre récent" : {
+
+    },
     "Liste de titres" : {
 
     },
@@ -607,6 +640,9 @@
 
     },
     "Melo n'est pas affilié à YouTube, YouTube Music ni Google. Les contenus appartiennent à leurs ayants droit respectifs." : {
+
+    },
+    "Melon" : {
 
     },
     "Menthe" : {
@@ -637,6 +673,9 @@
 
     },
     "Nom de la playlist" : {
+
+    },
+    "Non autorisé" : {
 
     },
     "Normaliser le volume" : {
@@ -685,6 +724,9 @@
 
     },
     "Paroles synchronisées · LRCLIB" : {
+
+    },
+    "Partage avec les widgets" : {
 
     },
     "Partager" : {
@@ -849,6 +891,9 @@
     "Rose" : {
 
     },
+    "Rose, paillettes et iced latte" : {
+
+    },
     "Selon le thème" : {
 
     },
@@ -868,6 +913,9 @@
 
     },
     "Suivant" : {
+
+    },
+    "Suivre le thème" : {
 
     },
     "Supprimer" : {
@@ -928,6 +976,9 @@
 
     },
     "Titre instrumental." : {
+
+    },
+    "Titre précédent" : {
 
     },
     "Titre suivant" : {
@@ -994,6 +1045,9 @@
 
     },
     "Voir l'artiste" : {
+
+    },
+    "White Girl Music" : {
 
     },
     "YouTube Music refuse la version du client utilisée par Melo. Mets Melo à jour (nouvelle version dans SideStore) ; la lecture des titres en cache peut encore marcher." : {

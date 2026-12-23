@@ -132,6 +132,103 @@ def arcade():
     return image
 
 
+def hardtekk():
+    """Steel speaker with acid green warning stripes."""
+    image = gradient((58, 65, 58), (14, 17, 14))
+    draw = ImageDraw.Draw(image)
+    for x in range(-2, 14):
+        left = x * 0.12
+        for top in (0, 0.88):
+            points = [(left, top + 0.12), (left + 0.12, top), (left + 0.18, top), (left + 0.06, top + 0.12)]
+            draw.polygon([(px * S, py * S) for px, py in points], fill=(182, 255, 26))
+    circle(draw, 0.5, 0.5, 0.35, fill=(9, 11, 9), outline=(120, 132, 120), width=int(0.02 * S))
+    circle(draw, 0.5, 0.5, 0.285, outline=(48, 56, 48), width=int(0.02 * S))
+    circle(draw, 0.5, 0.5, 0.21, fill=(182, 255, 26))
+    play(draw, 0.5, 0.5, 0.2, (13, 20, 0))
+    return image
+
+
+def heart(draw, x, y, size, color):
+    points = []
+    for step in range(200):
+        t = 2 * math.pi * step / 200
+        px = 16 * math.sin(t) ** 3
+        py = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        points.append(((x + px * size / 32) * S, (y - (py + 2.5) * size / 32) * S))
+    draw.polygon(points, fill=color)
+
+
+def sparkle(draw, x, y, size, color):
+    points = []
+    for step in range(120):
+        t = 2 * math.pi * step / 120
+        px, py = math.cos(t), math.sin(t)
+        points.append(((x + math.copysign(abs(px) ** 3, px) * size) * S, (y + math.copysign(abs(py) ** 3, py) * size) * S))
+    draw.polygon(points, fill=color)
+
+
+def whitegirl():
+    """Glossy pink heart with sparkles."""
+    image = gradient((255, 226, 237), (255, 158, 199))
+    draw = ImageDraw.Draw(image)
+    heart(draw, 0.5, 0.53, 0.76, (255, 255, 255))
+    heart(draw, 0.5, 0.53, 0.68, (240, 72, 143))
+    play(draw, 0.5, 0.52, 0.22, (255, 255, 255))
+    sparkle(draw, 0.82, 0.2, 0.12, (255, 255, 255))
+    sparkle(draw, 0.17, 0.82, 0.08, (255, 255, 255))
+    sparkle(draw, 0.16, 0.2, 0.055, (201, 140, 84))
+    return image
+
+
+def disco():
+    """Gold mirror ball on a plum night."""
+    image = gradient((84, 36, 122), (23, 10, 36))
+    ball = Image.new("RGB", (S, S), (60, 34, 20))
+    pen = ImageDraw.Draw(ball)
+    tones = [(255, 209, 102), (214, 150, 50), (255, 236, 184), (255, 122, 224), (235, 180, 76), (178, 116, 36), (255, 255, 255)]
+    rows = 11
+    for row in range(rows):
+        # Latitude bands: tiles get narrower near the edges, like on a sphere.
+        high, low = (0.54 - 0.33 * math.cos(math.pi * (row + end) / rows) for end in (0, 1))
+        half = 0.33 * math.sin(math.pi * (row + 0.5) / rows) + 0.02
+        for column in range(rows):
+            left, right = (0.5 - half * math.cos(math.pi * (column + end) / rows) for end in (0, 1))
+            pen.rectangle([(left + 0.003) * S, (high + 0.003) * S, max(right - 0.003, left + 0.003) * S, (low - 0.003) * S],
+                          fill=tones[(row * 5 + column * 3) % len(tones)])
+    mask = Image.new("L", (S, S))
+    circle(ImageDraw.Draw(mask), 0.5, 0.54, 0.33, fill=255)
+    light = Image.new("RGB", (S, S))
+    circle(ImageDraw.Draw(light), 0.5, 0.54, 0.33, fill=(190, 90, 170))
+    image = ImageChops.screen(image, glow(light, 0.07))
+    ImageDraw.Draw(image).rectangle([0.49 * S, 0, 0.51 * S, 0.23 * S], fill=(255, 209, 102))
+    image.paste(ball, mask=mask)
+    draw = ImageDraw.Draw(image)
+    circle(draw, 0.5, 0.54, 0.15, fill=(23, 10, 36))
+    play(draw, 0.5, 0.54, 0.15, (255, 209, 102))
+    sparkle(draw, 0.76, 0.3, 0.11, (255, 255, 255))
+    return image
+
+
+def lofi():
+    """Cassette in the rain."""
+    image = gradient((59, 81, 70), (26, 33, 30))
+    draw = ImageDraw.Draw(image)
+    for index in range(40):
+        x, y = (index * 61 % 103) / 102, (index * 37 % 89) / 88
+        draw.line([(x * S, y * S), ((x - 0.012) * S, (y + 0.065) * S)], fill=(92, 120, 104), width=int(0.005 * S))
+    box = lambda a, b, c, d: [a * S, b * S, c * S, d * S]
+    draw.rounded_rectangle(box(0.12, 0.25, 0.88, 0.76), radius=0.05 * S, fill=(169, 214, 180))
+    draw.rounded_rectangle(box(0.18, 0.31, 0.82, 0.63), radius=0.03 * S, fill=(250, 247, 236))
+    draw.rectangle(box(0.18, 0.36, 0.82, 0.40), fill=(240, 168, 140))
+    draw.rounded_rectangle(box(0.26, 0.44, 0.74, 0.59), radius=0.075 * S, fill=(44, 55, 50))
+    for x in (0.34, 0.66):
+        circle(draw, x, 0.515, 0.05, fill=(250, 247, 236))
+        circle(draw, x, 0.515, 0.02, fill=(44, 55, 50))
+    play(draw, 0.5, 0.515, 0.08, (240, 168, 140))
+    draw.polygon([(px * S, py * S) for px, py in ((0.28, 0.76), (0.32, 0.67), (0.68, 0.67), (0.72, 0.76))], fill=(120, 164, 134))
+    return image
+
+
 def aurora():
     image = gradient((12, 24, 52), (8, 14, 30))
     lights = Image.new("RGB", (S, S))
@@ -163,7 +260,8 @@ def write_preview(name, image):
 
 
 write_preview("Melon", img)
-for name, draw_icon in (("Vinyl", vinyl), ("Poster", poster), ("Arcade", arcade), ("Aurora", aurora)):
+for name, draw_icon in (("Vinyl", vinyl), ("Poster", poster), ("Arcade", arcade), ("Aurora", aurora),
+   ("Hardtekk", hardtekk), ("Whitegirl", whitegirl), ("Disco", disco), ("Lofi", lofi)):
     icon = draw_icon().resize((SIZE, SIZE), Image.LANCZOS)
     write_set(ASSETS / f"AppIcon{name}.appiconset", f"AppIcon{name}.png", icon,
        {"platform": "ios", "size": "1024x1024"})

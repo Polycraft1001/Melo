@@ -11,6 +11,14 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
     case arcade
     /// Northern lights: translucent panels, light type, flowing wave.
     case aurora
+    /// Free party: raw steel, acid green, warning stripes, wide type, pulsing speaker.
+    case hardtekk
+    /// White Girl Music: pink, hearts, glitter and iced latte, rounded type, instant photo.
+    case whitegirl
+    /// Dance floor: plum night, gold, mirror ball.
+    case disco
+    /// Rainy evening: sage green, typewriter type, cassette.
+    case lofi
 
     var id: String { rawValue }
 
@@ -20,6 +28,10 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .poster: "Affiche"
         case .arcade: "Arcade"
         case .aurora: "Aurore"
+        case .hardtekk: "Hardtekk"
+        case .whitegirl: "White Girl Music"
+        case .disco: "Disco"
+        case .lofi: "Lo-fi"
         }
     }
 
@@ -29,31 +41,49 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .poster: "Encre et papier"
         case .arcade: "Néons et pixels"
  case .aurora: "Verre et lumière"
+        case .hardtekk: "Acier, acide et gros kicks"
+        case .whitegirl: "Rose, paillettes et iced latte"
+        case .disco: "Boule à facettes et or"
+        case .lofi: "Cassette et soir de pluie"
         }
     }
 
     /// Light or dark mode in which the theme was designed.
-    var preferredMode: AppTheme { self == .poster ? .light : .dark }
+    var preferredMode: AppTheme { self == .poster || self == .whitegirl ? .light : .dark }
 
     var fontDesign: Font.Design {
  switch self {
         case .vinyl: .serif
         case .poster, .aurora: .default
         case .arcade: .monospaced
+        case .hardtekk: .default
+        case .whitegirl: .rounded
+        case .disco: .serif
+        case .lofi: .monospaced
         }
     }
 
-    var fontWidth: Font.Width { self == .poster ? .condensed : .standard }
+    var fontWidth: Font.Width {
+        switch self {
+        case .poster: .condensed
+        case .hardtekk: .expanded
+        default: .standard
+        }
+    }
 
     var headingWeight: Font.Weight {
         switch self {
  case .vinyl, .arcade: .bold
         case .poster: .black
         case .aurora: .light
+        case .hardtekk: .black
+        case .whitegirl: .bold
+        case .disco: .heavy
+        case .lofi: .semibold
  }
     }
 
-    var uppercasesHeadings: Bool { self == .poster }
+    var uppercasesHeadings: Bool { self == .poster || self == .hardtekk }
 
     // MARK: - Shapes
 
@@ -63,6 +93,10 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .poster: .rounded(0)
         case .arcade: .cut(14)
         case .aurora: .rounded(28)
+        case .hardtekk: .rounded(3)
+        case .whitegirl: .rounded(24)
+        case .disco: .rounded(18)
+        case .lofi: .rounded(10)
         }
     }
 
@@ -72,6 +106,10 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .poster: .rounded(0)
         case .arcade: .cut(9)
         case .aurora: .rounded(18)
+        case .hardtekk: .rounded(2)
+        case .whitegirl: .rounded(18)
+        case .disco: .rounded(14)
+        case .lofi: .rounded(8)
         }
     }
 
@@ -82,6 +120,10 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .poster: .rounded(0)
         case .arcade: .cut(9)
         case .aurora: .rounded(1000)
+        case .hardtekk: .rounded(3)
+        case .whitegirl: .rounded(1000)
+        case .disco: .rounded(1000)
+        case .lofi: .rounded(8)
  }
     }
 
@@ -91,6 +133,10 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .vinyl, .aurora: .rounded(1000)
         case .poster: .rounded(0)
         case .arcade: .cut(14)
+        case .hardtekk: .rounded(4)
+        case .whitegirl: .rounded(1000)
+        case .disco: .rounded(1000)
+        case .lofi: .rounded(14)
         }
     }
 
@@ -100,6 +146,10 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .poster: .rounded(0)
         case .arcade: .cut(max(6, size * 0.1))
         case .aurora: .rounded(max(10, size * 0.18))
+        case .hardtekk: .rounded(2)
+        case .whitegirl: .rounded(max(8, size * 0.14))
+        case .disco: .rounded(max(6, size * 0.1))
+        case .lofi: .rounded(max(4, size * 0.06))
  }
     }
 
@@ -108,6 +158,10 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
         case .vinyl, .aurora: 1
         case .poster: 2.5
         case .arcade: 1.5
+        case .hardtekk: 2
+        case .whitegirl: 1.5
+        case .disco: 1
+        case .lofi: 1.5
         }
     }
 
@@ -167,6 +221,58 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
          onFill: Color(hex: 0x04241C),
   second: Color(light: 0x6248B8, dark: 0xB7A4FF),
          outline: Color(light: 0x7D93AD, dark: 0xFFFFFF, opacity: 0.25, darkOpacity: 0.16))
+        case .hardtekk:
+     ThemeColors(
+  background: Color(light: 0xE6E8E6, dark: 0x0B0D0B),
+  surface: Color(light: 0xFFFFFF, dark: 0x151915),
+  elevated: Color(light: 0xD3D8D2, dark: 0x232A22),
+  field: Color(light: 0xDCE0DB, dark: 0x1B201A),
+  solid: Color(light: 0xF5F7F4, dark: 0x1A1F19),
+  textSecondary: Color(light: 0x454D45, dark: 0xA9B5A6),
+  accent: Color(light: 0x3F6200, dark: 0xB6FF1A),
+  fill: Color(hex: 0xB6FF1A),
+  onFill: Color(hex: 0x0D1400),
+  second: Color(light: 0xB3261E, dark: 0xFF5436),
+  outline: Color(light: 0x3A423A, dark: 0xB6FF1A, opacity: 0.5))
+        case .whitegirl:
+     ThemeColors(
+  background: Color(light: 0xFFF0F5, dark: 0x24101B),
+  surface: Color(light: 0xFFFFFF, dark: 0x351A29),
+  elevated: Color(light: 0xFFDCE8, dark: 0x4A263A),
+  field: Color(light: 0xFFE6EF, dark: 0x3D1F30),
+  solid: Color(light: 0xFFFFFF, dark: 0x3F2031),
+  textSecondary: Color(light: 0x7A4A60, dark: 0xE0B4C8),
+  accent: Color(light: 0xB81E63, dark: 0xFF9CC6),
+  fill: Color(hex: 0xFF8FBE),
+  onFill: Color(hex: 0x3B0620),
+  second: Color(light: 0x8A5A2B, dark: 0xE9C29A),
+  outline: Color(light: 0xE079A5, dark: 0xFF9CC6, opacity: 0.45))
+        case .disco:
+     ThemeColors(
+  background: Color(light: 0xF8EFE6, dark: 0x170A24),
+  surface: Color(light: 0xFFFFFF, dark: 0x25123A),
+  elevated: Color(light: 0xEBDCF0, dark: 0x381D55),
+  field: Color(light: 0xF0E4F3, dark: 0x2D1645),
+  solid: Color(light: 0xFFFBF5, dark: 0x2F184A),
+  textSecondary: Color(light: 0x5F4A70, dark: 0xC9B3DC),
+  accent: Color(light: 0x7A4E00, dark: 0xFFD166),
+  fill: Color(hex: 0xFFD166),
+  onFill: Color(hex: 0x2B1700),
+  second: Color(light: 0x9A1FA0, dark: 0xFF7AE0),
+  outline: Color(light: 0x8A6420, dark: 0xFFD166, opacity: 0.4))
+        case .lofi:
+     ThemeColors(
+  background: Color(light: 0xEFEBDD, dark: 0x1A211E),
+  surface: Color(light: 0xFAF7EC, dark: 0x242D29),
+  elevated: Color(light: 0xDDE0CC, dark: 0x33403A),
+  field: Color(light: 0xE5E4D3, dark: 0x2B3631),
+  solid: Color(light: 0xFAF7EC, dark: 0x2C3732),
+  textSecondary: Color(light: 0x55604F, dark: 0xAEBDB2),
+  accent: Color(light: 0x2F6148, dark: 0xA9D6B4),
+  fill: Color(hex: 0xA9D6B4),
+  onFill: Color(hex: 0x10281A),
+  second: Color(light: 0x9B4A34, dark: 0xF0A88C),
+  outline: Color(light: 0x6F7D68, dark: 0xA9D6B4, opacity: 0.35))
         }
     }
 }

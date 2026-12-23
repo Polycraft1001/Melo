@@ -52,6 +52,13 @@ struct ThemeTests {
         }
     }
 
+    /// Every theme needs its own icon, with a preview in the asset catalog.
+    @Test(arguments: AppSkin.allCases) func themeHasItsIcon(skin: AppSkin) {
+        let choice = AppIconChoice(skin: skin)
+        #expect(choice.rawValue == skin.rawValue)
+        #expect(UIImage(named: choice.previewName) != nil)
+    }
+
     private func contrast(_ a: Color, _ b: Color, _ style: UIUserInterfaceStyle) -> Double {
  let first = luminance(a, style), second = luminance(b, style)
  return (max(first, second) + 0.05) / (min(first, second) + 0.05)
