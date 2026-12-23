@@ -39,22 +39,92 @@ Le choix se fait dans **Réglages > Thème**.
 
 ## Fonctionnalités
 
-**Écouter**
-- Accueil personnalisé : titres « Pour toi », mixes et artistes à découvrir selon tes écoutes, tes likes et tes playlists
-- Recherche de titres, d'albums et d'artistes, avec pages artiste complètes
-- Radio à partir d'un titre, file de lecture, préchargement du titre suivant
-- Mode hors ligne pour les playlists, avec volume normalisé comme en streaming
-- Paroles synchronisées (LRCLIB), minuterie de veille, fondu et normalisation du volume
+### Accueil et découverte
 
-**Organiser**
-- Import de playlists depuis YouTube, Spotify, Deezer, Apple Music, SoundCloud, un texte ou un CSV
-- Synchronisation avec la playlist d'origine, tri, recherche et retrait des doublons
+- Carte « Reprendre » avec le dernier titre écouté, et raccourcis vers tes titres likés, playlists et titres récents
+- « Pour toi », « Tes mixes » et « Artistes à découvrir », selon tes écoutes, tes likes et tes playlists
+- « Parce que tu écoutes… », tes artistes, tes incontournables et tes écoutes récentes
+- Mix aléatoire d'un artiste par un appui long
+- Actualisation en tirant la page vers le bas
+
+### Recherche
+
+- Suggestions pendant la saisie et recherches récentes
+- Filtres : tout, titres, vidéos, artistes, albums, playlists
+- 12 genres et ambiances à parcourir
+- Pages artiste : titres populaires, albums, singles, vidéos, artistes similaires et présentation
+- Pages album et playlist, à lire, à ajouter à la file ou à enregistrer dans une de tes playlists
+
+### Lecture
+
+- Lecture en arrière-plan, avec commandes sur l'écran verrouillé, dans le centre de contrôle et au casque
+- Lecture aléatoire, répétition de la file ou du titre, AirPlay
+- File d'attente : « Lire ensuite », ajout à la fin, réorganisation par glisser-déposer, retrait et saut direct à un titre
+- Radio à partir de n'importe quel titre
+- Paroles synchronisées (LRCLIB) : touche une ligne pour aller à ce passage ; texte simple si la version synchronisée n'existe pas
+- Minuterie de veille : 5, 15, 30, 45 min, 1 h ou fin du titre
+- Fondu entre les titres, réglable de 0 à 12 s
+- Normalisation du volume, y compris hors ligne
+- Préchargement du titre suivant, et passage automatique au suivant quand un titre est indisponible
+- Gestes : balayer la pochette pour changer de titre, vers le bas pour fermer le lecteur
+- Partage du lien YouTube Music d'un titre
+
+### Bibliothèque et playlists
+
+- Titres likés, avec filtre
+- Historique classé par jour, à effacer titre par titre ou en entier
+- Playlists : création, renommage, suppression, réorganisation et ajout depuis n'importe quelle liste
+- Recherche dans une playlist, tri par titre, artiste, durée ou ajout récent
+- Retrait des doublons
 - Export en texte, en CSV ou en liens YouTube
 
-**Au quotidien**
-- Widgets d'accueil et d'écran verrouillé, Live Activity et Dynamic Island
-- Récap d'écoute : top titres, top artistes, temps estimé
+### Hors ligne
+
+- Téléchargement d'une playlist entière ou des titres manquants, y compris en arrière-plan
+- Copie locale lue en priorité, avec une icône sur les titres téléchargés
+- Suppression des téléchargements d'une playlist en un geste
+
+### Import de playlists
+
+| Source | Ce qui est accepté |
+|---|---|
+| YouTube, YouTube Music | playlists publiques ou non répertoriées |
+| Spotify | playlists et albums publics |
+| Deezer | playlists publiques, liens courts compris |
+| Apple Music | playlists et albums partagés publiquement |
+| SoundCloud | playlists publiques |
+| Texte ou CSV | un titre par ligne (`Artiste - Titre`), ou un export CSV comme celui d'Exportify |
+
+- Aperçu avant l'enregistrement : décoche des titres ou remplace une correspondance à la main
+- Création d'une playlist ou ajout à une playlist existante, sans doublon
+- Synchronisation avec la playlist d'origine, qui n'ajoute que les nouveaux titres
+- Correspondances mémorisées pour réimporter plus vite
+- Notification à la fin si l'app est en arrière-plan
+
+### Récap d'écoute
+
+- Sur 7 jours, 30 jours, l'année ou depuis le début
+- Top 5 des titres et des artistes, temps d'écoute estimé, nombre d'écoutes, de titres et d'artistes
+- Répartition par heure, heure préférée et plus longue série de jours
+- Calculé sur l'iPhone à partir de l'historique
+
+### Widgets et système
+
+- Widget « En lecture » en petit, moyen et grand format, et sur l'écran verrouillé
+- Widget « Écoutés récemment » : un toucher relance le titre
+- Live Activity et Dynamic Island avec pochette, progression et commandes
 - Liquid Glass natif à partir d'iOS 26.1
+
+### Personnalisation
+
+En plus des 8 thèmes :
+
+- 9 icônes d'app, qui peuvent suivre le thème
+- Mode clair, sombre ou automatique
+- Couleur d'accent : celle du thème, celle de la pochette en cours ou 10 couleurs fixes
+- Fond du lecteur : thème, pochette floutée, dégradé ou uni
+- Mini-lecteur flottant ou ancré (avant iOS 26.1), forme des pochettes et densité des listes
+- Retours haptiques désactivables
 
 ## Installer
 
