@@ -57,15 +57,15 @@
 
 - [ ] 35. 🟠 M : suivre un artiste et afficher ses nouvelles sorties sur l'accueil
 - [ ] 36. 🟠 S : bouton « Ne plus recommander » pour un titre ou un artiste
-- [ ] 37. 🟠 M : image du récap à partager, dans le style du thème actif
-- [ ] 38. 🟢 S : comparer le récap avec la période précédente
+- [x] 37. 🟠 M : image du récap à partager, dans le style du thème actif
+- [x] 38. 🟢 S : comparer le récap avec la période précédente
 
 ## Thèmes et interface
 
 - [ ] 39. 🟠 L : éditeur de thèmes (couleurs, scène, barre de lecture)
 - [ ] 40. 🟠 M : partager un thème par fichier ou QR code
 - [ ] 41. 🟢 M : thème automatique selon l'heure ou la playlist
-- [ ] 42. 🟢 S : taille du texte réglable dans les paroles
+- [x] 42. 🟢 S : taille du texte réglable dans les paroles
 - [ ] 43. 🟢 M : image des paroles à partager, limitée à un court extrait
 
 ## Intégration iOS
