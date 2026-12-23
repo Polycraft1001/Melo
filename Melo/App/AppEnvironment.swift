@@ -6,6 +6,9 @@ import Observation
 @MainActor
 @Observable
 final class AppEnvironment {
+    /// Environment of the running app, for Siri and Shortcuts. Nil in previews and tests.
+    @ObservationIgnored private(set) static weak var current: AppEnvironment?
+
     let source: any MusicSourceService
     let container: ModelContainer
     let library: LibraryRepository
@@ -83,7 +86,9 @@ final class AppEnvironment {
             print("[Storage] Falling back to in-memory store: \(error)")
             container = try! MeloSchema.makeContainer(inMemory: true)
         }
-        return AppEnvironment(source: YouTubeMusicSource(), container: container)
+        let environment = AppEnvironment(source: LocalAwareMusicSource(base: YouTubeMusicSource()), container: container)
+        current = environment
+        return environment
     }
 
     /// SwiftUI previews: offline source, in-memory store with sample data.

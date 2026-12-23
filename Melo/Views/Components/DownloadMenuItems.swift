@@ -7,6 +7,11 @@ struct DownloadTrackButton: View {
     let offline: OfflineStore
 
     var body: some View {
+        // Files of the user are already on the device.
+        if !track.isLocal { button }
+    }
+
+    @ViewBuilder private var button: some View {
         switch offline.state(of: track.id) {
         case .none:
             Button { offline.download([track]) } label: {
@@ -30,8 +35,13 @@ struct DownloadTrackButton: View {
 
 /// Same actions for a whole list (playlist, liked tracks).
 struct DownloadListButtons: View {
-    let tracks: [Track]
-    let offline: OfflineStore
+    private let tracks: [Track]
+    private let offline: OfflineStore
+
+    init(tracks: [Track], offline: OfflineStore) {
+        self.tracks = tracks.filter { !$0.isLocal }
+        self.offline = offline
+    }
 
     var body: some View {
         let states = tracks.map { offline.state(of: $0.id) }

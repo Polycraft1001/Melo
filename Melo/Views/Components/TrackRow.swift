@@ -108,8 +108,8 @@ struct TrackRow: View {
                 Label("Ajouter à une playlist", systemImage: "music.note.list")
             }
             DownloadTrackButton(track: track, offline: offline)
-            ShareLink(item: URL(string: "https://music.youtube.com/watch?v=\(track.id)")!) {
-                Label("Partager", systemImage: "square.and.arrow.up")
+            if let url = track.shareURL {
+                ShareLink(item: url) { Label("Partager", systemImage: "square.and.arrow.up") }
             }
         } label: {
             Image(systemName: "ellipsis")
