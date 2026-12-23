@@ -12,8 +12,8 @@
     "base": {
       "SWIFT_VERSION": "5.0",
       "SWIFT_STRICT_CONCURRENCY": "complete",
-      "MARKETING_VERSION": "0.5.1",
-      "CURRENT_PROJECT_VERSION": "9",
+      "MARKETING_VERSION": "0.6.0",
+      "CURRENT_PROJECT_VERSION": "10",
       "DEVELOPMENT_TEAM": "AX8MHT8US5"
     }
   },
