@@ -2,7 +2,7 @@ import Foundation
 
 /// A track placed in the queue. The same song can be queued twice,
 /// so the queue uses its own identity instead of the track id.
-struct QueueItem: Identifiable, Hashable, Sendable {
+struct QueueItem: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     let track: Track
 
@@ -12,10 +12,23 @@ struct QueueItem: Identifiable, Hashable, Sendable {
     }
 }
 
+/// Items taken out of the queue and where they were, to undo the removal.
+struct QueueRemoval: Equatable, Sendable {
+    struct Entry: Equatable, Sendable {
+        let item: QueueItem
+        let index: Int
+        let originalIndex: Int
+    }
+
+    let id = UUID()
+    /// In queue order.
+    let entries: [Entry]
+}
+
 /// Pure value-type playback queue: order, current position, shuffle and repeat.
 ///
 /// No AVFoundation here, so every rule is unit-tested (`PlaybackQueueTests`).
-struct PlaybackQueue: Sendable {
+struct PlaybackQueue: Codable, Sendable {
     /// Items in play order (the shuffled order when shuffle is on).
     private(set) var items: [QueueItem] = []
     /// Order before shuffling, restored when shuffle is turned off.
@@ -28,9 +41,15 @@ struct PlaybackQueue: Sendable {
     var currentItem: QueueItem? { currentIndex.map { items[$0] } }
     var current: Track? { currentItem?.track }
 
+    /// False if a saved queue was damaged: its index would crash.
+    var isConsistent: Bool {
+        guard let currentIndex else { return items.isEmpty }
+        return items.indices.contains(currentIndex) && originalOrder.count == items.count
+    }
+
     /// Items after the current one, as shown in the "Up next" list.
     var upcoming: [QueueItem] {
- guard let currentIndex else { return items }
+        guard let currentIndex else { return items }
         return Array(items[(currentIndex + 1)...])
     }
 
@@ -47,9 +66,9 @@ struct PlaybackQueue: Sendable {
     }
 
     mutating func replace(with tracks: [Track], startAt index: Int, shuffled: Bool,
-     using generator: inout some RandomNumberGenerator) {
+                          using generator: inout some RandomNumberGenerator) {
         items = tracks.map { QueueItem($0) }
- originalOrder = items
+        originalOrder = items
         isShuffled = false
         currentIndex = items.isEmpty ? nil : min(max(index, 0), items.count - 1)
         if shuffled { shuffle(using: &generator) }
@@ -59,58 +78,82 @@ struct PlaybackQueue: Sendable {
     mutating func playNext(_ tracks: [Track]) {
         guard let currentIndex else { append(tracks); return }
         let newItems = tracks.map { QueueItem($0) }
- guard !newItems.isEmpty else { return }
+        guard !newItems.isEmpty else { return }
 
         let currentID = items[currentIndex].id
- items.insert(contentsOf: newItems, at: currentIndex + 1)
+        items.insert(contentsOf: newItems, at: currentIndex + 1)
         if isShuffled {
-     let position = originalOrder.firstIndex { $0.id == currentID }.map { $0 + 1 } ?? originalOrder.endIndex
-     originalOrder.insert(contentsOf: newItems, at: position)
+            let position = originalOrder.firstIndex { $0.id == currentID }.map { $0 + 1 } ?? originalOrder.endIndex
+            originalOrder.insert(contentsOf: newItems, at: position)
         } else {
-     originalOrder = items
+            originalOrder = items
         }
     }
 
     /// Adds tracks at the end ("Ajouter à la file d'attente").
     mutating func append(_ tracks: [Track]) {
         let newItems = tracks.map { QueueItem($0) }
- guard !newItems.isEmpty else { return }
- let firstNewIndex = items.count
- items.append(contentsOf: newItems)
+        guard !newItems.isEmpty else { return }
+        let firstNewIndex = items.count
+        items.append(contentsOf: newItems)
         originalOrder.append(contentsOf: newItems)
         if currentIndex == nil { currentIndex = firstNewIndex }
     }
 
     /// Removes items. The current item is never removed.
-    mutating func remove(_ ids: Set<UUID>) {
+    /// Returns what was removed, for `restore`.
+    @discardableResult
+    mutating func remove(_ ids: Set<UUID>) -> QueueRemoval? {
         let currentID = currentItem?.id
- var removable = ids
+        var removable = ids
         if let currentID { removable.remove(currentID) }
+        let entries = items.enumerated().filter { removable.contains($0.element.id) }.map { index, item in
+            QueueRemoval.Entry(item: item, index: index,
+                               originalIndex: originalOrder.firstIndex { $0.id == item.id } ?? originalOrder.count)
+        }
         items.removeAll { removable.contains($0.id) }
         originalOrder.removeAll { removable.contains($0.id) }
         currentIndex = currentID.flatMap { id in items.firstIndex { $0.id == id } }
-     ?? (items.isEmpty ? nil : 0)
+            ?? (items.isEmpty ? nil : 0)
+        return entries.isEmpty ? nil : QueueRemoval(entries: entries)
+    }
+
+    /// Puts removed items back where they were, or as close as possible after the current item.
+    mutating func restore(_ removal: QueueRemoval) {
+        let base = (currentIndex ?? -1) + 1
+        // Ascending order: each index is right once the previous items are back.
+        for entry in removal.entries {
+            items.insert(entry.item, at: max(base, min(entry.index, items.count)))
+        }
+        if isShuffled {
+            for entry in removal.entries.sorted(by: { $0.originalIndex < $1.originalIndex }) {
+                originalOrder.insert(entry.item, at: min(entry.originalIndex, originalOrder.count))
+            }
+        } else {
+            originalOrder = items
+        }
+        if currentIndex == nil, !items.isEmpty { currentIndex = 0 }
     }
 
     /// Reorders the "Up next" list. Offsets are relative to `upcoming`.
     mutating func moveUpcoming(fromOffsets source: IndexSet, toOffset destination: Int) {
         let base = (currentIndex ?? -1) + 1
- var upcoming = Array(items[base...])
+        var upcoming = Array(items[base...])
         upcoming.moveElements(fromOffsets: source, toOffset: destination)
         items.replaceSubrange(base..., with: upcoming)
         if !isShuffled { originalOrder = items }
     }
 
     mutating func clear() {
- self = PlaybackQueue(repeatMode: repeatMode)
+        self = PlaybackQueue(repeatMode: repeatMode)
     }
 
     /// Keeps the played items and the current one, replaces everything after it (radio).
     /// Shuffle is turned off: a radio has a meaningful order.
     mutating func replaceUpcoming(with tracks: [Track]) {
         guard let currentIndex else {
-     replace(with: tracks)
-     return
+            replace(with: tracks)
+            return
         }
         items.replaceSubrange((currentIndex + 1)..., with: tracks.map { QueueItem($0) })
         isShuffled = false
@@ -127,7 +170,7 @@ struct PlaybackQueue: Sendable {
 
     @discardableResult
     mutating func jump(to id: UUID) -> Track? {
- guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
         currentIndex = index
         return items[index].track
     }
@@ -155,11 +198,11 @@ struct PlaybackQueue: Sendable {
     mutating func goBack() -> Track? {
         guard let currentIndex else { return nil }
         if currentIndex > 0 {
-     self.currentIndex = currentIndex - 1
+            self.currentIndex = currentIndex - 1
         } else if repeatMode != .off {
-     self.currentIndex = items.count - 1
+            self.currentIndex = items.count - 1
         }
- return current
+        return current
     }
 
     // MARK: - Shuffle
@@ -178,9 +221,9 @@ struct PlaybackQueue: Sendable {
     private mutating func shuffle(using generator: inout some RandomNumberGenerator) {
         isShuffled = true
         guard let current = currentItem else {
-     items.shuffle(using: &generator)
-     return
- }
+            items.shuffle(using: &generator)
+            return
+        }
         var rest = items.filter { $0.id != current.id }
         rest.shuffle(using: &generator)
         items = [current] + rest
@@ -190,8 +233,8 @@ struct PlaybackQueue: Sendable {
     private mutating func unshuffle() {
         isShuffled = false
         let currentID = currentItem?.id
- items = originalOrder
+        items = originalOrder
         currentIndex = currentID.flatMap { id in items.firstIndex { $0.id == id } }
-     ?? (items.isEmpty ? nil : 0)
+            ?? (items.isEmpty ? nil : 0)
     }
 }

@@ -18,26 +18,26 @@ struct ImportPlaylistView: View {
   }
      }
      .background { ThemeBackground() }
-            .navigationTitle(syncing == nil ? "Importer" : "Synchroniser")
+     .navigationTitle(syncing == nil ? "Importer" : "Synchroniser")
      .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-         ToolbarItem(placement: .cancellationAction) {
+     .toolbar {
+  ToolbarItem(placement: .cancellationAction) {
       Button("Fermer") { viewModel?.cancel(); runner.end(); dismiss() }
          }
      }
         }
-        .task {
-            if viewModel == nil {
+ .task {
+     if viewModel == nil {
          let model = ImportViewModel(source: environment.source, library: environment.library,
-  cache: .shared, syncing: syncing)
+         cache: .shared, syncing: syncing)
          model.onMatchingStarted = { [runner] in runner.begin() }
   model.onMatchingFinished = { [runner] name, found, total in
       runner.finished(name: name, found: found, total: total)
   }
-         viewModel = model
-         // Synchronising starts at once: the link is already known.
-         if model.isSyncing { model.start() }
-            }
+  viewModel = model
+  // Synchronising starts at once: the link is already known.
+  if model.isSyncing { model.start() }
+     }
         }
     }
 }
@@ -50,24 +50,24 @@ private struct ImportContent: View {
 
     var body: some View {
         switch viewModel.phase {
- case .input: inputStep
+        case .input: inputStep
  case .reading: progressStep(title: "Lecture de la playlist", detail: nil, fraction: nil)
- case .matching(let done, let total):
+        case .matching(let done, let total):
      VStack(spacing: 0) {
   progressStep(title: "Recherche sur YouTube Music",
         detail: "\(done) / \(total)", fraction: total == 0 ? nil : Double(done) / Double(total))
       .frame(height: 170)
-  matchList
+         matchList
      }
- case .preview: previewStep
- case .failed(let message):
+        case .preview: previewStep
+        case .failed(let message):
      VStack(spacing: 18) {
-  Text("Erreur").font(.melo(.caption, weight: .bold)).foregroundStyle(Palette.accent)
-  Text(message).multilineTextAlignment(.center).foregroundStyle(Palette.textSecondary)
+         Text("Erreur").font(.melo(.caption, weight: .bold)).foregroundStyle(Palette.accent)
+         Text(message).multilineTextAlignment(.center).foregroundStyle(Palette.textSecondary)
   Button("Réessayer") { viewModel.start() }.buttonStyle(MeloButtonStyle())
   Button("Modifier le lien") { viewModel.reset() }.buttonStyle(MeloButtonStyle(primary: false))
      }
-     .padding(24)
+            .padding(24)
      .frame(maxWidth: .infinity, maxHeight: .infinity)
  }
     }
@@ -79,8 +79,8 @@ private struct ImportContent: View {
      VStack(alignment: .leading, spacing: 20) {
   VStack(alignment: .leading, spacing: 6) {
       Text("Source").font(.melo(.caption, weight: .bold)).foregroundStyle(Palette.accent)
-      Text("Colle un lien de playlist YouTube, YouTube Music, Spotify ou Deezer, ou une liste de titres (un par ligne, « Artiste - Titre »).")
-   .font(.subheadline)
+      Text("Colle un lien de playlist YouTube, YouTube Music, Spotify, Deezer, Apple Music ou SoundCloud, ou une liste de titres (un par ligne, « Artiste - Titre »).")
+          .font(.subheadline)
    .foregroundStyle(Palette.textSecondary)
   }
 
@@ -92,21 +92,21 @@ private struct ImportContent: View {
       .padding(8)
       .meloPanel(highlighted: inputFocused, fill: Palette.field)
       .overlay(alignment: .topLeading) {
-   if viewModel.input.isEmpty {
+          if viewModel.input.isEmpty {
        Text("https://open.spotify.com/playlist/…")
     .font(.melo(.footnote))
     .foregroundStyle(Palette.textSecondary.opacity(0.6))
-    .padding(14)
+           .padding(14)
     .allowsHitTesting(false)
-   }
+          }
       }
 
-  HStack {
+         HStack {
       if let name = viewModel.detectedSourceName {
    Label {
-Text(name).font(.melo(.caption, weight: .semibold))
+       Text(name).font(.melo(.caption, weight: .semibold))
    } icon: {
-       ThemeMark().fill(Palette.accent).frame(width: 6, height: 11)
+ThemeMark().fill(Palette.accent).frame(width: 6, height: 11)
    }
    .foregroundStyle(Palette.accent)
       }
@@ -114,34 +114,34 @@ Text(name).font(.melo(.caption, weight: .semibold))
       Button {
    viewModel.input = UIPasteboard.general.string ?? viewModel.input
       } label: {
-   Label("Coller", systemImage: "doc.on.clipboard")
+          Label("Coller", systemImage: "doc.on.clipboard")
       }
       .buttonStyle(MeloButtonStyle(primary: false))
-  }
+         }
 
-  Button {
+         Button {
       inputFocused = false
       viewModel.start()
-  } label: {
+         } label: {
       Text("Analyser").frame(maxWidth: .infinity)
-  }
+         }
   .buttonStyle(MeloButtonStyle())
   .disabled(viewModel.detectedSourceName == nil)
 
-  VStack(alignment: .leading, spacing: 6) {
+         VStack(alignment: .leading, spacing: 6) {
       Text("Limites").font(.melo(.caption2, weight: .bold)).foregroundStyle(Palette.textSecondary)
-      Text("Spotify : playlists et albums publics, 100 premiers titres. Les mix personnels (Daily Mix, Découvertes de la semaine) ne sont pas accessibles. Deezer : playlists publiques.")
-   .font(.footnote)
-   .foregroundStyle(Palette.textSecondary)
-  }
-     }
+      Text("Spotify et Apple Music : playlists et albums publics. Deezer et SoundCloud : playlists publiques. Les mix personnels de Spotify (Daily Mix, Découvertes de la semaine) ne sont pas accessibles.")
+          .font(.footnote)
+          .foregroundStyle(Palette.textSecondary)
+         }
+            }
      .padding(16)
  }
         .scrollDismissesKeyboard(.interactively)
     }
 
     private func progressStep(title: LocalizedStringKey, detail: String?, fraction: Double?) -> some View {
- VStack(spacing: 14) {
+        VStack(spacing: 14) {
      HStack(spacing: 8) {
   LoadingDots().foregroundStyle(Palette.accent)
   Text(title).meloHeading(.footnote)
@@ -150,7 +150,7 @@ Text(name).font(.melo(.caption, weight: .semibold))
   ZStack(alignment: .leading) {
       Capsule().fill(Palette.borderSoft)
       if let fraction {
-   Capsule().fill(Palette.accent)
+          Capsule().fill(Palette.accent)
        .frame(width: proxy.size.width * fraction)
        .animation(.easeOut(duration: 0.2), value: fraction)
       } else {
@@ -161,56 +161,57 @@ Text(name).font(.melo(.caption, weight: .semibold))
      .frame(height: 2)
      if let detail { Text(detail).font(.melo(.caption)).foregroundStyle(Palette.textSecondary) }
      Button("Annuler") { viewModel.cancel() }.buttonStyle(MeloButtonStyle(primary: false))
- }
-        .padding(24)
+        }
+ .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var previewStep: some View {
-        VStack(spacing: 0) {
-     VStack(alignment: .leading, spacing: 10) {
-  Picker("Destination", selection: $viewModel.targetPlaylistID) {
+ VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+         Picker("Destination", selection: $viewModel.targetPlaylistID) {
       Text("Nouvelle playlist").tag(UUID?.none)
       ForEach(viewModel.existingPlaylists, id: \.playlistID) { playlist in
-   Text(playlist.name).tag(UUID?.some(playlist.playlistID))
+          Text(playlist.name).tag(UUID?.some(playlist.playlistID))
       }
-  }
+         }
   .pickerStyle(.menu)
-  .tint(Palette.accent)
+         .tint(Palette.accent)
   .disabled(viewModel.isSyncing)
   if viewModel.targetPlaylistID == nil {
       TextField("Nom de la playlist", text: $viewModel.playlistName)
    .font(.headline)
    .padding(10)
-   .meloPanel(fill: Palette.field)
-  }
-  Text("\(viewModel.foundCount) titres trouvés sur \(viewModel.matches.count) · \(viewModel.selectedTracks.count) sélectionnés")
+          .meloPanel(fill: Palette.field)
+         }
+         Text("\(viewModel.foundCount) titres trouvés sur \(viewModel.matches.count) · \(viewModel.selectedTracks.count) sélectionnés")
       .font(.melo(.caption))
       .foregroundStyle(Palette.textSecondary)
-  if viewModel.cachedCount > 0 {
+         if viewModel.cachedCount > 0 {
       Text("\(viewModel.cachedCount) déjà connus (sans recherche)")
    .font(.melo(.caption2))
    .foregroundStyle(Palette.textSecondary)
   }
+  // Only when reading past the first 100 tracks failed.
   if viewModel.mayBeTruncated {
-      Text("Spotify n'affiche publiquement que les 100 premiers titres : la suite n'a pas pu être lue.")
-   .font(.footnote)
-   .foregroundStyle(Palette.accent)
-  }
+      Text("Seuls les 100 premiers titres ont pu être lus sur Spotify. Réessaie plus tard pour avoir la suite.")
+          .font(.footnote)
+          .foregroundStyle(Palette.accent)
+         }
      }
      .padding(16)
 
      matchList
 
      Button {
-  if viewModel.save() != nil { close() }
-     } label: {
-  Text(saveTitle).frame(maxWidth: .infinity)
-     }
+         if viewModel.save() != nil { close() }
+            } label: {
+         Text(saveTitle).frame(maxWidth: .infinity)
+            }
      .buttonStyle(MeloButtonStyle())
      .disabled(viewModel.targetPlaylistID == nil ? viewModel.selectedTracks.isEmpty : viewModel.newTrackCount == 0)
      .padding(16)
- }
+        }
     }
 
     private var saveTitle: String {
@@ -227,8 +228,8 @@ Text(name).font(.melo(.caption, weight: .semibold))
         List(viewModel.matches) { match in
      MatchRow(match: match, toggle: { viewModel.toggle(match.id) }, change: { replacing = match })
   .meloRow()
-        }
- .meloListStyle()
+ }
+        .meloListStyle()
         .sheet(item: $replacing) { match in
      ReplaceMatchSheet(match: match, viewModel: viewModel)
         }
@@ -247,9 +248,9 @@ private struct ReplaceMatchSheet: View {
     enum LoadState: Equatable { case loading, loaded, failed }
 
     var body: some View {
- NavigationStack {
+        NavigationStack {
      VStack(spacing: 0) {
-  VStack(alignment: .leading, spacing: 8) {
+         VStack(alignment: .leading, spacing: 8) {
       Text("Recherché : \(match.wanted.searchQuery)")
    .font(.melo(.caption))
    .foregroundStyle(Palette.textSecondary)
@@ -258,10 +259,10 @@ private struct ReplaceMatchSheet: View {
    .textInputAutocapitalization(.never)
    .submitLabel(.search)
    .onSubmit { Task { await load() } }
-   .padding(10)
+          .padding(10)
    .meloPanel(fill: Palette.field)
   }
-  .padding(16)
+         .padding(16)
   content
      }
      .background { ThemeBackground() }
@@ -270,12 +271,12 @@ private struct ReplaceMatchSheet: View {
      .toolbar {
   ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
      }
-        }
+ }
         .task { await load() }
     }
 
     @ViewBuilder private var content: some View {
- switch state {
+        switch state {
         case .loading:
      ProgressView().frame(maxHeight: .infinity)
         case .failed:
@@ -294,21 +295,21 @@ private struct ReplaceMatchSheet: View {
   } label: {
       HStack(spacing: 12) {
    ArtworkView(url: track.artworkURL, size: 44, cornerStyle: .square)
-   VStack(alignment: .leading, spacing: 2) {
-Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-Text([track.artistName, track.formattedDuration].compactMap { $0 }.joined(separator: " · "))
-    .font(.melo(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
+          VStack(alignment: .leading, spacing: 2) {
+       Text(track.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+       Text([track.artistName, track.formattedDuration].compactMap { $0 }.joined(separator: " · "))
+           .font(.melo(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
    }
    Spacer(minLength: 0)
-   if track.id == match.track?.id {
-Image(systemName: "checkmark").foregroundStyle(Palette.accent)
+          if track.id == match.track?.id {
+       Image(systemName: "checkmark").foregroundStyle(Palette.accent)
    }
       }
       .contentShape(Rectangle())
   }
   .buttonStyle(.plain)
-  .meloRow()
-     }
+         .meloRow()
+            }
      .meloListStyle()
         }
     }
@@ -320,10 +321,9 @@ Image(systemName: "checkmark").foregroundStyle(Palette.accent)
      state = .loaded
  } catch {
      state = .failed
- }
+        }
     }
 }
-
 
 private struct MatchRow: View {
     let match: ImportMatch
@@ -332,20 +332,20 @@ private struct MatchRow: View {
 
     var body: some View {
  HStack(spacing: 8) {
-     Button(action: toggle) {
-  HStack(spacing: 12) {
+            Button(action: toggle) {
+         HStack(spacing: 12) {
       Image(systemName: match.isSelected ? "checkmark.square.fill" : "square")
-   .font(.title3)
+          .font(.title3)
    .foregroundStyle(match.isSelected ? Palette.accent : Palette.textSecondary)
       ArtworkView(url: match.track?.artworkURL, size: 44, cornerStyle: .square)
       VStack(alignment: .leading, spacing: 2) {
    Text(match.wanted.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-   Text(match.wanted.artist).font(.melo(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
-   matchLine
+          Text(match.wanted.artist).font(.melo(.caption2)).foregroundStyle(Palette.textSecondary).lineLimit(1)
+          matchLine
       }
       Spacer(minLength: 0)
-  }
-  .contentShape(Rectangle())
+         }
+         .contentShape(Rectangle())
      }
      .buttonStyle(.plain)
      .disabled(match.track == nil)
@@ -364,7 +364,7 @@ private struct MatchRow: View {
     }
 
     @ViewBuilder private var matchLine: some View {
- switch match.confidence {
+        switch match.confidence {
         case .good:
      Text("→ \(match.track?.title ?? "") · \(match.track?.artistName ?? "")")
   .font(.melo(.caption2)).foregroundStyle(.green).lineLimit(1)
@@ -372,9 +372,9 @@ private struct MatchRow: View {
      Text("? \(match.track?.title ?? "") · \(match.track?.artistName ?? "")")
   .font(.melo(.caption2)).foregroundStyle(.orange).lineLimit(1)
         case .none:
-     Text(match.failed ? "× erreur réseau" : "× introuvable")
+            Text(match.failed ? "× erreur réseau" : "× introuvable")
   .font(.melo(.caption2)).foregroundStyle(Palette.accent)
- }
+        }
     }
 }
 
