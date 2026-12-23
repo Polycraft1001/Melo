@@ -17,6 +17,15 @@
       "category": "entertainment",
       "screenshots": [],
       "versions": [
+ {
+   "version": "0.5.0",
+   "buildVersion": "8",
+   "date": "2026-12-23",
+   "localizedDescription": "Nouvel accueil avec recommandations, mixes et artistes à découvrir. 4 nouveaux thèmes : Hardtekk, White Girl Music, Disco et Lo-fi.",
+   "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.5.0/Melo.ipa",
+   "size": 2855064,
+          "minOSVersion": "17.0"
+ },
         {
           "version": "0.4.1",
           "buildVersion": "7",
