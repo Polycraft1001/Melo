@@ -1,22 +1,61 @@
-# This workflow will build a Swift project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-swift
-
-name: Swift
+# À copier dans .github/workflows/tests.yml pour activer la compilation et les tests à chaque push.
+name: Tests
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche remplace l'exécution en cours.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-
-    runs-on: macos-latest
-
+  tests:
+    name: Compilation et tests
+    runs-on: macos-26
+    timeout-minutes: 45
     steps:
-    - uses: actions/checkout@v4
-    - name: Build
-      run: swift build -v
-    - name: Run tests
-      run: swift test -v
+      - uses: actions/checkout@v4
+
+      - name: Choisir le Xcode stable le plus récent
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+
+      - name: Générer le projet
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compiler
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Melo.xcodeproj -scheme Melo \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build -clonedSourcePackagesDirPath .build/spm \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log
+
+      - name: Tester
+        run: |
+          set -o pipefail
+          device=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[] | select(.key | contains("iOS")) | .value[]
+             | select(.name | startswith("iPhone"))] | last | .udid')
+          xcodebuild test-without-building -project Melo.xcodeproj -scheme Melo \
+            -destination "id=$device" \
+            -derivedDataPath build -clonedSourcePackagesDirPath .build/spm \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee -a xcodebuild.log
+
+      - name: Résumer les erreurs
+        if: always()
+        run: |
+          {
+            echo '```'
+            grep -hE 'error:|recorded an issue|Test run with' xcodebuild.log | sort -u | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
