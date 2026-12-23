@@ -112,21 +112,21 @@ struct LibraryView: View {
         NavigationLink { RecapView() } label: {
             CollectionRow(title: String(localized: "Récap d'écoute"),
                           detail: String(localized: "Top titres, artistes, heures")) {
-                SymbolArtwork(symbol: "chart.bar.fill")
+                SymbolArtwork(size: 52, symbol: "chart.bar.fill")
             }
         }
         .meloRow()
         NavigationLink { SmartPlaylistsView() } label: {
             CollectionRow(title: String(localized: "Playlists intelligentes"),
                           detail: String(localized: "Les plus écoutés, jamais écoutés…")) {
-                SymbolArtwork(symbol: "wand.and.stars")
+                SymbolArtwork(size: 52, symbol: "wand.and.stars")
             }
         }
         .meloRow()
         NavigationLink { LocalFilesView() } label: {
             CollectionRow(title: String(localized: "Fichiers locaux"),
                           detail: String(localized: "\(LocalMusicStore.shared.tracks.count) titres")) {
-                SymbolArtwork(symbol: "folder.fill")
+                SymbolArtwork(size: 52, symbol: "folder.fill")
             }
         }
         .meloRow()
@@ -200,18 +200,6 @@ struct LibraryView: View {
                 ? Label("Détacher", systemImage: "pin.slash")
                 : Label("Épingler", systemImage: "pin")
         }
-    }
-}
-
-private struct SymbolArtwork: View {
-    let symbol: String
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.title2)
-            .foregroundStyle(Palette.accent)
-            .frame(width: 52, height: 52)
-            .meloPanel(fill: Palette.field)
     }
 }
 
