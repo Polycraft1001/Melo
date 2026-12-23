@@ -42,6 +42,37 @@ final class HomeViewModel {
     private(set) var discoveries: [Discovery] = []
     private(set) var isLoadingDiscoveries = false
 
+    /// Similar tracks of one song the user likes, played as a whole.
+    struct Mix: Identifiable {
+        let artist: String
+        let tracks: [Track]
+        var id: String { artist }
+
+ /// Other artists of the mix.
+        var subtitle: String {
+            var seen: Set<String> = [artist]
+     return tracks.map { HomeViewModel.mainArtist($0.artistName) }
+         .filter { !$0.isEmpty && seen.insert($0).inserted }
+         .prefix(3).joined(separator: ", ")
+ }
+
+ var artworkURLs: [URL] {
+     var seen = Set<URL>()
+     return tracks.compactMap(\.artworkURL).filter { seen.insert($0).inserted }.prefix(4).map { $0 }
+        }
+    }
+
+    private(set) var forYou: [Recommender.Suggestion] = []
+    private(set) var mixes: [Mix] = []
+    /// One track per artist the user does not know yet.
+    private(set) var newArtists: [Track] = []
+    private(set) var isLoadingRecommendations = false
+    private(set) var recommendationsFailed = false
+    @ObservationIgnored private var recommendedAt: Date?
+    @ObservationIgnored private var recommendationRequest = 0
+    /// The page must not change at every play: automatic refresh at most twice an hour.
+    private static let recommendationLifetime: TimeInterval = 30 * 60
+
     init(library: LibraryRepository, source: (any MusicSourceService)? = nil) {
         self.library = library
  self.source = source
@@ -53,6 +84,69 @@ final class HomeViewModel {
  case 12..<18: "Bon après-midi"
  default: "Bonsoir"
         }
+    }
+
+    /// Changes when it is worth checking the recommendations again.
+    var recommendationTrigger: String {
+        "\(lastTrack?.id ?? "")|\(library.favorites.isEmpty)|\(library.playlists.count)"
+    }
+
+    /// Reads the radio of the user's key tracks, then ranks the result (see `Recommender`).
+    func loadRecommendations(force: Bool = false) async {
+        guard let source else { return }
+        if !force, !forYou.isEmpty, let recommendedAt,
+           Date.now.timeIntervalSince(recommendedAt) < Self.recommendationLifetime { return }
+
+        let plays = library.history.map { Recommender.Play(track: $0.track, date: $0.playedAt) }
+        let favorites = library.favorites.map(\.track)
+        let playlistTracks = library.playlists.flatMap(\.tracks)
+ let seeds = Recommender.seeds(plays: plays, favorites: favorites, playlistTracks: playlistTracks)
+        guard !seeds.isEmpty else {
+     forYou = []; mixes = []; newArtists = []
+            return
+ }
+
+ recommendationRequest += 1
+ let request = recommendationRequest
+        isLoadingRecommendations = true
+        recommendationsFailed = false
+ defer { if request == recommendationRequest { isLoadingRecommendations = false } }
+
+        let found = await withTaskGroup(of: (Int, [Track]).self) { group in
+     for (index, seed) in seeds.enumerated() {
+         let id = seed.track.id
+  group.addTask { (index, (try? await source.radio(for: id)) ?? []) }
+     }
+            var result: [Int: [Track]] = [:]
+     for await (index, tracks) in group { result[index] = tracks }
+     return result
+        }
+ guard !Task.isCancelled, request == recommendationRequest else { return }
+        let radios = seeds.enumerated().compactMap { index, seed -> Recommender.Radio? in
+     guard let tracks = found[index], !tracks.isEmpty else { return nil }
+     return Recommender.Radio(seed: seed, tracks: tracks)
+ }
+        guard !radios.isEmpty else {
+     // The previous recommendations stay on screen.
+     recommendationsFailed = true
+     return
+        }
+
+        // Large libraries: normalizing thousands of titles stays off the main thread.
+ let known = plays.map(\.track) + favorites + playlistTracks
+ let (suggestions, artists) = await Task.detached(priority: .userInitiated) {
+            let suggestions = Recommender.rank(radios, known: known)
+            return (suggestions, Recommender.newArtists(in: suggestions, known: known))
+ }.value
+        guard !Task.isCancelled, request == recommendationRequest else { return }
+        forYou = suggestions
+        newArtists = artists
+        mixes = radios.map { radio in
+     var seen: Set<String> = [radio.seed.track.id]
+     let others = radio.tracks.filter { seen.insert($0.id).inserted }
+     return Mix(artist: Self.mainArtist(radio.seed.track.artistName), tracks: [radio.seed.track] + others)
+        }
+ recommendedAt = .now
     }
 
     /// Last played track: shown as the big "Reprendre" card.
@@ -159,7 +253,7 @@ final class HomeViewModel {
     /// "Daft Punk, Pharrell Williams" → "Daft Punk"; "A & B" → "A"; "A feat. B" → "A".
     nonisolated static func mainArtist(_ name: String) -> String {
  var result = name
-        for separator in [",", " & ", " feat. ", " feat ", " ft. ", " x ", " • "] {
+        for separator in [",", " & ", " et ", " feat. ", " feat ", " ft. ", " x ", " • "] {
      if let range = result.range(of: separator, options: .caseInsensitive) {
   result = String(result[..<range.lowerBound])
      }

@@ -18,6 +18,7 @@ struct HomeViewModelTests {
  #expect(HomeViewModel.mainArtist("Orelsan feat. Stromae") == "Orelsan")
  #expect(HomeViewModel.mainArtist("Ninho & Jul") == "Ninho")
  #expect(HomeViewModel.mainArtist("Angèle") == "Angèle")
+        #expect(HomeViewModel.mainArtist("Angèle et Roméo Elvis") == "Angèle")
     }
 
     @Test func discoveryKeepsUnheardTracksOfTheArtist() {

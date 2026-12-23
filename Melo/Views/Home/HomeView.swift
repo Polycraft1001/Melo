@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home tab, built only from the user's own listening: "Reprendre" card, shortcuts,
+/// Home tab, built from the user's own listening: "Reprendre" card, shortcuts, recommendations,
 /// favourite artists (tap = instant mix), "Parce que tu écoutes X" discoveries, shelves.
 struct HomeView: View {
     @Environment(HomeViewModel.self) private var home
@@ -20,6 +20,7 @@ struct HomeView: View {
       } else {
    if let track = home.lastTrack { resumeCard(track) }
    if !home.shortcuts.isEmpty { shortcutsGrid }
+       RecommendationShelves()
    if !home.topArtists.isEmpty { artistsShelf }
    ForEach(home.discoveries) { discovery in
        trackShelf(title: "Parce que tu écoutes \(discovery.artist)", tracks: discovery.tracks)
@@ -41,7 +42,15 @@ trackShelf(title: "Tes incontournables", tracks: home.topTracks)
      .navigationDestination(for: StoredPlaylist.self) { LocalPlaylistView(playlist: $0) }
          .musicDestinations()
      .task(id: home.topArtists.prefix(2).map(\.name)) { await home.loadDiscoveries() }
-     .refreshable { await home.loadDiscoveries(force: true) }
+            .task(id: home.recommendationTrigger) { await home.loadRecommendations() }
+     .refreshable {
+  // Own task: redrawing the page during the refresh must not cancel it.
+         await Task {
+      async let discoveries: Void = home.loadDiscoveries(force: true)
+      async let recommendations: Void = home.loadRecommendations(force: true)
+      _ = await (discoveries, recommendations)
+  }.value
+     }
      .sheet(isPresented: $isImporting) {
   ImportPlaylistView().meloEnvironment(environment)
      }
