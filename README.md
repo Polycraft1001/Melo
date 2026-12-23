@@ -6,11 +6,12 @@
 
 **Le lecteur de musique iPhone qui change complètement de tête selon ton humeur.**
 
-Recherche et lecture directe depuis YouTube et YouTube Music, 8 thèmes complets, widgets et import de playlists.
+Recherche et lecture directe depuis YouTube et YouTube Music, 8 thèmes complets, mode hors ligne, widgets et import de playlists.
 
 [![Version](https://img.shields.io/github/v/release/Polycraft1001/Melo?label=version&color=3E8F63)](https://github.com/Polycraft1001/Melo/releases/latest)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-Swift%205-F05138?logo=swift&logoColor=white)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 [Installer](#installer) · [Thèmes](#thèmes) · [Fonctionnalités](#fonctionnalités) · [Développer](#développer) · [Documentation technique](docs/DEVELOPPEMENT.md)
 
@@ -42,14 +43,13 @@ Le choix se fait dans **Réglages > Thème**.
 - Accueil personnalisé : titres « Pour toi », mixes et artistes à découvrir selon tes écoutes, tes likes et tes playlists
 - Recherche de titres, d'albums et d'artistes, avec pages artiste complètes
 - Radio à partir d'un titre, file de lecture, préchargement du titre suivant
+- Mode hors ligne pour les playlists, avec volume normalisé comme en streaming
 - Paroles synchronisées (LRCLIB), minuterie de veille, fondu et normalisation du volume
 
 **Organiser**
-- Import de playlists depuis YouTube, Spotify, Deezer, un texte ou un CSV
-- Import Apple Music et SoundCloud (expérimental, pas encore vérifié sur de vraies playlists)
+- Import de playlists depuis YouTube, Spotify, Deezer, Apple Music, SoundCloud, un texte ou un CSV
 - Synchronisation avec la playlist d'origine, tri, recherche et retrait des doublons
 - Export en texte, en CSV ou en liens YouTube
-- Mode hors ligne pour les playlists (pas encore testé sur un iPhone)
 
 **Au quotidien**
 - Widgets d'accueil et d'écran verrouillé, Live Activity et Dynamic Island
@@ -100,3 +100,7 @@ L'architecture, les tests, la publication d'une version et les pièges connus so
 Les idées et les bugs sont les bienvenus dans les [issues](https://github.com/Polycraft1001/Melo/issues). Pour un bug, indique ton modèle d'iPhone, ta version d'iOS et celle de Melo.
 
 Les commits sont petits, en français et préfixés : `feat:`, `fix:`, `perf:`, `docs:`.
+
+## Licence
+
+Le code de Melo est distribué sous [licence MIT](LICENSE).
