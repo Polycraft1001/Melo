@@ -14,12 +14,12 @@ actor ImageLoader {
     private var inFlight: [URL: Task<UIImage, any Error>] = [:]
 
     init() {
- memory.countLimit = 300
+        memory.countLimit = 300
         memory.totalCostLimit = 80 * 1024 * 1024
- let configuration = URLSessionConfiguration.default
+        let configuration = URLSessionConfiguration.default
         configuration.urlCache = URLCache(memoryCapacity: 0, diskCapacity: 200 * 1024 * 1024,
-      directory: URL.cachesDirectory.appending(path: "Artwork"))
- configuration.requestCachePolicy = .returnCacheDataElseLoad
+                                          directory: URL.cachesDirectory.appending(path: "Artwork"))
+        configuration.requestCachePolicy = .returnCacheDataElseLoad
         session = URLSession(configuration: configuration)
     }
 
@@ -29,27 +29,33 @@ actor ImageLoader {
     }
 
     func image(for url: URL) async throws -> UIImage {
- if let cached = memory.object(forKey: url as NSURL) { return cached }
+        if let cached = memory.object(forKey: url as NSURL) { return cached }
         if let running = inFlight[url] { return try await running.value }
 
         let session = session
- let task = Task.detached(priority: .userInitiated) { () throws -> UIImage in
-     let (data, response) = try await session.data(from: url)
-     guard (response as? HTTPURLResponse).map({ 200..<300 ~= $0.statusCode }) ?? true,
-    let image = UIImage(data: data) else { throw URLError(.cannotDecodeContentData) }
-     // Decode off the main thread so scrolling stays smooth.
-     return await image.byPreparingForDisplay() ?? image
- }
+        let task = Task.detached(priority: .userInitiated) { () throws -> UIImage in
+            let (data, response) = try await session.data(from: url)
+            guard (response as? HTTPURLResponse).map({ 200..<300 ~= $0.statusCode }) ?? true,
+                  let image = UIImage(data: data) else { throw URLError(.cannotDecodeContentData) }
+            // Decode off the main thread so scrolling stays smooth.
+            return await image.byPreparingForDisplay() ?? image
+        }
         inFlight[url] = task
         defer { inFlight[url] = nil }
 
- let image = try await task.value
+        let image = try await task.value
         let cost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
- memory.setObject(image, forKey: url as NSURL, cost: cost)
+        memory.setObject(image, forKey: url as NSURL, cost: cost)
         return image
     }
 
     func clearMemory() {
         memory.removeAllObjects()
+    }
+
+    /// Memory and disk.
+    func clearAll() {
+        clearMemory()
+        session.configuration.urlCache?.removeAllCachedResponses()
     }
 }
