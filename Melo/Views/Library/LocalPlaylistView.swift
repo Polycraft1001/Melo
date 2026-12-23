@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// A user playlist: play, reorder, remove, rename, delete.
+/// A user playlist: play, reorder, select, edit, delete.
 struct LocalPlaylistView: View {
     let playlist: StoredPlaylist
 
     @Environment(LibraryRepository.self) private var library
     @Environment(PlayerViewModel.self) private var player
     @Environment(\.dismiss) private var dismiss
-    @State private var isRenaming = false
-    @State private var renameText = ""
+    @State private var isEditing = false
+    @State private var isSelecting = false
     @State private var isConfirmingDelete = false
     @State private var editMode: EditMode = .inactive
     @State private var filter = ""
@@ -36,9 +36,10 @@ struct LocalPlaylistView: View {
         let canReorder = order == .custom && !onlyDownloaded && filter.trimmingCharacters(in: .whitespaces).isEmpty
         let duplicateCount = library.duplicateEntries(in: playlist).count
         List {
-            CollectionHeader(title: playlist.name, subtitle: "",
+            CollectionHeader(title: playlist.name, subtitle: playlist.details ?? "",
                              detail: detail(count: tracks.count),
-                             artworkURL: nil, mosaic: playlist.artworkURLs, tracks: shown)
+                             artworkURL: nil, customArtwork: AnyView(PlaylistCover(playlist: playlist, size: 230)),
+                             tracks: shown)
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
@@ -87,11 +88,6 @@ struct LocalPlaylistView: View {
                 }
             }
         }
-        .alert("Renommer la playlist", isPresented: $isRenaming) {
-            TextField("Nom", text: $renameText)
-            Button("Renommer") { library.renamePlaylist(playlist, to: renameText) }
-            Button("Annuler", role: .cancel) {}
-        }
         .confirmationDialog("Supprimer « \(playlist.name) » ?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) {
                 dismiss()
@@ -105,12 +101,8 @@ struct LocalPlaylistView: View {
         } message: {
             Text("\(duplicatesRemoved ?? 0) titres en double ont été retirés (la première occurrence est gardée).")
         }
-        .sheet(item: $export) { file in
-            ShareSheet(items: [file.url]).ignoresSafeArea()
-        }
-        .sheet(isPresented: $isSyncing) {
-            ImportPlaylistView(syncing: playlist).meloEnvironment(environment)
-        }
+        .modifier(PlaylistSheets(playlist: playlist, export: $export, isSyncing: $isSyncing,
+                                 isEditing: $isEditing, isSelecting: $isSelecting))
     }
 
     private func optionsMenu(tracks: [Track], duplicateCount: Int) -> some View {
@@ -124,6 +116,8 @@ struct LocalPlaylistView: View {
             Toggle(isOn: $onlyDownloaded) {
                 Label("Téléchargés seulement", systemImage: "line.3.horizontal.decrease.circle")
             }
+            Button { isSelecting = true } label: { Label("Sélectionner", systemImage: "checkmark.circle") }
+                .disabled(tracks.isEmpty)
             Button {
                 withAnimation { order = .custom; filter = ""; onlyDownloaded = false; editMode = .active }
             } label: {
@@ -153,16 +147,15 @@ struct LocalPlaylistView: View {
     }
 
     @ViewBuilder private func secondaryOptions(tracks: [Track]) -> some View {
-        Button {
-            renameText = playlist.name
-            isRenaming = true
-        } label: {
-            Label("Renommer", systemImage: "pencil")
-        }
+        Button { isEditing = true } label: { Label("Modifier", systemImage: "pencil") }
         if playlist.sourceLink != nil {
             Button { isSyncing = true } label: {
                 Label("Synchroniser avec la source", systemImage: "arrow.triangle.2.circlepath")
             }
+        }
+        // The downloads are started by `LaunchTasks`.
+        Toggle(isOn: Binding(get: { playlist.autoDownload }, set: { library.setAutoDownload($0, of: playlist) })) {
+            Label("Toujours télécharger", systemImage: "arrow.down.circle.dotted")
         }
         DownloadListButtons(tracks: tracks, offline: offline)
         Button { player.addToQueue(tracks) } label: {
@@ -195,6 +188,37 @@ struct LocalPlaylistView: View {
             ? String(localized: "\(minutes / 60) h \(minutes % 60) min")
             : String(localized: "\(minutes) min")
         return "\(countText) · \(durationText)"
+    }
+}
+
+/// Kept apart: a longer modifier chain is slow to compile.
+private struct PlaylistSheets: ViewModifier {
+    let playlist: StoredPlaylist
+    @Binding var export: LocalPlaylistView.ExportFile?
+    @Binding var isSyncing: Bool
+    @Binding var isEditing: Bool
+    @Binding var isSelecting: Bool
+    @Environment(AppEnvironment.self) private var environment
+    @Environment(LibraryRepository.self) private var library
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $export) { file in
+                ShareSheet(items: [file.url]).ignoresSafeArea()
+            }
+            .sheet(isPresented: $isSyncing) {
+                ImportPlaylistView(syncing: playlist).meloEnvironment(environment)
+            }
+            .sheet(isPresented: $isEditing) {
+                PlaylistEditSheet(playlist: playlist).meloEnvironment(environment)
+            }
+            .sheet(isPresented: $isSelecting) {
+                let entries = playlist.sortedEntries
+                TrackSelectionSheet(tracks: entries.map(\.track), removalLabel: "Retirer de la playlist") { positions in
+                    library.removeEntries(positions.map { entries[$0] }, from: playlist)
+                }
+                .meloEnvironment(environment)
+            }
     }
 }
 

@@ -4,7 +4,9 @@ struct FavoritesView: View {
     @Environment(LibraryViewModel.self) private var library
     @Environment(PlayerViewModel.self) private var player
     @Environment(OfflineStore.self) private var offline
+    @Environment(AppEnvironment.self) private var environment
     @State private var onlyDownloaded = false
+    @State private var isSelecting = false
 
     var body: some View {
         @Bindable var library = library
@@ -38,6 +40,10 @@ struct FavoritesView: View {
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
                         Menu {
+                            Button { isSelecting = true } label: {
+                                Label("Sélectionner", systemImage: "checkmark.circle")
+                            }
+                            .disabled(tracks.isEmpty)
                             Toggle(isOn: $onlyDownloaded) {
                                 Label("Téléchargés seulement", systemImage: "line.3.horizontal.decrease.circle")
                             }
@@ -48,6 +54,12 @@ struct FavoritesView: View {
                         }
                         .accessibilityLabel(Text("Options des favoris"))
                     }
+                }
+                .sheet(isPresented: $isSelecting) {
+                    TrackSelectionSheet(tracks: tracks, removalLabel: "Retirer des favoris") { positions in
+                        positions.map { tracks[$0] }.forEach { library.library.setFavorite($0, false) }
+                    }
+                    .meloEnvironment(environment)
                 }
             }
         }

@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Complete copy of the library and settings, saved as one JSON file.
-/// Downloaded audio is not included.
+/// Audio (downloads and files of the user) is not included.
 struct MeloBackup: Codable, Sendable {
     struct DatedTrack: Codable, Sendable {
         var track: Track
@@ -17,6 +17,11 @@ struct MeloBackup: Codable, Sendable {
         var createdAt: Date
         var updatedAt: Date
         var entries: [DatedTrack]
+        // Optional: missing from the first backups.
+        var details: String?
+        var folder: String?
+        var autoDownload: Bool?
+        var coverData: Data?
     }
 
     struct Summary: Equatable, Sendable {
@@ -62,7 +67,8 @@ struct MeloBackup: Codable, Sendable {
     // MARK: - Settings
 
     private static func isSetting(_ key: String) -> Bool {
-        key.hasPrefix("appearance.") || key.hasPrefix("playback.") || key == "offline.wifiOnly" || key == "library.order"
+        key.hasPrefix("appearance.") || key.hasPrefix("playback.") || key.hasPrefix("recommendations.")
+            || key == "followedArtists" || key == "offline.wifiOnly" || key == "library.order"
     }
 
     static func settingsData(from defaults: UserDefaults) -> Data? {
@@ -82,14 +88,19 @@ extension LibraryRepository {
     func makeBackup(settings defaults: UserDefaults = .standard) -> MeloBackup {
         MeloBackup(
             favorites: favorites.map { .init(track: $0.track, date: $0.addedAt) },
-            playlists: playlists.map { playlist in
-                .init(id: playlist.playlistID, name: playlist.name, sourceLink: playlist.sourceLink,
-                      isPinned: playlist.isPinned, createdAt: playlist.createdAt, updatedAt: playlist.updatedAt,
-                      entries: playlist.sortedEntries.map { .init(track: $0.track, date: $0.addedAt) })
-            },
+            playlists: playlists.map(Self.backup),
             history: plays(since: nil).map { .init(track: $0.track, date: $0.playedAt) },
             settings: MeloBackup.settingsData(from: defaults)
         )
+    }
+
+    private static func backup(_ playlist: StoredPlaylist) -> MeloBackup.Playlist {
+        MeloBackup.Playlist(
+            id: playlist.playlistID, name: playlist.name, sourceLink: playlist.sourceLink,
+            isPinned: playlist.isPinned, createdAt: playlist.createdAt, updatedAt: playlist.updatedAt,
+            entries: playlist.sortedEntries.map { .init(track: $0.track, date: $0.addedAt) },
+            details: playlist.details, folder: playlist.folder,
+            autoDownload: playlist.autoDownload, coverData: playlist.coverData)
     }
 
     /// Adds what is missing. Nothing already in the library is deleted, so restoring twice is harmless.
@@ -112,6 +123,10 @@ extension LibraryRepository {
                 context.insert(playlist)
                 playlist.sourceLink = saved.sourceLink
                 playlist.isPinned = saved.isPinned
+                playlist.details = saved.details
+                playlist.folder = saved.folder
+                playlist.autoDownload = saved.autoDownload ?? false
+                playlist.coverData = saved.coverData
                 insert(saved.entries, into: playlist)
                 playlist.updatedAt = saved.updatedAt
                 summary.playlists += 1

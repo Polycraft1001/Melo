@@ -1,42 +1,20 @@
 import SwiftUI
 
-/// Library tab: liked songs, history, recap, then playlists.
+/// Library tab: liked songs, history, recap, automatic playlists, files, then playlists and folders.
 struct LibraryView: View {
     @Environment(LibraryViewModel.self) private var library
     @Environment(AppEnvironment.self) private var environment
     @AppStorage("library.order") private var order: LibraryOrder = .recent
     @State private var isImporting = false
     @State private var playlistToDelete: StoredPlaylist?
+    @State private var playlistToMove: StoredPlaylist?
+    @State private var folderName = ""
 
     var body: some View {
         @Bindable var library = library
         NavigationStack {
             List {
-                NavigationLink { FavoritesView() } label: {
-                    CollectionRow(title: String(localized: "Titres likés"),
-                                  detail: String(localized: "\(library.count(for: .favorites)) titres")) {
-                        LikedArtwork(size: 52)
-                    }
-                }
-                .meloRow()
-                NavigationLink { HistoryView() } label: {
-                    CollectionRow(title: String(localized: "Historique"),
-                                  detail: String(localized: "\(library.count(for: .history)) écoutes")) {
-                        HistoryArtwork(size: 52)
-                    }
-                }
-                .meloRow()
-                NavigationLink { RecapView() } label: {
-                    CollectionRow(title: String(localized: "Récap d'écoute"),
-                                  detail: String(localized: "Top titres, artistes, heures")) {
-                        Image(systemName: "chart.bar.fill")
-                            .font(.title2)
-                            .foregroundStyle(Palette.accent)
-                            .frame(width: 52, height: 52)
-                            .meloPanel(fill: Palette.field)
-                    }
-                }
-                .meloRow()
+                collections
 
                 SectionHeader(title: "Playlists")
                     .padding(.horizontal, -16)
@@ -62,9 +40,7 @@ struct LibraryView: View {
                         .meloRow()
                 }
 
-                ForEach(order.arrange(library.playlists)) { playlist in
-                    row(playlist)
-                }
+                playlistRows
             }
             .meloListStyle()
             .navigationTitle("Bibliothèque")
@@ -98,6 +74,14 @@ struct LibraryView: View {
                 Button("Renommer") { library.confirmRename() }
                 Button("Annuler", role: .cancel) {}
             }
+            .alert("Nouveau dossier", isPresented: Binding(
+                get: { playlistToMove != nil },
+                set: { if !$0 { playlistToMove = nil } }
+            ), presenting: playlistToMove) { playlist in
+                TextField("Nom", text: $folderName)
+                Button("Créer") { library.library.move(playlist, toFolder: folderName) }
+                Button("Annuler", role: .cancel) {}
+            }
             .alert("Supprimer la playlist ?", isPresented: Binding(
                 get: { playlistToDelete != nil },
                 set: { if !$0 { playlistToDelete = nil } }
@@ -110,6 +94,62 @@ struct LibraryView: View {
         }
     }
 
+    @ViewBuilder private var collections: some View {
+        NavigationLink { FavoritesView() } label: {
+            CollectionRow(title: String(localized: "Titres likés"),
+                          detail: String(localized: "\(library.count(for: .favorites)) titres")) {
+                LikedArtwork(size: 52)
+            }
+        }
+        .meloRow()
+        NavigationLink { HistoryView() } label: {
+            CollectionRow(title: String(localized: "Historique"),
+                          detail: String(localized: "\(library.count(for: .history)) écoutes")) {
+                HistoryArtwork(size: 52)
+            }
+        }
+        .meloRow()
+        NavigationLink { RecapView() } label: {
+            CollectionRow(title: String(localized: "Récap d'écoute"),
+                          detail: String(localized: "Top titres, artistes, heures")) {
+                SymbolArtwork(symbol: "chart.bar.fill")
+            }
+        }
+        .meloRow()
+        NavigationLink { SmartPlaylistsView() } label: {
+            CollectionRow(title: String(localized: "Playlists intelligentes"),
+                          detail: String(localized: "Les plus écoutés, jamais écoutés…")) {
+                SymbolArtwork(symbol: "wand.and.stars")
+            }
+        }
+        .meloRow()
+        NavigationLink { LocalFilesView() } label: {
+            CollectionRow(title: String(localized: "Fichiers locaux"),
+                          detail: String(localized: "\(LocalMusicStore.shared.tracks.count) titres")) {
+                SymbolArtwork(symbol: "folder.fill")
+            }
+        }
+        .meloRow()
+    }
+
+    /// Folders first, then the playlists without a folder.
+    @ViewBuilder private var playlistRows: some View {
+        let playlists = order.arrange(library.playlists)
+        ForEach(library.library.folders, id: \.self) { folder in
+            let content = playlists.filter { $0.folder == folder }
+            DisclosureGroup {
+                ForEach(content) { row($0) }
+            } label: {
+                Label { Text("\(folder) (\(content.count))").font(.body.weight(.semibold)) } icon: {
+                    Image(systemName: "folder").foregroundStyle(Palette.accent)
+                }
+                .padding(.vertical, 8)
+            }
+            .meloRow(trailing: 16)
+        }
+        ForEach(playlists.filter { $0.folder == nil }) { row($0) }
+    }
+
     private func row(_ playlist: StoredPlaylist) -> some View {
         NavigationLink(value: playlist) {
             PlaylistRow(playlist: playlist)
@@ -117,6 +157,7 @@ struct LibraryView: View {
         .meloRow()
         .contextMenu {
             pinButton(playlist)
+            folderMenu(playlist)
             Button { library.startRenaming(playlist) } label: { Label("Renommer", systemImage: "pencil") }
             Button(role: .destructive) { playlistToDelete = playlist } label: { Label("Supprimer", systemImage: "trash") }
         }
@@ -132,12 +173,45 @@ struct LibraryView: View {
         }
     }
 
+    private func folderMenu(_ playlist: StoredPlaylist) -> some View {
+        Menu {
+            ForEach(library.library.folders.filter { $0 != playlist.folder }, id: \.self) { folder in
+                Button(folder) { withAnimation { library.library.move(playlist, toFolder: folder) } }
+            }
+            Button {
+                folderName = ""
+                playlistToMove = playlist
+            } label: {
+                Label("Nouveau dossier…", systemImage: "folder.badge.plus")
+            }
+            if playlist.folder != nil {
+                Button { withAnimation { library.library.move(playlist, toFolder: nil) } } label: {
+                    Label("Sortir du dossier", systemImage: "folder.badge.minus")
+                }
+            }
+        } label: {
+            Label("Mettre dans un dossier", systemImage: "folder")
+        }
+    }
+
     private func pinButton(_ playlist: StoredPlaylist) -> some View {
         Button { withAnimation { library.library.togglePin(playlist) } } label: {
             playlist.isPinned
                 ? Label("Détacher", systemImage: "pin.slash")
                 : Label("Épingler", systemImage: "pin")
         }
+    }
+}
+
+private struct SymbolArtwork: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.title2)
+            .foregroundStyle(Palette.accent)
+            .frame(width: 52, height: 52)
+            .meloPanel(fill: Palette.field)
     }
 }
 
@@ -166,7 +240,7 @@ struct PlaylistRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            PlaylistMosaicView(urls: playlist.artworkURLs, size: 52)
+            PlaylistCover(playlist: playlist, size: 52)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(playlist.name).font(.body.weight(.semibold)).lineLimit(1)

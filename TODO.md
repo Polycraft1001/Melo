@@ -38,25 +38,25 @@
 - [x] 21. 🔴 S : télécharger un titre seul depuis son menu
 - [x] 22. 🟠 S : télécharger un album ou tous les titres likés
 - [x] 23. 🟠 M : écran des téléchargements (en cours, en échec, relancer, trier par taille)
-- [ ] 24. 🟠 M : téléchargement automatique des nouveaux titres d'une playlist choisie
+- [x] 24. 🟠 M : téléchargement automatique des nouveaux titres d'une playlist choisie
 - [x] 25. 🟠 S : filtre « Téléchargés » dans les playlists et les titres likés
-- [ ] 26. 🟢 M : enregistrer les paroles avec le titre téléchargé
+- [x] 26. 🟢 M : enregistrer les paroles avec le titre téléchargé
 
 ## Bibliothèque et playlists
 
 - [x] 27. 🔴 M : sauvegarde et restauration complètes dans un fichier (playlists, likes, historique, réglages)
-- [ ] 28. 🔴 L : lecture de fichiers locaux (MP3, M4A, FLAC) depuis l'app Fichiers
-- [ ] 29. 🟠 M : sélection multiple de titres (ajouter, retirer, télécharger)
+- [x] 28. 🔴 L : lecture de fichiers locaux (MP3, M4A, FLAC) depuis l'app Fichiers (sans pochette ; le bouton Partager du grand lecteur reste à masquer pour ces titres)
+- [x] 29. 🟠 M : sélection multiple de titres (ajouter, retirer, télécharger)
 - [x] 30. 🟠 S : épingler des playlists en haut de la bibliothèque
 - [x] 31. 🟠 S : trier la liste des playlists (nom, date, nombre de titres)
-- [ ] 32. 🟠 M : image et description personnalisées pour une playlist
-- [ ] 33. 🟠 M : playlists intelligentes (les plus écoutés, jamais écoutés, likés ce mois-ci)
-- [ ] 34. 🟢 M : dossiers de playlists
+- [x] 32. 🟠 M : image et description personnalisées pour une playlist
+- [x] 33. 🟠 M : playlists intelligentes (les plus écoutés, jamais écoutés, likés ce mois-ci)
+- [x] 34. 🟢 M : dossiers de playlists
 
 ## Découverte et récap
 
-- [ ] 35. 🟠 M : suivre un artiste et afficher ses nouvelles sorties sur l'accueil
-- [ ] 36. 🟠 S : bouton « Ne plus recommander » pour un titre ou un artiste
+- [x] 35. 🟠 M : suivre un artiste et afficher ses nouvelles sorties sur l'accueil
+- [x] 36. 🟠 S : bouton « Ne plus recommander » pour un titre ou un artiste
 - [x] 37. 🟠 M : image du récap à partager, dans le style du thème actif
 - [x] 38. 🟢 S : comparer le récap avec la période précédente
 
@@ -64,24 +64,25 @@
 
 - [ ] 39. 🟠 L : éditeur de thèmes (couleurs, scène, barre de lecture)
 - [ ] 40. 🟠 M : partager un thème par fichier ou QR code
-- [ ] 41. 🟢 M : thème automatique selon l'heure ou la playlist
+- [x] 41. 🟢 M : thème automatique selon l'heure ou la playlist (fait selon l'heure)
 - [x] 42. 🟢 S : taille du texte réglable dans les paroles
-- [ ] 43. 🟢 M : image des paroles à partager, limitée à un court extrait
+- [x] 43. 🟢 M : image des paroles à partager, limitée à un court extrait
 
 ## Intégration iOS
 
-- [ ] 44. 🟠 M : actions Siri et Raccourcis pour lancer une playlist, les titres likés ou une radio
-- [ ] 45. 🟢 M : bouton lecture/pause dans le centre de contrôle (iOS 18 et plus)
+- [x] 44. 🟠 M : actions Siri et Raccourcis pour lancer une playlist, les titres likés ou une radio
+- [x] 45. 🟢 M : bouton lecture/pause dans le centre de contrôle (iOS 18 et plus)
 - [ ] 46. 🟢 L : CarPlay (demande une autorisation d'Apple, difficile à obtenir avec SideStore)
 
 ## Qualité et projet
 
-- [ ] 47. 🔴 M : compilation et tests automatiques à chaque push (GitHub Actions)
+- [ ] 47. 🔴 M : compilation et tests automatiques à chaque push (GitHub Actions) : workflow prêt dans `docs/github-actions-tests.yml`, à copier dans `.github/workflows/tests.yml`
 - [ ] 48. 🔴 S : captures d'écran et GIF des thèmes dans le README et dans `source.json`
 - [ ] 49. 🟠 M : traduire l'interface en anglais (langue déclarée dans `Info.plist`, mais aucune traduction)
 - [ ] 50. 🟢 L : source Jellyfin ou Navidrome, via `MusicSourceService`
 
 ## Ordre conseillé
 
-1. **Prochaine version** : 47 et 48
-2. **Version suivante** : 28, puis 39 et 40
+1. **Avant tout** : activer 47, puis corriger ce que la compilation signale
+2. **Prochaine version** : 48
+3. **Version suivante** : 39 et 40
