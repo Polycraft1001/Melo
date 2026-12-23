@@ -8,6 +8,7 @@ struct LyricsView: View {
     @ScaledMetric(relativeTo: .title3) private var plainSize: CGFloat = 20
     @State private var state: LoadState = .loading
     @State private var loadedFor: String?
+    @State private var isSharing = false
 
     enum LoadState: Equatable {
         case loading
@@ -28,12 +29,28 @@ struct LyricsView: View {
                 .navigationTitle(player.track?.title ?? String(localized: "Paroles"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { sizeMenu }
+                    ToolbarItemGroup(placement: .topBarLeading) {
+                        sizeMenu
+                        Button { isSharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                            .disabled(shareableLines.isEmpty)
+                            .accessibilityLabel(Text("Partager un extrait"))
+                    }
                     ToolbarItem(placement: .confirmationAction) { Button("OK") { dismiss() } }
+                }
+                .sheet(isPresented: $isSharing) {
+                    if let track = player.track { LyricsShareSheet(track: track, lines: shareableLines) }
                 }
         }
         // Reloads when the track changes while the sheet is open.
         .task(id: player.track?.id) { await load() }
+    }
+
+    private var shareableLines: [String] {
+        guard case .loaded(let lyrics) = state else { return [] }
+        let lines = lyrics.synced.isEmpty
+            ? (lyrics.plain ?? "").components(separatedBy: .newlines)
+            : lyrics.synced.map(\.text)
+        return lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
     private var sizeMenu: some View {
@@ -93,6 +110,13 @@ struct LyricsView: View {
         guard let track = player.track else { state = .notFound; return }
         guard force || loadedFor != track.id else { return }
         state = .loading
+        // Saved with the download: no network needed.
+        if let saved = await OfflineLyrics.shared.lyrics(for: track.id) {
+            guard !Task.isCancelled else { return }
+            state = .loaded(saved)
+            loadedFor = track.id
+            return
+        }
         do {
             let lyrics = try await service.lyrics(for: track)
             guard !Task.isCancelled else { return }

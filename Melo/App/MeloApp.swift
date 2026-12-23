@@ -6,9 +6,10 @@ struct MeloApp: App {
 
     var body: some Scene {
         WindowGroup {
-     RootView()
-         .meloEnvironment(environment)
-  .task { environment.player.warmUp() }
- }
+            RootView()
+                .modifier(LaunchTasks())
+                .meloEnvironment(environment)
+                .task { environment.player.warmUp() }
+        }
     }
 }

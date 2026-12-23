@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// "Données" section of the settings: backup, history and image cache.
+/// "Données" section of the settings: backup, history, hidden recommendations and image cache.
 struct DataSettingsSection: View {
     private struct BackupFile: Identifiable {
         let id = UUID()
@@ -13,6 +13,7 @@ struct DataSettingsSection: View {
     @State private var backupFile: BackupFile?
     @State private var isPickingBackup = false
     @State private var message: String?
+    private let blocklist = RecommendationBlocklist.shared
 
     var body: some View {
         Section {
@@ -30,6 +31,8 @@ struct DataSettingsSection: View {
                                     titleVisibility: .visible) {
                     Button("Effacer l'historique", role: .destructive) { library.clearHistory() }
                 }
+            Button("Réautoriser les recommandations masquées") { blocklist.clear() }
+                .disabled(blocklist.isEmpty)
             Button("Vider le cache des images") {
                 Task { await ImageLoader.shared.clearAll() }
             }
