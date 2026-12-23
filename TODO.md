@@ -9,8 +9,8 @@
 
 ## Corrections et finitions
 
-- [ ] 1. 🔴 S : corriger le texte d'import qui annonce « 100 premiers titres » pour Spotify, alors que la suite est lue
-- [ ] 2. 🔴 S : citer Apple Music et SoundCloud dans les textes de l'import (fait pour la bibliothèque vide)
+- [x] 1. 🔴 S : corriger le texte d'import qui annonce « 100 premiers titres » pour Spotify, alors que la suite est lue
+- [x] 2. 🔴 S : citer Apple Music et SoundCloud dans les textes de l'import et de la bibliothèque vide
 - [x] 3. 🔴 S : corriger les textes qui disent que Melo ne télécharge aucun fichier audio, faux depuis le mode hors ligne
 - [x] 4. 🔴 S : demander confirmation avant de supprimer une playlist depuis la bibliothèque (balayage et appui long)
 - [x] 5. 🔴 S : pouvoir annuler un téléchargement en cours, même si aucun titre de la playlist n'est encore téléchargé
@@ -83,6 +83,5 @@
 
 ## Ordre conseillé
 
-1. **Correctifs rapides** : 1 et 2
-2. **Prochaine version** : 47 et 48
-3. **Version suivante** : 28, puis 39 et 40
+1. **Prochaine version** : 47 et 48
+2. **Version suivante** : 28, puis 39 et 40
