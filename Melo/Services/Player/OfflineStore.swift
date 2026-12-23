@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import Network
 import Observation
 
 /// Offline mode: downloads the HLS audio of chosen tracks with `AVAssetDownloadURLSession`
@@ -16,13 +17,35 @@ final class OfflineStore: NSObject {
         case downloading(Double)
         case downloaded
         case failed
+
+        var isInProgress: Bool {
+            switch self {
+            case .queued, .downloading: true
+            case .none, .downloaded, .failed: false
+            }
+        }
     }
 
     private(set) var states: [String: State] = [:]
+    /// Title, artist and artwork of requested tracks, for the downloads screen.
+    /// Tracks downloaded before this was stored are missing.
+    private(set) var tracks: [String: Track] = [:]
+    /// Downloads wait for Wi-Fi when true.
+    var wifiOnly = false {
+        didSet {
+            defaults.set(wifiOnly, forKey: Self.wifiOnlyKey)
+            networkConditionsChanged()
+        }
+    }
+    /// Assumed true until the first network update.
+    private(set) var isOnWiFi = true
+
+    var canDownload: Bool { !wifiOnly || isOnWiFi }
 
     @ObservationIgnored private let source: any MusicSourceService
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var session: AVAssetDownloadURLSession?
+    @ObservationIgnored private var monitor: NWPathMonitor?
     @ObservationIgnored private var tasks: [String: AVAssetDownloadTask] = [:]
     /// Tasks cancelled by `remove`: their last callbacks must not bring the track back.
     @ObservationIgnored private var removedTaskIDs: Set<Int> = []
@@ -32,15 +55,23 @@ final class OfflineStore: NSObject {
     static let maxConcurrent = 2
     private static let key = "offline.paths"
     static let loudnessKey = "offline.loudness"
+    static let wifiOnlyKey = "offline.wifiOnly"
+    private static let tracksKey = "offline.tracks"
 
     init(source: any MusicSourceService, defaults: UserDefaults = .standard, startSession: Bool = true) {
         self.source = source
         self.defaults = defaults
         super.init()
+        wifiOnly = defaults.bool(forKey: Self.wifiOnlyKey)
         for (id, _) in storedPaths where localURL(for: id) != nil { states[id] = .downloaded }
+        if let data = defaults.data(forKey: Self.tracksKey),
+           let saved = try? JSONDecoder().decode([String: Track].self, from: data) {
+            tracks = saved.filter { states[$0.key] == .downloaded }
+        }
         if startSession {
             let configuration = URLSessionConfiguration.background(withIdentifier: "org.francestudent.melo.offline")
             session = AVAssetDownloadURLSession(configuration: configuration, assetDownloadDelegate: self, delegateQueue: .main)
+            startMonitoringNetwork()
         }
     }
 
@@ -66,18 +97,35 @@ final class OfflineStore: NSObject {
         storedPaths.keys.compactMap(localURL(for:)).reduce(0) { $0 + Self.size(of: $1) }
     }
 
+    /// Size of each download, measured off the main thread.
+    func downloadSizes() async -> [String: Int64] {
+        var urls: [String: URL] = [:]
+        for id in storedPaths.keys { urls[id] = localURL(for: id) }
+        let found = urls
+        return await Task.detached(priority: .utility) {
+            found.mapValues { OfflineStore.size(of: $0) }
+        }.value
+    }
+
     // MARK: - Commands
 
     func download(_ tracks: [Track]) {
-        for track in tracks where ![.downloaded, .queued].contains(state(of: track.id)) {
-            if case .downloading = state(of: track.id) { continue }
+        for track in tracks where state(of: track.id) != .downloaded && !state(of: track.id).isInProgress {
             states[track.id] = .queued
+            self.tracks[track.id] = track
             pending.append(track)
         }
+        saveTracks()
         startNext()
     }
 
+    /// Stops the downloads in progress among `trackIDs`. Finished ones are kept.
+    func cancel(_ trackIDs: [String]) {
+        remove(trackIDs.filter { state(of: $0).isInProgress })
+    }
+
     func remove(_ trackIDs: [String]) {
+        guard !trackIDs.isEmpty else { return }
         var paths = storedPaths
         var loudness = storedLoudness
         for id in trackIDs {
@@ -91,12 +139,37 @@ final class OfflineStore: NSObject {
             paths[id] = nil
             loudness[id] = nil
             states[id] = nil
+            tracks[id] = nil
         }
         storedPaths = paths
         storedLoudness = loudness
+        saveTracks()
     }
 
     func removeAll() { remove(Array(Set(storedPaths.keys).union(states.keys))) }
+
+    // MARK: - Network
+
+    private func startMonitoringNetwork() {
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            let onWiFi = path.usesInterfaceType(.wifi) || path.usesInterfaceType(.wiredEthernet)
+            Task { @MainActor in
+                guard let self, self.isOnWiFi != onWiFi else { return }
+                self.isOnWiFi = onWiFi
+                self.networkConditionsChanged()
+            }
+        }
+        monitor.start(queue: .main)
+        self.monitor = monitor
+    }
+
+    private func networkConditionsChanged() {
+        for task in tasks.values {
+            if canDownload { task.resume() } else { task.suspend() }
+        }
+        startNext()
+    }
 
     // MARK: - Private
 
@@ -110,8 +183,12 @@ final class OfflineStore: NSObject {
         set { defaults.set(newValue, forKey: Self.loudnessKey) }
     }
 
+    private func saveTracks() {
+        defaults.set(try? JSONEncoder().encode(tracks), forKey: Self.tracksKey)
+    }
+
     private func startNext() {
-        guard let session, !resolving, tasks.count < Self.maxConcurrent, !pending.isEmpty else { return }
+        guard let session, canDownload, !resolving, tasks.count < Self.maxConcurrent, !pending.isEmpty else { return }
         let track = pending.removeFirst()
         resolving = true
         Task {
@@ -122,7 +199,7 @@ final class OfflineStore: NSObject {
                 guard state(of: track.id) == .queued else { return }
                 // Removed then requested again meanwhile: a single download is enough.
                 pending.removeAll { $0.id == track.id }
-                let asset = AVURLAsset(url: stream.url)
+                let asset = AVURLAsset(url: stream.url, options: [AVURLAssetAllowsCellularAccessKey: !wifiOnly])
                 guard let task = session.makeAssetDownloadTask(asset: asset, assetTitle: "\(track.artistName) - \(track.title)",
                                                                assetArtworkData: nil, options: nil) else {
                     states[track.id] = .failed
@@ -132,7 +209,8 @@ final class OfflineStore: NSObject {
                 task.taskDescription = track.id
                 tasks[track.id] = task
                 states[track.id] = .downloading(0)
-                task.resume()
+                // Wi-Fi lost meanwhile: `networkConditionsChanged` resumes it later.
+                if canDownload { task.resume() }
             } catch {
                 if state(of: track.id) == .queued { states[track.id] = .failed }
             }
