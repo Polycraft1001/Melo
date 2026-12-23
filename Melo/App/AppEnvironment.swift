@@ -20,84 +20,88 @@ final class AppEnvironment {
 
     /// Shown once, then from the About screen.
     var hasAcceptedDisclaimer: Bool {
- didSet { UserDefaults.standard.set(hasAcceptedDisclaimer, forKey: "disclaimer.accepted") }
+        didSet { UserDefaults.standard.set(hasAcceptedDisclaimer, forKey: "disclaimer.accepted") }
     }
 
     init(source: any MusicSourceService, container: ModelContainer,
-  appearance: AppearanceSettings = AppearanceSettings(),
-  playback: PlaybackSettings = PlaybackSettings()) {
+         appearance: AppearanceSettings = AppearanceSettings(),
+         playback: PlaybackSettings = PlaybackSettings()) {
         self.source = source
         self.container = container
         self.appearance = appearance
         library = LibraryRepository(context: container.mainContext)
- self.playback = playback
- player = PlayerService(source: source, settings: playback)
- // No background session in previews and tests.
- let isLive = !(ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
- || NSClassFromString("XCTestCase") != nil || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil)
- offline = OfflineStore(source: source, defaults: isLive ? .standard : UserDefaults(suiteName: "melo.preview")!,
-startSession: isLive)
- player.offline = offline
+        self.playback = playback
+        player = PlayerService(source: source, settings: playback)
+        // No background session in previews and tests.
+        let isLive = !(ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+            || NSClassFromString("XCTestCase") != nil || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil)
+        offline = OfflineStore(source: source, defaults: isLive ? .standard : UserDefaults(suiteName: "melo.preview")!,
+                               startSession: isLive)
+        player.offline = offline
+        player.isLiked = { [weak library] in library?.isFavorite($0.id) ?? false }
+        player.onToggleLike = { [weak library] in library?.toggleFavorite($0) }
         // Buttons of the Live Activity (lock screen, Dynamic Island).
         MeloCommandBridge.isLoading = { [weak player] in
-     if case .loading = player?.status { true } else { false }
+            if case .loading = player?.status { true } else { false }
         }
- if isLive {
-     // The group may have just become available: send the theme and the history again.
-     SharedTheme.save(appearance.skin.rawValue)
-     player.seedWidgets(with: library.history.prefix(50).map(\.track))
- }
- MeloCommandBridge.handler = { [weak player, weak library] command in
-     switch command {
-     case .togglePlayPause:
-         // App relaunched by the widget: nothing is loaded yet, resume the last track.
-         if player?.currentTrack == nil, let last = library?.history.first?.track {
-      player?.play(last)
-         } else {
-      player?.togglePlayPause()
-         }
-     case .previous: player?.previous()
+        if isLive {
+            // The group may have just become available: send the theme and the history again.
+            SharedTheme.save(appearance.skin.rawValue)
+            player.seedWidgets(with: library.history.prefix(50).map(\.track))
+            player.sessionStore = PlaybackSessionStore()
+            player.restoreSession()
+        }
+        MeloCommandBridge.handler = { [weak player, weak library] command in
+            switch command {
+            case .togglePlayPause:
+                // App relaunched by the widget without a saved queue: resume the last track.
+                if player?.currentTrack == nil, let last = library?.history.first?.track {
+                    player?.play(last)
+                } else {
+                    player?.togglePlayPause()
+                }
+            case .previous: player?.previous()
             case .play(let id):
-  if let track = library?.history.first(where: { $0.trackID == id })?.track { player?.play(track) }
-     case .next: player?.next()
-     }
- }
- playerViewModel = PlayerViewModel(service: player, library: library, appearance: appearance)
- searchViewModel = SearchViewModel(source: source)
- libraryViewModel = LibraryViewModel(library: library)
- homeViewModel = HomeViewModel(library: library, source: source)
- hasAcceptedDisclaimer = UserDefaults.standard.bool(forKey: "disclaimer.accepted")
+                if let track = library?.history.first(where: { $0.trackID == id })?.track { player?.play(track) }
+            case .next: player?.next()
+            }
+        }
+        playerViewModel = PlayerViewModel(service: player, library: library, appearance: appearance)
+        searchViewModel = SearchViewModel(source: source)
+        libraryViewModel = LibraryViewModel(library: library)
+        homeViewModel = HomeViewModel(library: library, source: source)
+        hasAcceptedDisclaimer = UserDefaults.standard.bool(forKey: "disclaimer.accepted")
     }
 
     /// Real app.
     static func live() -> AppEnvironment {
- let container: ModelContainer
+        let container: ModelContainer
         do {
-     container = try MeloSchema.makeContainer()
- } catch {
-     // Corrupted store: keep the app usable rather than crashing at launch.
-     print("[Storage] Falling back to in-memory store: \(error)")
-     container = try! MeloSchema.makeContainer(inMemory: true)
- }
+            container = try MeloSchema.makeContainer()
+        } catch {
+            // Corrupted store: keep the app usable rather than crashing at launch.
+            print("[Storage] Falling back to in-memory store: \(error)")
+            container = try! MeloSchema.makeContainer(inMemory: true)
+        }
         return AppEnvironment(source: YouTubeMusicSource(), container: container)
     }
 
     /// SwiftUI previews: offline source, in-memory store with sample data.
     static func preview(withSampleData: Bool = true) -> AppEnvironment {
- let environment = AppEnvironment(source: MockMusicSource(latency: .milliseconds(300)),
-       container: try! MeloSchema.makeContainer(inMemory: true),
-       appearance: AppearanceSettings(defaults: UserDefaults(suiteName: "melo.preview")!),
-       playback: PlaybackSettings(defaults: UserDefaults(suiteName: "melo.preview")!))
- environment.hasAcceptedDisclaimer = true
+        let environment = AppEnvironment(source: MockMusicSource(latency: .milliseconds(300)),
+                                         container: try! MeloSchema.makeContainer(inMemory: true),
+                                         appearance: AppearanceSettings(defaults: UserDefaults(suiteName: "melo.preview")!),
+                                         playback: PlaybackSettings(defaults: UserDefaults(suiteName: "melo.preview")!))
+        environment.hasAcceptedDisclaimer = true
         if withSampleData {
-     let library = environment.library
-     PreviewData.tracks.prefix(2).forEach { library.setFavorite($0, true) }
-     library.createPlaylist(named: "Soirée d'été", tracks: PreviewData.tracks)
-     library.createPlaylist(named: "Focus", tracks: Array(PreviewData.tracks.prefix(2)))
-     for (index, track) in PreviewData.tracks.enumerated() {
-  library.recordPlay(track, at: .now.addingTimeInterval(Double(-index) * 3600))
-     }
- }
- return environment
+            let library = environment.library
+            PreviewData.tracks.prefix(2).forEach { library.setFavorite($0, true) }
+            library.createPlaylist(named: "Soirée d'été", tracks: PreviewData.tracks)
+            library.createPlaylist(named: "Focus", tracks: Array(PreviewData.tracks.prefix(2)))
+            for (index, track) in PreviewData.tracks.enumerated() {
+                library.recordPlay(track, at: .now.addingTimeInterval(Double(-index) * 3600))
+            }
+        }
+        return environment
     }
 }

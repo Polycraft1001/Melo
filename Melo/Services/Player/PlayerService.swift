@@ -25,12 +25,17 @@ final class PlayerService {
     private(set) var currentTime: TimeInterval = 0
     private(set) var duration: TimeInterval?
     private(set) var isBuffering = false
+    /// Last removal from the queue, while it can still be undone.
+    private(set) var lastRemoval: QueueRemoval?
 
     var currentTrack: Track? { queue.current }
     var isPlaying: Bool { status == .playing }
 
     /// Called once per started track (after a few seconds of listening), for the history.
     @ObservationIgnored var onTrackStarted: ((Track) -> Void)?
+    /// Like button of the lock screen, wired to the library by `AppEnvironment`.
+    @ObservationIgnored var onToggleLike: ((Track) -> Void)?
+    @ObservationIgnored var isLiked: ((Track) -> Bool)?
 
     // MARK: - Dependencies
 
@@ -40,6 +45,9 @@ final class PlayerService {
     @ObservationIgnored private let nowPlaying: NowPlayingManager
     @ObservationIgnored private let remoteCommands = RemoteCommandManager()
     @ObservationIgnored private let liveActivity = LiveActivityController()
+    /// Set by `AppEnvironment` in the real app: queue and position kept between launches.
+    @ObservationIgnored var sessionStore: PlaybackSessionStore?
+    @ObservationIgnored private var lastSavedPosition: TimeInterval = 0
 
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?
@@ -71,6 +79,8 @@ final class PlayerService {
     @ObservationIgnored private var trackGain: Float = 1
     /// Seconds before the end of a track at which the next one is prepared.
     static let preloadLead: TimeInterval = 20
+    /// The position is saved each time playback moved by this many seconds.
+    static let positionSaveInterval: TimeInterval = 5
 
     private var isCurrentItemLoaded: Bool {
         loadedItemID != nil && loadedItemID == queue.currentItem?.id && player.currentItem != nil
@@ -84,7 +94,11 @@ final class PlayerService {
 
     func setSleepTimer(_ choice: SleepTimer.Choice?) {
         sleepTask?.cancel()
-        guard let choice else { sleepTimer = nil; return }
+        guard let choice else {
+            sleepTimer = nil
+            applyVolume(at: currentTime)   // cancelled during the final fade
+            return
+        }
         let timer = SleepTimer(choice: choice, start: .now)
         sleepTimer = timer
         guard let deadline = timer.deadline else { return }   // end of track: handled in trackDidFinish
@@ -93,6 +107,8 @@ final class PlayerService {
             guard !Task.isCancelled, let self else { return }
             self.pause()
             self.sleepTimer = nil
+            // Paused: give the volume back for the next time.
+            self.applyVolume(at: self.currentTime)
         }
     }
     @ObservationIgnored private var historyRecordedFor: UUID?
@@ -113,11 +129,40 @@ final class PlayerService {
         configureObservers()
     }
 
+    // MARK: - Session
+
+    /// Shows the last queue, paused where it was. Nothing is loaded until the user presses play.
+    func restoreSession() {
+        guard queue.isEmpty, let saved = sessionStore?.load(), let track = saved.queue.current else { return }
+        queue = saved.queue
+        currentTime = saved.position
+        lastSavedPosition = saved.position
+        duration = track.duration
+        // `resume()` sees that no item is loaded and starts a load at `currentTime`.
+        status = .paused
+        nowPlaying.setTrack(track, duration: track.duration)
+        nowPlaying.updatePlayback(elapsed: currentTime, duration: duration, isPlaying: false)
+        updateRemoteCommands()
+        prefetch([track])
+    }
+
+    private func saveQueue() {
+        guard !queue.isEmpty else { return }
+        sessionStore?.save(queue)
+    }
+
+    private func savePosition() {
+        guard let item = queue.currentItem else { return }
+        lastSavedPosition = currentTime
+        sessionStore?.savePosition(currentTime, of: item.id)
+    }
+
     // MARK: - Queue commands
 
     /// Replaces the queue and plays `tracks[index]`.
     func play(_ tracks: [Track], startAt index: Int = 0, shuffled: Bool = false) {
         guard !tracks.isEmpty else { return }
+        lastRemoval = nil
         queue.replace(with: tracks, startAt: index, shuffled: shuffled)
         loadCurrent(autoplay: true)
     }
@@ -135,6 +180,7 @@ final class PlayerService {
         radioTask = Task { [weak self, source] in
             guard let tracks = try? await source.radio(for: track.id), !Task.isCancelled,
                   let self, self.queue.currentItem?.id == seedItem else { return }
+            self.lastRemoval = nil
             self.queue.replaceUpcoming(with: tracks.filter { $0.id != track.id })
             self.didChangeQueue()
         }
@@ -156,9 +202,19 @@ final class PlayerService {
     }
 
     func removeFromQueue(_ ids: Set<UUID>) {
-        queue.remove(ids)
+        lastRemoval = queue.remove(ids)
         didChangeQueue()
     }
+
+    /// Puts the last removed tracks back.
+    func undoRemoval() {
+        guard let removal = lastRemoval else { return }
+        lastRemoval = nil
+        queue.restore(removal)
+        didChangeQueue()
+    }
+
+    func forgetRemoval() { lastRemoval = nil }
 
     func moveUpcoming(fromOffsets source: IndexSet, toOffset destination: Int) {
         queue.moveUpcoming(fromOffsets: source, toOffset: destination)
@@ -212,6 +268,7 @@ final class PlayerService {
             status = .paused
         }
         player.pause()
+        savePosition()
         if wasLoading { publishNowPlaying() }
     }
 
@@ -232,6 +289,7 @@ final class PlayerService {
     func seek(to time: TimeInterval) {
         let target = max(0, min(time, duration ?? time))
         currentTime = target
+        savePosition()
         // The player still holds the previous track: the load will start at `currentTime`.
         guard isCurrentItemLoaded else {
             publishNowPlaying()
@@ -275,10 +333,13 @@ final class PlayerService {
         player.pause()
         player.replaceCurrentItem(with: nil)
         queue.clear()
+        lastRemoval = nil
+        sessionStore?.clear()
         status = .idle
         currentTime = 0
         duration = nil
         nowPlaying.clear()
+        updateRemoteCommands()
         liveActivity.end()
     }
 
@@ -302,6 +363,8 @@ final class PlayerService {
         duration = track.duration
         nowPlaying.setTrack(track, duration: track.duration)
         updateRemoteCommands()
+        saveQueue()
+        savePosition()
 
         // Downloaded copy first: no network, no expiry.
         if let offline, let local = offline.localURL(for: track.id) {
@@ -381,12 +444,12 @@ final class PlayerService {
         }
     }
 
-    /// Volume = normalisation gain × fade factor. Updated by the 0.5 s time observer, which
-    /// is smooth enough for fades of several seconds.
+    /// Volume = normalisation gain × fade factor × end of the sleep timer. Updated by the 0.5 s
+    /// time observer, which is smooth enough for fades of several seconds.
     private func applyVolume(at time: TimeInterval) {
         let gain = settings.normalizeVolume ? trackGain : 1
         let fade = PlaybackSettings.fadeFactor(time: time, duration: duration, fade: settings.fadeDuration)
-        let volume = gain * fade
+        let volume = gain * fade * (sleepTimer?.fadeFactor() ?? 1)
         if abs(player.volume - volume) > 0.005 { player.volume = volume }
     }
 
@@ -475,6 +538,7 @@ final class PlayerService {
         preparedNext = nil
         updateRemoteCommands()
         prefetchUpcoming()
+        saveQueue()
     }
 
     // MARK: - Observation
@@ -499,7 +563,8 @@ final class PlayerService {
             togglePlayPause: { [weak self] in self?.togglePlayPause() },
             next: { [weak self] in self?.next() },
             previous: { [weak self] in self?.previous() },
-            seek: { [weak self] in self?.seek(to: $0) }
+            seek: { [weak self] in self?.seek(to: $0) },
+            toggleLike: { [weak self] in self?.toggleLike() }
         ))
         updateRemoteCommands()
     }
@@ -541,6 +606,7 @@ final class PlayerService {
         guard isCurrentItemLoaded, seconds.isFinite, status == .playing || status == .paused else { return }
         currentTime = seconds
         applyVolume(at: seconds)
+        if abs(seconds - lastSavedPosition) >= Self.positionSaveInterval { savePosition() }
         if let duration, duration - seconds <= Self.preloadLead, status == .playing { preloadNext() }
         if seconds >= Self.historyThreshold, let item = queue.currentItem, historyRecordedFor != item.id {
             historyRecordedFor = item.id
@@ -589,7 +655,19 @@ final class PlayerService {
         liveActivity.seedRecents(with: tracks)
     }
 
+    private func toggleLike() {
+        guard let track = currentTrack else { return }
+        onToggleLike?(track)
+        refreshLikeState()
+    }
+
+    /// Shows on the lock screen whether the current track is liked.
+    func refreshLikeState() {
+        remoteCommands.setLiked(currentTrack.map { isLiked?($0) ?? false })
+    }
+
     private func updateRemoteCommands() {
         remoteCommands.setNavigationEnabled(next: queue.hasNext, previous: currentTrack != nil)
+        refreshLikeState()
     }
 }

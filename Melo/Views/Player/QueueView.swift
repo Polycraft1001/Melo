@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Up next": reorder, swipe to remove, tap to jump, clear or save as a playlist.
+/// "Up next": reorder, swipe to remove (with undo), tap to jump, clear or save as a playlist.
 struct QueueView: View {
     @Environment(PlayerViewModel.self) private var player
     @Environment(LibraryRepository.self) private var library
@@ -8,6 +8,9 @@ struct QueueView: View {
     @State private var isConfirmingClear = false
     @State private var isNamingPlaylist = false
     @State private var playlistName = ""
+
+    /// How long a removal can be undone.
+    private static let undoDelay: Duration = .seconds(6)
 
     var body: some View {
         NavigationStack {
@@ -52,6 +55,13 @@ struct QueueView: View {
             }
             .meloListStyle()
             .environment(\.editMode, .constant(.active)) // reorder handles always visible
+            .safeAreaInset(edge: .bottom) { undoBar }
+            .animation(.default, value: player.service.lastRemoval)
+            .task(id: player.service.lastRemoval?.id) {
+                guard player.service.lastRemoval != nil else { return }
+                try? await Task.sleep(for: Self.undoDelay)
+                if !Task.isCancelled { player.service.forgetRemoval() }
+            }
             .navigationTitle("File d'attente")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Palette.background, for: .navigationBar)
@@ -96,7 +106,23 @@ struct QueueView: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Palette.background)
+    }
+
+    @ViewBuilder private var undoBar: some View {
+        if let removal = player.service.lastRemoval {
+            HStack {
+                Text(removal.entries.count == 1 ? "Titre retiré" : "\(removal.entries.count) titres retirés")
+                    .font(.subheadline)
+                Spacer()
+                Button("Annuler") { player.service.undoRemoval() }
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Palette.accent)
+            }
+            .padding(14)
+            .meloPanel(fill: Palette.field)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+        }
     }
 }
 
