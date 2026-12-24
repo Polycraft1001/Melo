@@ -2,7 +2,8 @@ import Foundation
 import Testing
 @testable import Melo
 
-struct RadioTests {
+/// Live radio stations (`RadioTests` in Lot3Tests covers the track-based radio).
+struct LiveRadioTests {
     private let answer = #"""
     [{"stationuuid":"a1","name":" Radio Test ","url":"http://exemple.fr/live","url_resolved":"https://exemple.fr/live.mp3",
     "favicon":"","countrycode":"FR","tags":"pop,rock","codec":"MP3","bitrate":128,"hls":0},
