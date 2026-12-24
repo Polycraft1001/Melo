@@ -1,1061 +1,564 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
-    "? %@ · %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "? %1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "« %@ » : %lld titres trouvés sur %lld. Ouvre Melo pour vérifier et enregistrer." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "« %1$@ » : %2$lld titres trouvés sur %3$lld. Ouvre Melo pour vérifier et enregistrer."
-          }
-        }
-      }
-    },
-    "%@ restantes" : {
-
-    },
-    "%@ sur %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ sur %2$@"
-          }
-        }
-      }
-    },
-    "%lld" : {
-
-    },
-    "%lld déjà connus (sans recherche)" : {
-
-    },
-    "%lld écoutes" : {
-
-    },
-    "%lld h" : {
-
-    },
-    "%lld h %lld min" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld h %2$lld min"
-          }
-        }
-      }
-    },
-    "%lld min" : {
-
-    },
-    "%lld s" : {
-
-    },
-    "%lld titres" : {
-
-    },
-    "%lld titres en double ont été retirés (la première occurrence est gardée)." : {
-
-    },
-    "%lld titres trouvés sur %lld · %lld sélectionnés" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld titres trouvés sur %2$lld · %3$lld sélectionnés"
-          }
-        }
-      }
-    },
-    "→ %@ · %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "→ %1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "× erreur réseau" : {
-
-    },
-    "× introuvable" : {
-
-    },
-    "×%lld" : {
-
-    },
-    "0 h" : {
-
-    },
-    "7 jours" : {
-
-    },
-    "12 h" : {
-
-    },
-    "23 h" : {
-
-    },
-    "30 jours" : {
-
-    },
-    "À propos" : {
-
-    },
-    "À propos de Melo" : {
-
-    },
-    "À suivre" : {
-
-    },
-    "Accueil" : {
-
-    },
-    "Marbre noir et lettres géantes" : {
-
-    },
-    "Actif" : {
-
-    },
-    "Affiche" : {
-
-    },
-    "Afro" : {
-
-    },
-    "AirPlay" : {
-
-    },
-    "Ajout récent" : {
-
-    },
-    "Ajouter %lld titres" : {
-
-    },
-    "Ajouter %lld titres (%lld déjà présents)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ajouter %1$lld titres (%2$lld déjà présents)"
-          }
-        }
-      }
-    },
-    "Ajouter à la file" : {
-
-    },
-    "Ajouter à une playlist" : {
-
-    },
-    "Ajouter aux favoris" : {
-
-    },
-    "Album" : {
-
-    },
-    "Albums" : {
-
-    },
-    "Aléatoire" : {
-
-    },
-    "Ambre" : {
-
-    },
-    "Analyser" : {
-
-    },
-    "Ancré" : {
-
-    },
-    "Années 2000" : {
-
-    },
-    "Annuler" : {
-
-    },
-    "Aperçu de l'apparence" : {
-
-    },
-    "Appuie sur le cœur dans le lecteur pour retrouver tes titres ici." : {
-
-    },
-    "Arcade" : {
-
-    },
-    "Arrêter la lecture" : {
-
-    },
-    "Arrondie" : {
-
-    },
-    "Artiste" : {
-
-    },
-    "artistes" : {
-
-    },
-    "Artistes" : {
-
-    },
-    "Aucun doublon" : {
-
-    },
-    "Aucun favori" : {
-
-    },
-    "Aucun format audio compatible n'est disponible pour ce titre." : {
-
-    },
-    "Aucun résultat" : {
-
-    },
-    "Aucun résultat." : {
-
-    },
-    "Aucun titre ne correspond à « %@ »." : {
-
-    },
-    "Aucun titre reconnu. Écris un titre par ligne, par exemple « Daft Punk - One More Time »." : {
-
-    },
-    "Aucune écoute sur cette période." : {
-
-    },
-    "Aucune parole trouvée pour ce titre." : {
-
-    },
-    "Aucune playlist. Crée-en une ou importe-la depuis YouTube, Spotify ou Deezer." : {
-
-    },
-    "Aujourd'hui" : {
-
-    },
-    "Aurore" : {
-
-    },
-    "Automatique" : {
-
-    },
-    "Autre recherche" : {
-
-    },
-    "Avertissement" : {
-
-    },
-    "Bibliothèque" : {
-
-    },
-    "Bienvenue sur Melo" : {
-
-    },
-    "Bon après-midi" : {
-
-    },
-    "Bonjour" : {
-
-    },
-    "Bonsoir" : {
-
-    },
-    "Boule à facettes et or" : {
-
-    },
-    "Carrée" : {
-
-    },
-    "Cassette et soir de pluie" : {
-
-    },
-    "Ce titre est privé." : {
-
-    },
-    "Ce titre est réservé aux membres de la chaîne." : {
-
-    },
-    "Ce titre est soumis à une limite d'âge et ne peut pas être lu." : {
-
-    },
-    "Ce titre n'est pas disponible dans ton pays." : {
-
-    },
-    "Ce titre n'est pas disponible." : {
-
-    },
-    "Cette année" : {
-
-    },
-    "Cette playlist est vide ou privée." : {
-
-    },
-    "Cette playlist est vide. Ajoute des titres depuis la recherche avec un appui long." : {
-
-    },
-    "Chargement" : {
-
-    },
-    "Charger plus de résultats" : {
-
-    },
-    "Cherche un titre ou importe une playlist Spotify, Deezer ou YouTube. Ton accueil se construira ensuite à partir de ce que tu écoutes." : {
-
-    },
-    "Chercher dans la playlist" : {
-
-    },
-    "Chill" : {
-
-    },
-    "Choisir le titre" : {
-
-    },
-    "Choisir un autre titre" : {
-
-    },
-    "Clair" : {
-
-    },
-    "Colle un lien de playlist YouTube, YouTube Music, Spotify ou Deezer, ou une liste de titres (un par ligne, « Artiste - Titre »)." : {
-
-    },
-    "Coller" : {
-
-    },
-    "Compacte" : {
-
-    },
-    "Confidentialité" : {
-
-    },
-    "Confortable" : {
-
-    },
-    "Contenu introuvable." : {
-
-    },
-    "Corail" : {
-
-    },
-    "Couleur d'accent" : {
-
-    },
-    "Couleur du thème" : {
-
-    },
-    "Couleur fixe dans toute l'app." : {
-
-    },
-    "Couleurs" : {
-
-    },
-    "Cramoisi" : {
-
-    },
-    "Créer" : {
-
-    },
-    "Créer la playlist (%lld)" : {
-
-    },
-    "CSV" : {
-
-    },
-    "d'écoute (estimé)" : {
-
-    },
-    "Dégradé" : {
-
-    },
-    "Densité des listes" : {
-
-    },
-    "Désactivé" : {
-
-    },
-    "Désactiver" : {
-
-    },
-    "Destination" : {
-
-    },
-    "Disco" : {
-
-    },
-    "Données" : {
-
-    },
-    "Données d'écoute" : {
-
-    },
-    "Doublons retirés" : {
-
-    },
-    "Durée" : {
-
-    },
-    "E" : {
-
-    },
-    "écoutes" : {
-
-    },
-    "Écoutés récemment" : {
-
-    },
-    "Effacer" : {
-
-    },
-    "Effacer l'historique" : {
-
-    },
-    "Effacer l'historique d'écoute" : {
-
-    },
-    "Effacer tout l'historique ?" : {
-
-    },
-    "Électro" : {
-
-    },
-    "En cours" : {
-
-    },
-    "En lecture" : {
-
-    },
-    "Encre et papier" : {
-
-    },
-    "Enregistrer dans une playlist" : {
-
-    },
-    "Erreur" : {
-
-    },
-    "Essaie avec d'autres mots ou un autre filtre." : {
-
-    },
-    "Explicite" : {
-
-    },
-    "Exporter" : {
-
-    },
-    "Favoris" : {
-
-    },
-    "Fermer" : {
-
-    },
-    "Fermer le lecteur" : {
-
-    },
-    "File d'attente" : {
-
-    },
-    "Filtrer les favoris" : {
-
-    },
-    "Fin du titre" : {
-
-    },
-    "Flottant" : {
-
-    },
-    "Fond du lecteur" : {
-
-    },
-    "Fondu entre les titres" : {
-
-    },
-    "Graphite" : {
-
-    },
-    "Hardtekk" : {
-
-    },
-    "heure préférée" : {
-
-    },
-    "Heures d'écoute" : {
-
-    },
-    "Hier" : {
-
-    },
-    "Historique" : {
-
-    },
-    "Historique vide" : {
-
-    },
-    "Hits du moment" : {
-
-    },
-    "https://open.spotify.com/playlist/…" : {
-
-    },
-    "Icône de l'app" : {
-
-    },
-    "Identifiant" : {
-
-    },
-    "Import terminé" : {
-
-    },
-    "Importer" : {
-
-    },
-    "Impossible de charger les paroles. Vérifie ta connexion." : {
-
-    },
-    "Impossible de récupérer le flux audio pour le moment." : {
-
-    },
-    "Indigo" : {
-
-    },
-    "Interaction" : {
-
-    },
-    "Interface" : {
-
-    },
-    "iOS a refusé le changement d'icône. Réessaie dans un instant." : {
-
-    },
-    "J'ai compris" : {
-
-    },
-    "Jazz" : {
-
-    },
-    "L'installation n'a pas accordé le groupe d'app : les widgets restent vides. Réinstalle Melo avec SideStore." : {
-
-    },
-    "La couleur s'adapte à la pochette du titre en cours." : {
-
-    },
-    "La normalisation baisse les titres plus forts que la référence de YouTube (-14 LUFS). Le fondu baisse le son à la fin d'un titre et le remonte au début du suivant." : {
-
-    },
-    "La recherche a échoué. Vérifie ta connexion." : {
-
-    },
-    "La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire." : {
-
-    },
-    "Lancer la radio" : {
-
-    },
-    "Lancer un mix" : {
-
-    },
-    "Le serveur met trop de temps à répondre." : {
-
-    },
-    "Le service a répondu avec une erreur (%lld)." : {
-
-    },
-    "Lecture" : {
-
-    },
-    "Lecture / pause" : {
-
-    },
-    "Lecture aléatoire" : {
-
-    },
-    "Lecture aléatoire activée" : {
-
-    },
-    "Lecture aléatoire désactivée" : {
-
-    },
-    "Lecture de la playlist" : {
-
-    },
-    "Lecture en cours : %@, %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Lecture en cours : %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "Les diffusions en direct ne sont pas prises en charge." : {
-
-    },
-    "Les titres écoutés plus de quelques secondes apparaîtront ici." : {
-
-    },
-    "Les titres ne sont pas supprimés de tes favoris." : {
-
-    },
-    "Lien YouTube Music" : {
-
-    },
-    "Limites" : {
-
-    },
-    "Lire ensuite" : {
-
-    },
-    "Lire la suite" : {
-
-    },
-    "Lire un titre récent" : {
-
-    },
-    "Liste de titres" : {
-
-    },
-    "Lo-fi" : {
-
-    },
-    "Logiciels libres" : {
-
-    },
-    "Melo" : {
-
-    },
-    "Melo lit la musique en streaming direct : aucun fichier audio n'est téléchargé ni conservé sur ton appareil." : {
-
-    },
-    "Melo n'est pas affilié à YouTube, YouTube Music ni Google. Les contenus appartiennent à leurs ayants droit respectifs." : {
-
-    },
-    "Melon" : {
-
-    },
-    "Menthe" : {
-
-    },
-    "Mes playlists" : {
-
-    },
-    "Mini-lecteur" : {
-
-    },
-    "Minuterie (active)" : {
-
-    },
-    "Minuterie de veille" : {
-
-    },
-    "Mode" : {
-
-    },
-    "Modifier le lien" : {
-
-    },
-    "Néons et pixels" : {
-
-    },
-    "Nom" : {
-
-    },
-    "Nom de la playlist" : {
-
-    },
-    "Non autorisé" : {
-
-    },
-    "Normaliser le volume" : {
-
-    },
-    "Nouvelle" : {
-
-    },
-    "Nouvelle playlist" : {
-
-    },
-    "Océan" : {
-
-    },
-    "OK" : {
-
-    },
-    "Options de la playlist" : {
-
-    },
-    "Ordre de la playlist" : {
-
-    },
-    "Oublier les correspondances d'import" : {
-
-    },
-    "Oups" : {
-
-    },
-    "Ouvre la page de l'artiste" : {
-
-    },
-    "Ouvre le lecteur" : {
-
-    },
-    "Parce que tu écoutes %@" : {
-
-    },
-    "Parcourir tout" : {
-
-    },
-    "Paroles" : {
-
-    },
-    "Paroles non synchronisées · LRCLIB" : {
-
-    },
-    "Paroles synchronisées · LRCLIB" : {
-
-    },
-    "Partage avec les widgets" : {
-
-    },
-    "Partager" : {
-
-    },
-    "Pas de connexion Internet." : {
-
-    },
-    "Pause" : {
-
-    },
-    "Période" : {
-
-    },
-    "Platine et bois chaud" : {
-
-    },
-    "Playlist" : {
-
-    },
-    "Playlist · %lld titres" : {
-
-    },
-    "Playlist Apple Music introuvable. Vérifie qu'elle est partagée publiquement." : {
-
-    },
-    "Playlist Deezer introuvable. Vérifie qu'elle est publique." : {
-
-    },
-    "Playlist importée" : {
-
-    },
-    "Playlist SoundCloud introuvable. Vérifie qu'elle est publique." : {
-
-    },
-    "Playlist Spotify introuvable. Vérifie qu'elle est publique (les mix personnels comme « Daily Mix » ne sont pas lisibles)." : {
-
-    },
-    "Playlists" : {
-
-    },
-    "Plus d'options" : {
-
-    },
-    "plus longue série" : {
-
-    },
-    "Pochette" : {
-
-    },
-    "Pochette floutée" : {
-
-    },
-    "Pochettes" : {
-
-    },
-    "Pop" : {
-
-    },
-    "Position de lecture" : {
-
-    },
-    "Précédent" : {
-
-    },
-    "Que veux-tu écouter ?" : {
-
-    },
-    "R&B" : {
-
-    },
-    "Rap français" : {
-
-    },
-    "Récap" : {
-
-    },
-    "Récap d'écoute" : {
-
-    },
-    "Recherché : %@" : {
-
-    },
-    "Recherche de nouveautés" : {
-
-    },
-    "Recherche sur YouTube Music" : {
-
-    },
-    "Rechercher" : {
-
-    },
-    "Recherches récentes" : {
-
-    },
-    "Réduire" : {
-
-    },
-    "Réessayer" : {
-
-    },
-    "Réglages" : {
-
-    },
-    "Réinitialiser" : {
-
-    },
-    "Réinitialiser l'apparence" : {
-
-    },
-    "Réinitialiser l'apparence ?" : {
-
-    },
-    "Renommer" : {
-
-    },
-    "Renommer la playlist" : {
-
-    },
-    "Réorganiser" : {
-
-    },
-    "Répartition des écoutes par heure" : {
-
-    },
-    "Répéter la file" : {
-
-    },
-    "Répéter le titre" : {
-
-    },
-    "Répétition désactivée" : {
-
-    },
-    "Reprendre" : {
-
-    },
-    "Retirer de l'historique" : {
-
-    },
-    "Retirer de la playlist" : {
-
-    },
-    "Retirer des favoris" : {
-
-    },
-    "Retirer les doublons (%lld)" : {
-
-    },
-    "Retours haptiques" : {
-
-    },
-    "Rien d'autre dans la file. Ajoute des titres avec « Lire ensuite » ou « Ajouter à la file »." : {
-
-    },
-    "Rock" : {
-
-    },
-    "Ronde" : {
-
-    },
-    "Rose" : {
-
-    },
-    "CD, strass et gloss des années 2000" : {
-
-    },
-    "Selon le thème" : {
-
-    },
-    "Sombre" : {
-
-    },
-    "Source" : {
-
-    },
-    "Sport" : {
-
-    },
-    "Spotify : playlists et albums publics, 100 premiers titres. Les mix personnels (Daily Mix, Découvertes de la semaine) ne sont pas accessibles. Deezer : playlists publiques." : {
-
-    },
-    "Spotify n'affiche publiquement que les 100 premiers titres : la suite n'a pas pu être lue." : {
-
-    },
-    "Suivant" : {
-
-    },
-    "Suivre le thème" : {
-
-    },
-    "Supprimer" : {
-
-    },
-    "Supprimer « %@ » ?" : {
-
-    },
-    "Supprimer %@" : {
-
-    },
-    "Supprimer la playlist" : {
-
-    },
-    "Supprimer les téléchargements" : {
-
-    },
-    "Synchroniser" : {
-
-    },
-    "Synchroniser avec la source" : {
-
-    },
-    "Ta musique, en streaming, sans téléchargement." : {
-
-    },
-    "Téléchargé" : {
-
-    },
-    "Téléchargement en cours" : {
-
-    },
-    "Télécharger (hors ligne)" : {
-
-    },
-    "Télécharger le reste (%lld)" : {
-
-    },
-    "Tes artistes" : {
-
-    },
-    "Tes favoris, playlists et ton historique restent sur ton iPhone. Melo n'a pas de compte et ne collecte aucune donnée personnelle." : {
-
-    },
-    "Tes incontournables" : {
-
-    },
-    "Tes playlists" : {
-
-    },
-    "Texte (Artiste - Titre)" : {
-
-    },
-    "Thème" : {
-
-    },
-    "Titre" : {
-
-    },
-    "Titre instrumental." : {
-
-    },
-    "Titre précédent" : {
-
-    },
-    "Titre suivant" : {
-
-    },
-    "Titres" : {
-
-    },
-    "titres différents" : {
-
-    },
-    "Titres likés" : {
-
-    },
-    "Titres populaires" : {
-
-    },
-    "Top artistes" : {
-
-    },
-    "Top titres" : {
-
-    },
-    "Top titres, artistes, heures" : {
-
-    },
-    "Tout" : {
-
-    },
-    "Tout voir" : {
-
-    },
-    "Trier" : {
-
-    },
-    "Trop de requêtes. Réessaie dans quelques instants." : {
-
-    },
-    "Une erreur inattendue est survenue." : {
-
-    },
-    "Uni" : {
-
-    },
-    "Verre et lumière" : {
-
-    },
-    "Version %@" : {
-
-    },
-    "Vert" : {
-
-    },
-    "Vidéos" : {
-
-    },
-    "Vider le cache des images" : {
-
-    },
-    "Vinyle" : {
-
-    },
-    "Violet" : {
-
-    },
-    "Voir l'artiste" : {
-
-    },
-    "White Girl Music" : {
-
-    },
-    "YouTube Music refuse la version du client utilisée par Melo. Mets Melo à jour (nouvelle version dans SideStore) ; la lecture des titres en cache peut encore marcher." : {
-
-    },
-    "YouTubeKit" : {
-
-    }
+"%lld titres":{"localizations":{"en":{"variations":{"plural":{"one":{"stringUnit":{"state":"translated","value":"%lld song"}},"other":{"stringUnit":{"state":"translated","value":"%lld songs"}}}}}}},
+"%lld écoutes":{"localizations":{"en":{"variations":{"plural":{"one":{"stringUnit":{"state":"translated","value":"%lld play"}},"other":{"stringUnit":{"state":"translated","value":"%lld plays"}}}}}}},
+"Playlist · %lld titres":{"localizations":{"en":{"variations":{"plural":{"one":{"stringUnit":{"state":"translated","value":"Playlist · %lld song"}},"other":{"stringUnit":{"state":"translated","value":"Playlist · %lld songs"}}}}}}},
+"%lld titres retirés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"%lld songs removed"}}}},
+"%lld j":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"%lld d"}}}},
+"%@ restantes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ left"}}}},
+"%@ sur %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"%1$@ of %2$@"}}}},
+"%@ perso":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"My %@"}}}},
+"%@ copie":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ copy"}}}},
+"« %@ » : %lld titres trouvés sur %lld. Ouvre Melo pour vérifier et enregistrer.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"“%1$@”: %2$lld of %3$lld songs found. Open Melo to review and save."}}}},
+"« %@ » a été ajouté à tes thèmes.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"“%@” was added to your themes."}}}},
+"« %@ » sera supprimée. Tes titres likés ne changent pas.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"“%@” will be deleted. Your liked songs do not change."}}}},
+"%lld déjà connus (sans recherche)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"%lld already known (no search needed)"}}}},
+"%lld titres en double ont été retirés (la première occurrence est gardée).":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Duplicates removed: %lld (the first copy is kept)."}}}},
+"%lld titres trouvés sur %lld · %lld sélectionnés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"%1$lld of %2$lld songs found · %3$lld selected"}}}},
+"× erreur réseau":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"× network error"}}}},
+"× introuvable":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"× not found"}}}},
+"7 jours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"7 days"}}}},
+"30 jours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"30 days"}}}},
+"Abandonner":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Discard"}}}},
+"Abandonner les modifications ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Discard changes?"}}}},
+"Accueil":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Home"}}}},
+"Actif":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Active"}}}},
+"Adresse du serveur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Server address"}}}},
+"Affiche":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Poster"}}}},
+"Affiche inclinée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Tilted poster"}}}},
+"Affiche ses nouvelles sorties sur l'accueil":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Shows their new releases on Home"}}}},
+"Agrandir":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Larger"}}}},
+"Ajout récent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Recently added"}}}},
+"Ajoute des fichiers MP3, M4A ou FLAC depuis l'app Fichiers. Melo en garde une copie.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add MP3, M4A or FLAC files from the Files app. Melo keeps a copy."}}}},
+"Ajouter %lld titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add %lld songs"}}}},
+"Ajouter %lld titres (%lld déjà présents)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add %1$lld songs (%2$lld already there)"}}}},
+"Ajouter à la file":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add to queue"}}}},
+"Ajouter à une playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add to a playlist"}}}},
+"Ajouter aux favoris":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add to favorites"}}}},
+"Ajouter ce thème ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add this theme?"}}}},
+"Ajouter des fichiers":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add files"}}}},
+"Ajouter et utiliser":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add and use"}}}},
+"Ajouter seulement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Add only"}}}},
+"Ajoutés : %lld playlists, %lld favoris, %lld écoutes. Relance Melo pour appliquer les réglages.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Added: %1$lld playlists, %2$lld favorites, %3$lld plays. Restart Melo to apply the settings."}}}},
+"Ajoutés récemment":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Recently added"}}}},
+"Aléatoire":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Shuffle"}}}},
+"Ambre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Amber"}}}},
+"Analyser":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Analyze"}}}},
+"Ancré":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Docked"}}}},
+"Années 2000":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"2000s"}}}},
+"Annuler":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Cancel"}}}},
+"Annuler le téléchargement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Cancel download"}}}},
+"Annuler les téléchargements (%lld)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Cancel downloads (%lld)"}}}},
+"Aperçu de l'apparence":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Appearance preview"}}}},
+"Aperçu du thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Theme preview"}}}},
+"Appuie sur le cœur dans le lecteur pour retrouver tes titres ici.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Tap the heart in the player to find your songs here."}}}},
+"Arrêter la lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Stop playback"}}}},
+"Arrondie":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Rounded"}}}},
+"Arrondis":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Rounded"}}}},
+"Artiste":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Artist"}}}},
+"artistes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"artists"}}}},
+"Artistes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Artists"}}}},
+"Artistes à découvrir":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Artists to discover"}}}},
+"Aucun":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"None"}}}},
+"Aucun doublon":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No duplicates"}}}},
+"Aucun favori":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No favorites"}}}},
+"Aucun format audio compatible n'est disponible pour ce titre.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No compatible audio format is available for this song."}}}},
+"Aucun QR code de thème trouvé dans cette image.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No theme QR code found in this picture."}}}},
+"Aucun résultat":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No results"}}}},
+"Aucun résultat.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No results."}}}},
+"Aucun serveur de ce type à cette adresse.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No server of this type at this address."}}}},
+"Aucun téléchargement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No downloads"}}}},
+"Aucun titre ne correspond à « %@ ».":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No song matches “%@”."}}}},
+"Aucun titre pour le moment.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No songs yet."}}}},
+"Aucun titre reconnu. Écris un titre par ligne, par exemple « Daft Punk - One More Time ».":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No song recognized. Write one song per line, for example “Daft Punk - One More Time”."}}}},
+"Aucun titre téléchargé à afficher.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No downloaded songs to show."}}}},
+"Aucune écoute sur cette période.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Nothing played in this period."}}}},
+"Aucune musique trouvée sur ce serveur.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No music found on this server."}}}},
+"Aucune parole trouvée pour ce titre.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No lyrics found for this song."}}}},
+"Aucune playlist. Crée-en une ou importe-la depuis YouTube, Spotify, Deezer, Apple Music ou SoundCloud.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No playlists. Create one or import it from YouTube, Spotify, Deezer, Apple Music or SoundCloud."}}}},
+"Aujourd'hui":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Today"}}}},
+"Aurore":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Aurora"}}}},
+"Automatique":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Automatic"}}}},
+"Autre durée…":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Other duration…"}}}},
+"Autre recherche":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Another search"}}}},
+"Avertissement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Notice"}}}},
+"À empattements":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Serif"}}}},
+"À propos":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"About"}}}},
+"À propos de Melo":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"About Melo"}}}},
+"À suivre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Up next"}}}},
+"Bande magnétique":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Magnetic tape"}}}},
+"Barre de lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Seek bar"}}}},
+"Barre du mini-lecteur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Mini player bar"}}}},
+"Barre encrée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Ink bar"}}}},
+"Bibliothèque":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Library"}}}},
+"Bienvenue sur Melo":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Welcome to Melo"}}}},
+"Bloc":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Block"}}}},
+"Bloc arrondi":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Rounded block"}}}},
+"Bon après-midi":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Good afternoon"}}}},
+"Bonjour":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Good morning"}}}},
+"Bonsoir":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Good evening"}}}},
+"Boule à facettes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Mirror ball"}}}},
+"Boule à facettes et or":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Mirror ball and gold"}}}},
+"Bouton lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play button"}}}},
+"Boutons et puces":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Buttons and chips"}}}},
+"Boutons pleins":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Filled buttons"}}}},
+"Carrée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Square"}}}},
+"Cassette et soir de pluie":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Cassette and rainy evening"}}}},
+"CD et strass":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"CD and rhinestones"}}}},
+"CD, strass et gloss des années 2000":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"CD, rhinestones and gloss of the 2000s"}}}},
+"Ce contenu n'est pas un thème Melo.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This is not a Melo theme."}}}},
+"Ce thème vient d'une version plus récente de Melo.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This theme comes from a newer version of Melo."}}}},
+"Ce titre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This song"}}}},
+"Ce titre est privé.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This song is private."}}}},
+"Ce titre est réservé aux membres de la chaîne.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This song is for channel members only."}}}},
+"Ce titre est soumis à une limite d'âge et ne peut pas être lu.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This song is age-restricted and cannot be played."}}}},
+"Ce titre n'est pas disponible dans ton pays.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This song is not available in your country."}}}},
+"Ce titre n'est pas disponible.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This song is not available."}}}},
+"Certains textes seront difficiles à lire.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Some texts will be hard to read."}}}},
+"Cet artiste":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This artist"}}}},
+"Cette année":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This year"}}}},
+"Cette image n'a pas pu être lue.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This picture could not be read."}}}},
+"Cette playlist est vide ou privée.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This playlist is empty or private."}}}},
+"Cette playlist est vide. Ajoute des titres depuis la recherche avec un appui long.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This playlist is empty. Add songs from the search with a long press."}}}},
+"Cette sauvegarde vient d'une version plus récente de Melo.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"This backup comes from a newer version of Melo."}}}},
+"Champs de texte":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Text fields"}}}},
+"Changer selon l'heure":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Change with the time of day"}}}},
+"Chargement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Loading"}}}},
+"Charger plus de résultats":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Load more results"}}}},
+"Cherche un titre ou importe une playlist Spotify, Deezer ou YouTube. Ton accueil se construira ensuite à partir de ce que tu écoutes.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Search for a song or import a Spotify, Deezer or YouTube playlist. Your Home page is then built from what you listen to."}}}},
+"Chercher dans la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Search in playlist"}}}},
+"Chercher sur mon serveur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Search my server"}}}},
+"Choisir le titre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Choose the song"}}}},
+"Choisir un autre titre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Choose another song"}}}},
+"Choisir une image":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Choose a picture"}}}},
+"Choisis jusqu'à %lld lignes qui se suivent.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Choose up to %lld consecutive lines."}}}},
+"Choisis un thème de départ : Melo en fait une copie. Les 8 thèmes d'origine ne changent jamais.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Choose a starting theme: Melo makes a copy of it. The 8 original themes never change."}}}},
+"Ciel étoilé":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Starry sky"}}}},
+"Clair":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Light"}}}},
+"Cœur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Heart"}}}},
+"Coins":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Corners"}}}},
+"Colle un lien de playlist YouTube, YouTube Music, Spotify, Deezer, Apple Music ou SoundCloud, ou une liste de titres (un par ligne, « Artiste - Titre »).":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Paste a playlist link from YouTube, YouTube Music, Spotify, Deezer, Apple Music or SoundCloud, or a list of songs (one per line, “Artist - Title”)."}}}},
+"Coller":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Paste"}}}},
+"Compacte":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Compact"}}}},
+"Confidentialité":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Privacy"}}}},
+"Confortable":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Comfortable"}}}},
+"Connexion impossible. Hors de ton réseau local, l'adresse doit commencer par https://.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Could not connect. Outside your local network, the address must start with https://."}}}},
+"Contenu introuvable.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Content not found."}}}},
+"Contour des boutons":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Outline buttons"}}}},
+"Contours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Outlines"}}}},
+"Contours et ombres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Outlines and shadows"}}}},
+"Corail":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Coral"}}}},
+"Corriger les contrastes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Fix contrast"}}}},
+"Couleur d'accent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Accent color"}}}},
+"Couleur de départ":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Starting color"}}}},
+"Couleur du thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Theme color"}}}},
+"Couleur fixe dans toute l'app.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Same color in the whole app."}}}},
+"Couleurs":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Colors"}}}},
+"Coupés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Cut"}}}},
+"Cramoisi":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Crimson"}}}},
+"Créer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Create"}}}},
+"Créer la playlist (%lld)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Create playlist (%lld)"}}}},
+"Créer toute la palette":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Create the whole palette"}}}},
+"Créer un thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Create a theme"}}}},
+"Créer une sauvegarde":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Create a backup"}}}},
+"d'écoute (estimé)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"of listening (estimate)"}}}},
+"Date de création":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Date created"}}}},
+"Début de la nuit":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Night starts at"}}}},
+"Début du jour":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Day starts at"}}}},
+"Décor":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Scenery"}}}},
+"Dégradé":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Gradient"}}}},
+"Demi-grasse":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Semibold"}}}},
+"Démarrer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Start"}}}},
+"Densité des listes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"List density"}}}},
+"Désactivé":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Off"}}}},
+"Désactiver":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Turn off"}}}},
+"Détacher":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Unpin"}}}},
+"Détail des couleurs":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Every color"}}}},
+"Détails":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Details"}}}},
+"Deuxième couleur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Second color"}}}},
+"Données":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Data"}}}},
+"Données d'écoute":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Listening data"}}}},
+"Doublons retirés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Duplicates removed"}}}},
+"Dupliquer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Duplicate"}}}},
+"Durée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Duration"}}}},
+"Écoutes : %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Plays: %@"}}}},
+"écoutes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"plays"}}}},
+"Écoutés récemment":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Recently played"}}}},
+"Écran arcade":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Arcade screen"}}}},
+"Éditeur de thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Theme editor"}}}},
+"Effacer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear"}}}},
+"Effacer l'historique":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear history"}}}},
+"Effacer l'historique d'écoute":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear listening history"}}}},
+"Effacer tout l'historique ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear all the history?"}}}},
+"Électro":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Electro"}}}},
+"Emblème et icône":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Emblem and icon"}}}},
+"En attente du Wi-Fi":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Waiting for Wi-Fi"}}}},
+"En cours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"In progress"}}}},
+"En échec":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Failed"}}}},
+"En lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Now playing"}}}},
+"En majuscules":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Uppercase"}}}},
+"Encre et papier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Ink and paper"}}}},
+"Enregistrer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Save"}}}},
+"Enregistrer comme playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Save as playlist"}}}},
+"Enregistrer dans une playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Save to a playlist"}}}},
+"Épaisseur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Thickness"}}}},
+"Épinglée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Pinned"}}}},
+"Épingler":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Pin"}}}},
+"Erreur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Error"}}}},
+"Essaie avec d'autres mots ou un autre filtre.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Try other words or another filter."}}}},
+"Étoile":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Star"}}}},
+"Étroite":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Narrow"}}}},
+"Explicite":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Explicit"}}}},
+"Exporter":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Export"}}}},
+"Extra-grasse":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Black"}}}},
+"Famille":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Family"}}}},
+"Favoris":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Favorites"}}}},
+"Fermer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Close"}}}},
+"Fermer le lecteur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Close player"}}}},
+"Fichiers illisibles : %lld.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Unreadable files: %lld."}}}},
+"Fichiers locaux":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Local files"}}}},
+"File d'attente":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Queue"}}}},
+"Filtrer les favoris":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Filter favorites"}}}},
+"Fin du titre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"End of song"}}}},
+"Flottant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Floating"}}}},
+"Fond":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Background"}}}},
+"Fond de l'app":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"App background"}}}},
+"Fond du lecteur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Player background"}}}},
+"Fondu entre les titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Fade between songs"}}}},
+"Formes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Shapes"}}}},
+"Graisse":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Weight"}}}},
+"Grand lecteur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Full player"}}}},
+"Grasse":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Bold"}}}},
+"Grille":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Grid"}}}},
+"Halo coloré":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Colored halo"}}}},
+"heure préférée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"favorite hour"}}}},
+"Heures":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Hours"}}}},
+"Heures d'écoute":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Listening hours"}}}},
+"Hier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Yesterday"}}}},
+"Historique":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"History"}}}},
+"Historique vide":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No history"}}}},
+"Hits du moment":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Current hits"}}}},
+"Hors ligne":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Offline"}}}},
+"Icône de l'app":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"App icon"}}}},
+"Identifiant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Identifier"}}}},
+"Il n'y a aucun titre à lire.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"There is nothing to play."}}}},
+"Import en cours…":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Importing…"}}}},
+"Import terminé":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Import finished"}}}},
+"Importer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Import"}}}},
+"Importer un fichier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Import a file"}}}},
+"Importer une image de QR code":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Import a QR code picture"}}}},
+"Impossible de charger les paroles. Vérifie ta connexion.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Could not load the lyrics. Check your connection."}}}},
+"Impossible de charger tes recommandations. Vérifie ta connexion.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Could not load your recommendations. Check your connection."}}}},
+"Impossible de récupérer le flux audio pour le moment.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The audio stream cannot be loaded right now."}}}},
+"Intensité":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Intensity"}}}},
+"iOS a refusé le changement d'icône. Réessaie dans un instant.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"iOS refused to change the icon. Try again in a moment."}}}},
+"J'ai compris":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Got it"}}}},
+"Jamais écoutés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Never played"}}}},
+"L'emblème choisit aussi l'icône de l'app et le style des widgets, qui prennent tes couleurs.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The emblem also sets the app icon and the style of the widgets, which use your colors."}}}},
+"L'installation n'a pas accordé le groupe d'app : les widgets restent vides. Réinstalle Melo avec SideStore.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The installation did not grant the app group: widgets stay empty. Reinstall Melo with SideStore."}}}},
+"La connexion n'a pas pu être enregistrée : il faudra la refaire à la prochaine ouverture.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The connection could not be saved: you will have to log in again next time."}}}},
+"La couleur s'adapte à la pochette du titre en cours.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The color follows the cover of the current song."}}}},
+"La normalisation baisse les titres plus forts que la référence de YouTube (-14 LUFS). Le fondu baisse le son à la fin d'un titre et le remonte au début du suivant.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Normalization lowers songs louder than YouTube's reference (-14 LUFS). The fade lowers the volume at the end of a song and raises it at the start of the next one."}}}},
+"La recherche a échoué. Vérifie ta connexion.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The search failed. Check your connection."}}}},
+"La réponse du service n'a pas pu être lue. Une mise à jour de Melo est peut-être nécessaire.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The answer of the service could not be read. Melo may need an update."}}}},
+"La restauration a échoué : %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The restore failed: %@"}}}},
+"La sauvegarde a échoué : %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The backup failed: %@"}}}},
+"La sauvegarde contient tes playlists, favoris, historique et réglages, sans les titres téléchargés. La restauration ajoute ce qui manque et ne supprime rien.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The backup contains your playlists, favorites, history and settings, without the downloaded songs. Restoring adds what is missing and deletes nothing."}}}},
+"Lance tes titres likés en lecture aléatoire.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Shuffles your liked songs."}}}},
+"Lance une playlist de ta bibliothèque.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Plays a playlist from your library."}}}},
+"Lance une radio à partir du titre en cours ou du dernier titre écouté.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Starts a radio from the current song or the last one played."}}}},
+"Lancer la radio":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Start radio"}}}},
+"Lancer un mix":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Start a mix"}}}},
+"Lancer une radio":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Start a radio"}}}},
+"Large":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Wide"}}}},
+"Largeur des titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Heading width"}}}},
+"Largeur du texte":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Text width"}}}},
+"Le serveur met trop de temps à répondre.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The server takes too long to answer."}}}},
+"Le service a répondu avec une erreur (%lld).":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The service answered with an error (%lld)."}}}},
+"Le titre en cours continue.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The current song keeps playing."}}}},
+"Lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play"}}}},
+"Lecture / pause":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play / pause"}}}},
+"Lecture aléatoire":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Shuffle play"}}}},
+"Lecture aléatoire activée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Shuffle on"}}}},
+"Lecture aléatoire désactivée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Shuffle off"}}}},
+"Lecture de la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reading the playlist"}}}},
+"Lecture en cours : %@, %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Now playing: %1$@, %2$@"}}}},
+"Légère":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Light"}}}},
+"Les diffusions en direct ne sont pas prises en charge.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Live streams are not supported."}}}},
+"Les plus écoutés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Most played"}}}},
+"Les plus écoutés, jamais écoutés…":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Most played, never played…"}}}},
+"Les titres écoutés plus de quelques secondes apparaîtront ici.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Songs played for more than a few seconds appear here."}}}},
+"Les titres ne sont pas supprimés de tes favoris.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The songs are not removed from your favorites."}}}},
+"Les titres restent dans tes playlists et tes favoris.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The songs stay in your playlists and favorites."}}}},
+"Lien YouTube Music":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"YouTube Music link"}}}},
+"Ligne simple":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Simple line"}}}},
+"Likés ce mois-ci":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Liked this month"}}}},
+"Limites":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Limits"}}}},
+"Lire ensuite":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play next"}}}},
+"Lire la suite":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Read more"}}}},
+"Lire les titres likés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play liked songs"}}}},
+"Lire un titre récent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play a recent song"}}}},
+"Lire une playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play a playlist"}}}},
+"Liste de titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"List of songs"}}}},
+"Logiciels libres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Open source software"}}}},
+"Lumières de piste":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Dance floor lights"}}}},
+"Machine à écrire":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Typewriter"}}}},
+"Marbre noir et lettres géantes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Black marble and giant letters"}}}},
+"Melo lit la musique en streaming. Seuls les titres que tu choisis de télécharger sont gardés sur ton iPhone, et tu peux les supprimer à tout moment.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Melo streams music. Only the songs you choose to download are kept on your iPhone, and you can delete them at any time."}}}},
+"Melo n'est pas affilié à YouTube, YouTube Music ni Google. Les contenus appartiennent à leurs ayants droit respectifs.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Melo is not affiliated with YouTube, YouTube Music or Google. All content belongs to its respective owners."}}}},
+"Menthe":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Mint"}}}},
+"Mes playlists":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"My playlists"}}}},
+"Mes thèmes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"My themes"}}}},
+"Mettre dans un dossier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Move to a folder"}}}},
+"Mini-lecteur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Mini player"}}}},
+"Minuterie (active)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Sleep timer (on)"}}}},
+"Minuterie de veille":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Sleep timer"}}}},
+"Mode à l'activation":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Mode when applied"}}}},
+"Modification récente":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Recently changed"}}}},
+"Modifier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Edit"}}}},
+"Modifier la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Edit playlist"}}}},
+"Modifier le lien":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Edit link"}}}},
+"Mon récap Melo":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"My Melo recap"}}}},
+"Mon serveur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"My server"}}}},
+"Mon thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"My theme"}}}},
+"Mot affiché":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Word shown"}}}},
+"Mot de passe":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Password"}}}},
+"Mot géant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Giant word"}}}},
+"Motif":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Pattern"}}}},
+"Moyenne":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Medium"}}}},
+"Navidrome convient aussi aux autres serveurs compatibles Subsonic. Melo garde un jeton de connexion dans le trousseau de l'iPhone, jamais ton mot de passe.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Navidrome also works for other Subsonic-compatible servers. Melo keeps a login token in the iPhone keychain, never your password."}}}},
+"Navidrome ou Jellyfin":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Navidrome or Jellyfin"}}}},
+"Ne plus recommander":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Don't recommend"}}}},
+"Néons et pixels":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Neon and pixels"}}}},
+"Nom":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Name"}}}},
+"Nom d'utilisateur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Username"}}}},
+"Nom d'utilisateur ou mot de passe incorrect.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Wrong username or password."}}}},
+"Nom de la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Playlist name"}}}},
+"Nombre de titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Number of songs"}}}},
+"Non autorisé":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Not allowed"}}}},
+"Normale":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Normal"}}}},
+"Normaliser le volume":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Normalize volume"}}}},
+"Nouveau dossier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"New folder"}}}},
+"Nouveau dossier…":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"New folder…"}}}},
+"Nouvelle":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"New"}}}},
+"Nouvelle playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"New playlist"}}}},
+"Nouvelles sorties":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"New releases"}}}},
+"Océan":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Ocean"}}}},
+"Ombre pleine décalée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Hard offset shadow"}}}},
+"Onde":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Wave"}}}},
+"Onde en points":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Dotted wave"}}}},
+"Opacité des contours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Outline opacity"}}}},
+"Opacité des panneaux":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Panel opacity"}}}},
+"Options de la file":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Queue options"}}}},
+"Options de la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Playlist options"}}}},
+"Options des favoris":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Favorites options"}}}},
+"Ordinaire":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Regular"}}}},
+"Ordre de la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Playlist order"}}}},
+"Oublier les correspondances d'import":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Forget import matches"}}}},
+"Oups":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Oops"}}}},
+"Ouvre la page de l'artiste":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Opens the artist page"}}}},
+"Ouvre le lecteur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Opens the player"}}}},
+"Paillettes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Glitter"}}}},
+"Panneaux":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Panels"}}}},
+"Panneaux et lignes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Panels and rows"}}}},
+"Par rapport à la période précédente":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Compared with the previous period"}}}},
+"Parce que tu écoutes %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Because you listen to %@"}}}},
+"Parcourir tout":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Browse all"}}}},
+"Paroles":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Lyrics"}}}},
+"Paroles non synchronisées · LRCLIB":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Unsynced lyrics · LRCLIB"}}}},
+"Paroles synchronisées · LRCLIB":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Synced lyrics · LRCLIB"}}}},
+"Partage avec les widgets":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Sharing with widgets"}}}},
+"Partager":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Share"}}}},
+"Partager l'image":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Share the picture"}}}},
+"Partager le récap en image":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Share the recap as a picture"}}}},
+"Partager par QR code":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Share with a QR code"}}}},
+"Partager un extrait":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Share an extract"}}}},
+"Partager un fichier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Share a file"}}}},
+"Partie du thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Part of the theme"}}}},
+"Pas de connexion Internet.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"No Internet connection."}}}},
+"Période":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Period"}}}},
+"Photo instantanée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Instant photo"}}}},
+"Piste de danse":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Dance floor"}}}},
+"Platine et bois chaud":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Turntable and warm wood"}}}},
+"Platine vinyle":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Turntable"}}}},
+"Playlist Apple Music introuvable. Vérifie qu'elle est partagée publiquement.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Apple Music playlist not found. Check that it is shared publicly."}}}},
+"Playlist Deezer introuvable. Vérifie qu'elle est publique.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Deezer playlist not found. Check that it is public."}}}},
+"Playlist importée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Imported playlist"}}}},
+"Playlist SoundCloud introuvable. Vérifie qu'elle est publique.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"SoundCloud playlist not found. Check that it is public."}}}},
+"Playlist Spotify introuvable. Vérifie qu'elle est publique (les mix personnels comme « Daily Mix » ne sont pas lisibles).":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Spotify playlist not found. Check that it is public (personal mixes such as “Daily Mix” cannot be read)."}}}},
+"Playlists intelligentes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Smart playlists"}}}},
+"Pluie":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Rain"}}}},
+"Plus d'options":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"More options"}}}},
+"plus longue série":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"longest streak"}}}},
+"Pochette":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Cover"}}}},
+"Pochette floutée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Blurred cover"}}}},
+"Pochette simple":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Simple cover"}}}},
+"Pochettes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Covers"}}}},
+"Point":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Dot"}}}},
+"Points d'imprimerie":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Print dots"}}}},
+"Police":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Typeface"}}}},
+"Position de lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Playback position"}}}},
+"Pour toi":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"For you"}}}},
+"Précédent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Previous"}}}},
+"Préparation de tes recommandations…":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Preparing your recommendations…"}}}},
+"Proche de %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Similar to %@"}}}},
+"Puces et tuiles":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Chips and tiles"}}}},
+"QR code du thème %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"QR code of the theme %@"}}}},
+"Que veux-tu écouter ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"What do you want to listen to?"}}}},
+"Rap français":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"French rap"}}}},
+"Rayures":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Stripes"}}}},
+"Réautoriser les recommandations masquées":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Allow hidden recommendations again"}}}},
+"Récap":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Recap"}}}},
+"Récap d'écoute":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Listening recap"}}}},
+"Recherché : %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Looking for: %@"}}}},
+"Recherche de nouveautés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Looking for new music"}}}},
+"Recherche sur YouTube Music":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Searching YouTube Music"}}}},
+"Rechercher":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Search"}}}},
+"Recherches récentes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Recent searches"}}}},
+"Réduire":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reduce"}}}},
+"Réessayer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Try again"}}}},
+"Réglages":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Settings"}}}},
+"Réinitialiser":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reset"}}}},
+"Réinitialiser l'apparence":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reset appearance"}}}},
+"Réinitialiser l'apparence ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reset appearance?"}}}},
+"Relancer le téléchargement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Retry download"}}}},
+"Remplace toutes les couleurs, en clair et en sombre.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Replaces every color, in light and dark mode."}}}},
+"Renommer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Rename"}}}},
+"Renommer la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Rename playlist"}}}},
+"Réorganiser":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reorder"}}}},
+"Répartition des écoutes par heure":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Plays by hour"}}}},
+"Repère du titre en cours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Current song marker"}}}},
+"Répéter la file":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Repeat queue"}}}},
+"Répéter le titre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Repeat song"}}}},
+"Répétition désactivée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Repeat off"}}}},
+"Reprendre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Resume"}}}},
+"Restaurer une sauvegarde":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Restore a backup"}}}},
+"Retirer (%lld)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Remove (%lld)"}}}},
+"Retirer de l'historique":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Remove from history"}}}},
+"Retirer de la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Remove from playlist"}}}},
+"Retirer des favoris":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Remove from favorites"}}}},
+"Retirer l'image":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Remove picture"}}}},
+"Retirer les doublons (%lld)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Remove duplicates (%lld)"}}}},
+"Retours haptiques":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Haptic feedback"}}}},
+"Revenir à la vitesse normale":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Back to normal speed"}}}},
+"Rien d'autre dans la file. Ajoute des titres avec « Lire ensuite » ou « Ajouter à la file ».":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Nothing else in the queue. Add songs with “Play next” or “Add to queue”."}}}},
+"Ronde":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Round"}}}},
+"Rose":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Pink"}}}},
+"Sauvegarde":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Backup"}}}},
+"Scanne ce code avec l'app Appareil photo d'un iPhone où Melo est installé.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Scan this code with the Camera app of an iPhone where Melo is installed."}}}},
+"Scène":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Scene"}}}},
+"Se connecter":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Log in"}}}},
+"Se déconnecter":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Log out"}}}},
+"Se déconnecter du serveur ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Log out of the server?"}}}},
+"Segments LED":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"LED segments"}}}},
+"Sélection : %lld":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Selected: %lld"}}}},
+"Sélectionner":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Select"}}}},
+"Selon le thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"From the theme"}}}},
+"Serveur injoignable. Vérifie l'adresse et ta connexion.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Server unreachable. Check the address and your connection."}}}},
+"Ses titres restent dans tes playlists, mais ne pourront plus être lus.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Its songs stay in your playlists, but can no longer be played."}}}},
+"Seuls les 100 premiers titres ont pu être lus sur Spotify. Réessaie plus tard pour avoir la suite.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Only the first 100 songs could be read from Spotify. Try again later for the rest."}}}},
+"Sillon":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Groove"}}}},
+"Sombre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Dark"}}}},
+"Sortir du dossier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Remove from folder"}}}},
+"Spotify et Apple Music : playlists et albums publics. Deezer et SoundCloud : playlists publiques. Les mix personnels de Spotify (Daily Mix, Découvertes de la semaine) ne sont pas accessibles.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Spotify and Apple Music: public playlists and albums. Deezer and SoundCloud: public playlists. Spotify's personal mixes (Daily Mix, Discover Weekly) cannot be read."}}}},
+"Suivant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Next"}}}},
+"Suivi":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Following"}}}},
+"Suivre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Follow"}}}},
+"Suivre le thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Follow the theme"}}}},
+"Superposer les deux titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Overlap the two songs"}}}},
+"Supprimer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete"}}}},
+"Supprimer « %@ » ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete “%@”?"}}}},
+"Supprimer %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete %@"}}}},
+"Supprimer ce thème ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete this theme?"}}}},
+"Supprimer la playlist":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete playlist"}}}},
+"Supprimer la playlist ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete playlist?"}}}},
+"Supprimer le fichier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete file"}}}},
+"Supprimer le téléchargement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete download"}}}},
+"Supprimer les téléchargements":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete downloads"}}}},
+"Supprimer tous les téléchargements":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete all downloads"}}}},
+"Supprimer tous les téléchargements ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete all downloads?"}}}},
+"Synchroniser":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Sync"}}}},
+"Synchroniser avec la source":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Sync with the source"}}}},
+"Ta musique, en streaming ou hors ligne.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Your music, streamed or offline."}}}},
+"Taille":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Size"}}}},
+"Taille de la scène":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Scene size"}}}},
+"Taille du texte":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Text size"}}}},
+"Taille normale":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Normal size"}}}},
+"Télécharge un titre, un album ou une playlist depuis son menu.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Download a song, an album or a playlist from its menu."}}}},
+"Téléchargé":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Downloaded"}}}},
+"Téléchargement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Download options"}}}},
+"Téléchargement en cours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Downloading"}}}},
+"Téléchargements":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Downloads"}}}},
+"Télécharger":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Download"}}}},
+"Télécharger (hors ligne)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Download (offline)"}}}},
+"Télécharger en Wi-Fi seulement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Download on Wi-Fi only"}}}},
+"Télécharger le reste (%lld)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Download the rest (%lld)"}}}},
+"Téléchargés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Downloaded"}}}},
+"Téléchargés seulement":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Downloaded only"}}}},
+"Temps : %@":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Time: %@"}}}},
+"Tes artistes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Your artists"}}}},
+"Tes favoris, playlists et ton historique restent sur ton iPhone. Melo n'a pas de compte et ne collecte aucune donnée personnelle.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Your favorites, playlists and history stay on your iPhone. Melo has no account and collects no personal data."}}}},
+"Tes incontournables":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Your essentials"}}}},
+"Tes mixes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Your mixes"}}}},
+"Tes playlists":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Your playlists"}}}},
+"Texte":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Text"}}}},
+"Texte (Artiste - Titre)":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Text (Artist - Title)"}}}},
+"Texte des boutons pleins":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Text of filled buttons"}}}},
+"Texte secondaire":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Secondary text"}}}},
+"Thème":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Theme"}}}},
+"Thème de jour":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Day theme"}}}},
+"Thème de nuit":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Night theme"}}}},
+"Thème illisible":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Unreadable theme"}}}},
+"Thèmes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Themes"}}}},
+"Titre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Song"}}}},
+"Titre du morceau":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Song title"}}}},
+"Titre en cours":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Current song"}}}},
+"Titre géant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Giant title"}}}},
+"Titre inconnu":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Unknown song"}}}},
+"Titre instrumental.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Instrumental."}}}},
+"Titre précédent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Previous song"}}}},
+"Titre retiré":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Song removed"}}}},
+"Titre suivant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Next song"}}}},
+"Titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Songs"}}}},
+"Titres de l'interface":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Headings"}}}},
+"titres différents":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"different songs"}}}},
+"Titres likés":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Liked songs"}}}},
+"Titres populaires":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Popular songs"}}}},
+"Top artistes":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Top artists"}}}},
+"Top titres":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Top songs"}}}},
+"Top titres, artistes, heures":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Top songs, artists, hours"}}}},
+"Toujours télécharger":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Always download"}}}},
+"Tout":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"All"}}}},
+"Tout lire":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play all"}}}},
+"Tout relancer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Retry all"}}}},
+"Tout supprimer":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Delete all"}}}},
+"Tout voir":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"See all"}}}},
+"Trait fin":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Thin line"}}}},
+"Transparence":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Transparency"}}}},
+"Très étroite":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Very narrow"}}}},
+"Très grasse":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Heavy"}}}},
+"Trier":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Sort"}}}},
+"Trier les playlists":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Sort playlists"}}}},
+"Trop de requêtes. Réessaie dans quelques instants.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Too many requests. Try again in a moment."}}}},
+"Tu peux aussi scanner le QR code avec l'app Appareil photo.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"You can also scan the QR code with the Camera app."}}}},
+"Tube de gloss":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Lip gloss tube"}}}},
+"Tuiles":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Tiles"}}}},
+"Type de serveur":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Server type"}}}},
+"Une erreur inattendue est survenue.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"An unexpected error occurred."}}}},
+"Uni":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Plain"}}}},
+"Veines de bois":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Wood grain"}}}},
+"Verre et lumière":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Glass and light"}}}},
+"Version modifiée":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Version being edited"}}}},
+"Vert":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Green"}}}},
+"Vidéos":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Videos"}}}},
+"Vider la file":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear queue"}}}},
+"Vider la file ?":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear queue?"}}}},
+"Vider le cache des images":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear image cache"}}}},
+"Vinyle":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Vinyl"}}}},
+"Vitesse de lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Playback speed"}}}},
+"Voir l'artiste":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"View artist"}}}},
+"YouTube Music refuse la version du client utilisée par Melo. Mets Melo à jour (nouvelle version dans SideStore) ; la lecture des titres en cache peut encore marcher.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"YouTube Music refuses the client version used by Melo. Update Melo (new version in SideStore); cached songs may still play."}}}}
   },
   "version" : "1.0"
 }

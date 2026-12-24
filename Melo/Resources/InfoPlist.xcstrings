@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "localizations" : {
+ "en" : { "stringUnit" : { "state" : "translated", "value" : "Melo connects to your Navidrome or Jellyfin server on your network." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Melo se connecte à ton serveur Navidrome ou Jellyfin sur ton réseau." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

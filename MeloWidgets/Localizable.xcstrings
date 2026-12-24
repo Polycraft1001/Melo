@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+"Dernier titre":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Last song"}}}},
+"Écoutés récemment":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Recently played"}}}},
+"En lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Now playing"}}}},
+"Identifiant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Identifier"}}}},
+"Lance ou met en pause la musique dans Melo.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Plays or pauses the music in Melo."}}}},
+"Lance un titre dans Melo":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play a song in Melo"}}}},
+"Le titre en cours, sa pochette et les commandes de lecture.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"The current song, its cover and the playback controls."}}}},
+"Lecture":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play"}}}},
+"Lecture / pause":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play / pause"}}}},
+"Lire un titre récent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play a recent song"}}}},
+"Précédent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Previous"}}}},
+"Relance un de tes derniers titres d'un toucher.":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Play one of your recent songs with a tap."}}}},
+"Rien écouté pour l'instant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Nothing played yet"}}}},
+"Suivant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Next"}}}},
+"Titre précédent":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Previous song"}}}},
+"Titre suivant":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Next song"}}}}
+  },
+  "version" : "1.0"
+}
