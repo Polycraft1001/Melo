@@ -67,15 +67,21 @@ Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres t
 - Lecture aléatoire, répétition de la file ou du titre, AirPlay
 - File d'attente : « Lire ensuite », ajout à la fin, réorganisation par glisser-déposer, retrait et saut direct à un titre
 - Radio à partir d'un titre
-- Paroles synchronisées (LRCLIB) : touche une ligne pour aller à ce passage ; texte simple si la version synchronisée n'existe pas
+- Paroles synchronisées (LRCLIB) en plein écran : touche une ligne pour aller à ce passage ; texte simple si la version synchronisée n'existe pas
 - Minuterie de veille : durées proposées, durée libre ou fin du titre
 - Vitesse de lecture de ×0,5 à ×2
 - Fondu entre les titres, réglable de 0 à 12 s, avec ou sans superposition
 - Normalisation du volume, y compris hors ligne
-- Égaliseur 5 bandes pour tes fichiers importés
 - Préchargement du titre suivant, et passage automatique au suivant quand un titre est indisponible
 - Gestes : balayer la pochette pour changer de titre, vers le bas pour fermer le lecteur
 - Partage du lien YouTube Music d'un titre
+
+### Son et visualiseur
+
+- Égaliseur 5 bandes, en streaming et pour tes fichiers importés
+- Booster : renfort du kick et de la puissance, avec un bouton dans le grand lecteur
+- Visualiseur dessiné selon le thème, et mode rave à l'horizontale
+- Sans effet sur les radios en direct et les titres de plus de 2 h. Un titre téléchargé a besoin d'une connexion pour recevoir ces effets, sauf si son fichier audio est déjà en cache
 
 ### Bibliothèque et playlists
 
@@ -145,7 +151,7 @@ En plus des 8 thèmes et des tiens :
 - Couleur d'accent : celle du thème, celle de la pochette en cours ou 10 couleurs fixes
 - Fond du lecteur : thème, pochette floutée, dégradé ou uni
 - Mini-lecteur flottant ou ancré (avant iOS 26.1), forme des pochettes et densité des listes
-- Retours haptiques désactivables
+- Fonds animés (pluie, reflets, halos) et retours haptiques désactivables
 
 ## Installer
 
@@ -185,7 +191,7 @@ Pour lancer l'app sur ton iPhone, remplace `DEVELOPMENT_TEAM` dans `project.yml`
 | `themes/` | galerie de thèmes lue par l'app |
 | `scripts/` | création de l'IPA et des icônes |
 
-L'architecture, les tests, la publication d'une version et les pièges connus sont décrits dans la [documentation technique](docs/DEVELOPPEMENT.md). Les radios, le blind test, la galerie, ListenBrainz et l'égaliseur ont [leur propre page](docs/EXTRAS.md).
+L'architecture, les tests, la publication d'une version et les pièges connus sont décrits dans la [documentation technique](docs/DEVELOPPEMENT.md). Les radios, le blind test, la galerie, ListenBrainz, l'égaliseur et le visualiseur ont [leur propre page](docs/EXTRAS.md), les dessins des thèmes [aussi](docs/VISUELS.md).
 
 ## Contribuer
 
