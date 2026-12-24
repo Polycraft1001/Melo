@@ -5,13 +5,25 @@ import Observation
 @MainActor
 @Observable
 final class AppearanceSettings {
-    /// Complete visual theme. Use `apply(_:)` to change it.
+    /// Original theme, or the one the custom theme comes from. Use `apply(_:)` to change it.
     private(set) var skin: AppSkin {
         didSet {
-     store(skin.rawValue, .skin)
+            store(skin.rawValue, .skin)
             ThemeStore.shared.skin = skin
-     Theme.applyNavigationBarFonts()
+            Theme.applyNavigationBarFonts()
         }
+    }
+    /// Custom theme in use, `nil` with an original one.
+    private(set) var customTheme: CustomTheme? {
+        didSet {
+            defaults.set(customTheme?.id.uuidString, forKey: Key.customThemeID.rawValue)
+            CustomLookStore.shared.look = customTheme.map(ThemeLook.init)
+            Theme.applyNavigationBarFonts()
+        }
+    }
+    /// Themes made or received by the user.
+    private(set) var customThemes: [CustomTheme] {
+        didSet { defaults.set(try? JSONEncoder().encode(customThemes), forKey: Key.customThemes.rawValue) }
     }
     /// Light/dark mode.
     var theme: AppTheme { didSet { store(theme.rawValue, .theme) } }
@@ -25,9 +37,17 @@ final class AppearanceSettings {
     /// Dominant color of the current track's artwork (not persisted).
     var artworkColor: Color?
 
+    /// Changes with every visible change of theme, not while a draft is being edited.
+    struct Identity: Hashable {
+        let skin: AppSkin
+        let custom: CustomTheme?
+    }
+
+    var identity: Identity { Identity(skin: skin, custom: customTheme) }
+
     /// Accent actually applied to the UI.
     var resolvedAccent: Color {
- accent.color ?? artworkColor ?? AccentChoice.defaultColor
+        accent.color ?? artworkColor ?? AccentChoice.defaultColor
     }
 
     /// Base color of the full player background (always follows the artwork).
@@ -39,8 +59,10 @@ final class AppearanceSettings {
 
     private enum Key: String {
         case skin = "appearance.skin"
+        case customThemeID = "appearance.customThemeID"
+        case customThemes = "appearance.customThemes"
         case theme = "appearance.theme"
- case accent = "appearance.accent"
+        case accent = "appearance.accent"
         case playerBackground = "appearance.playerBackground"
         case artworkCorners = "appearance.artworkCorners"
         case listDensity = "appearance.listDensity"
@@ -49,41 +71,92 @@ final class AppearanceSettings {
     }
 
     init(defaults: UserDefaults = .standard) {
- self.defaults = defaults
+        self.defaults = defaults
         // First launch with themes: colors and shapes chosen for the old design no longer apply.
         if defaults.string(forKey: Key.skin.rawValue) == nil {
-     for key in [Key.accent, .artworkCorners, .playerBackground] { defaults.removeObject(forKey: key.rawValue) }
+            for key in [Key.accent, .artworkCorners, .playerBackground] { defaults.removeObject(forKey: key.rawValue) }
             defaults.set(AppSkin.vinyl.rawValue, forKey: Key.skin.rawValue)
         }
         let skin: AppSkin = Self.load(defaults, .skin) ?? .vinyl
+        let saved = defaults.data(forKey: Key.customThemes.rawValue)
+            .flatMap { try? JSONDecoder().decode([CustomTheme].self, from: $0) } ?? []
+        let activeID = defaults.string(forKey: Key.customThemeID.rawValue)
+        let active = saved.first { $0.id.uuidString == activeID }
         self.skin = skin
- theme = Self.load(defaults, .theme) ?? skin.preferredMode
- accent = Self.load(defaults, .accent) ?? .theme
+        customThemes = saved
+        customTheme = active
+        theme = Self.load(defaults, .theme) ?? skin.preferredMode
+        accent = Self.load(defaults, .accent) ?? .theme
         playerBackground = Self.load(defaults, .playerBackground) ?? .theme
         artworkCorners = Self.load(defaults, .artworkCorners) ?? .theme
- listDensity = Self.load(defaults, .listDensity) ?? .comfortable
+        listDensity = Self.load(defaults, .listDensity) ?? .comfortable
         miniPlayerStyle = Self.load(defaults, .miniPlayerStyle) ?? .floating
         hapticsEnabled = defaults.object(forKey: Key.haptics.rawValue) as? Bool ?? true
         ThemeStore.shared.skin = skin
- Theme.applyNavigationBarFonts()
+        CustomLookStore.shared.look = active.map(ThemeLook.init)
+        Theme.applyNavigationBarFonts()
+        // Previews and tests must not change the real widgets.
+        if defaults === UserDefaults.standard { SharedCustomTheme.save(active?.widgetColors) }
     }
 
-    /// Switches theme, with the mode, accent and shapes it was designed for.
+    /// Switches to an original theme, with the mode, accent and shapes it was designed for.
     func apply(_ skin: AppSkin) {
+        customTheme = nil
         self.skin = skin
-        theme = skin.preferredMode
-        accent = .theme
- playerBackground = .theme
- artworkCorners = .theme
+        resetOverrides(mode: skin.preferredMode)
+        SharedCustomTheme.save(nil)
         SharedTheme.save(skin.rawValue)
+    }
+
+    /// Switches to a custom theme, added to the list if it is new.
+    func apply(_ custom: CustomTheme) {
+        save(custom)
+        skin = custom.base
+        customTheme = custom
+        resetOverrides(mode: custom.mode)
+        SharedCustomTheme.save(custom.widgetColors)
+        SharedTheme.save(custom.base.rawValue)
+    }
+
+    private func resetOverrides(mode: AppTheme) {
+        theme = mode
+        accent = .theme
+        playerBackground = .theme
+        artworkCorners = .theme
+    }
+
+    // MARK: - Custom themes
+
+    /// Adds the theme, or replaces the one with the same identifier.
+    func save(_ custom: CustomTheme) {
+        if let index = customThemes.firstIndex(where: { $0.id == custom.id }) {
+            customThemes[index] = custom
+        } else {
+            customThemes.append(custom)
+        }
+    }
+
+    /// Deleting the theme in use goes back to the original one it came from.
+    func delete(_ custom: CustomTheme) {
+        customThemes.removeAll { $0.id == custom.id }
+        if customTheme?.id == custom.id { apply(custom.base) }
+    }
+
+    /// Shows a draft in the whole app without saving anything.
+    func preview(_ draft: CustomTheme) {
+        CustomLookStore.shared.look = ThemeLook(draft)
+    }
+
+    func endPreview() {
+        CustomLookStore.shared.look = customTheme.map(ThemeLook.init)
     }
 
     /// Default options of the current theme.
     func reset() {
-        apply(skin)
+        if let customTheme { apply(customTheme) } else { apply(skin) }
         listDensity = .comfortable
         miniPlayerStyle = .floating
- hapticsEnabled = true
+        hapticsEnabled = true
     }
 
     private func store(_ value: String, _ key: Key) {
@@ -91,6 +164,15 @@ final class AppearanceSettings {
     }
 
     nonisolated private static func load<T: RawRepresentable>(_ defaults: UserDefaults, _ key: Key) -> T? where T.RawValue == String {
- defaults.string(forKey: key.rawValue).flatMap(T.init(rawValue:))
+        defaults.string(forKey: key.rawValue).flatMap(T.init(rawValue:))
+    }
+}
+
+extension CustomTheme {
+    /// The widgets are always dark.
+    var widgetColors: SharedCustomTheme {
+        SharedCustomTheme(background: colors.background.dark,
+                          glow: ThemeContrast.mix(colors.background.dark, colors.fill.dark, 0.35),
+                          accent: colors.accent.dark)
     }
 }
