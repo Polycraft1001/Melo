@@ -1,0 +1,33 @@
+{
+  "format": "melo-theme",
+  "version": 1,
+  "theme": {
+    "name": "Abysses",
+    "base": "aurora",
+    "mode": "dark",
+    "colors": {
+      "background": "E8F2F7/04141F",
+      "surface": "FFFFFF/0B2433",
+      "elevated": "CFE4EE/143A50",
+      "field": "DCECF3/0F2D40",
+      "solid": "FFFFFF/0F2D40",
+      "textSecondary": "3D5866/A9C8D8",
+      "accent": "00607A/5FE0F5",
+      "fill": "5FE0F5/5FE0F5",
+      "onFill": "00222B/00222B",
+      "second": "3F4FB0/9FB0FF",
+      "outline": "5B8A9E/5FE0F5"
+    },
+    "typeface": "rounded",
+    "headingWeight": "semibold",
+    "panelRadius": 24,
+    "tileRadius": 16,
+    "controlRadius": 24,
+    "artworkRatio": 0.16,
+    "outlineOpacity": 0.25,
+    "backdrop": "lights",
+    "stage": "halo",
+    "scrubber": "wave",
+    "mark": "capsule"
+  }
+}

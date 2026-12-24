@@ -1,0 +1,40 @@
+{
+  "format": "melo-theme",
+  "version": 1,
+  "theme": {
+    "name": "Braise",
+    "base": "arcade",
+    "mode": "dark",
+    "colors": {
+      "background": "FBF0EA/140A08",
+      "surface": "FFFFFF/21120E",
+      "elevated": "F6D6C6/3A1F17",
+      "field": "F8E3D8/2C1812",
+      "solid": "FFFFFF/2C1812",
+      "textSecondary": "6B4536/DDB6A4",
+      "accent": "A33410/FF9A6B",
+      "fill": "FF7A45/FF7A45",
+      "onFill": "2B0C00/2B0C00",
+      "second": "7A5200/FFCE5C",
+      "outline": "B0654A/FF9A6B"
+    },
+    "textWidth": "condensed",
+    "headingWidth": "condensed",
+    "headingWeight": "heavy",
+    "uppercasesHeadings": true,
+    "corner": "cut",
+    "panelRadius": 14,
+    "tileRadius": 9,
+    "controlRadius": 9,
+    "playRadius": 14,
+    "artworkRatio": 0.08,
+    "outlineWidth": 1.5,
+    "outlineOpacity": 0.5,
+    "outlinesControls": true,
+    "backdrop": "stripes",
+    "backdropStrength": 0.6,
+    "stage": "poster",
+    "scrubber": "meter",
+    "mark": "block"
+  }
+}

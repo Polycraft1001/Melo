@@ -1,0 +1,33 @@
+{
+  "format": "melo-theme",
+  "version": 1,
+  "theme": {
+    "name": "Sous-bois",
+    "base": "lofi",
+    "mode": "system",
+    "colors": {
+      "background": "F1F0E4/12190F",
+      "surface": "FBFAF2/1C2618",
+      "elevated": "DEE3C8/2D3B26",
+      "field": "E7E9D6/243020",
+      "solid": "FBFAF2/243020",
+      "textSecondary": "505A41/B7C5A6",
+      "accent": "3E6120/B5DB82",
+      "fill": "B5DB82/B5DB82",
+      "onFill": "16240A/16240A",
+      "second": "8A4B20/E8B07F",
+      "outline": "75845F/B5DB82"
+    },
+    "typeface": "standard",
+    "headingWeight": "bold",
+    "panelRadius": 12,
+    "tileRadius": 8,
+    "controlRadius": 12,
+    "artworkRatio": 0.08,
+    "outlineOpacity": 0.3,
+    "backdrop": "wood",
+    "stage": "turntable",
+    "scrubber": "groove",
+    "mark": "dot"
+  }
+}
