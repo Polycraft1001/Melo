@@ -1,11 +1,12 @@
 import Foundation
 
-/// Questions of the blind test (pure logic, no audio).
+/// Question of the blind test.
 struct BlindTestQuestion: Equatable, Sendable {
     let answer: Track
     let choices: [Track]
 }
 
+/// Rules of the blind test (pure logic, no audio).
 enum BlindTest {
     static let choiceCount = 4
     static let questionCount = 10
@@ -21,15 +22,15 @@ enum BlindTest {
     }
 
     /// Never the same answer twice. Empty when there are not enough different titles.
-    static func questions(from tracks: [Track], count: Int = questionCount,
+    static func questions(from tracks: [Track], count: Int = BlindTest.questionCount,
                           using generator: inout some RandomNumberGenerator) -> [BlindTestQuestion] {
         let tracks = playable(tracks)
         guard tracks.count >= choiceCount else { return [] }
         var questions: [BlindTestQuestion] = []
         for answer in tracks.shuffled(using: &generator).prefix(count) {
             let others = tracks.filter { $0.id != answer.id }.shuffled(using: &generator).prefix(choiceCount - 1)
-            questions.append(BlindTestQuestion(answer: answer,
-                                               choices: (others + [answer]).shuffled(using: &generator)))
+            let choices = (Array(others) + [answer]).shuffled(using: &generator)
+            questions.append(BlindTestQuestion(answer: answer, choices: choices))
         }
         return questions
     }

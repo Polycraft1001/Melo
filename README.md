@@ -6,7 +6,7 @@
 
 **Le lecteur de musique iPhone qui change complètement de tête selon ton humeur.**
 
-Recherche et lecture directe depuis YouTube et YouTube Music, 8 thèmes complets, mode hors ligne, widgets et import de playlists.
+Recherche et lecture directe depuis YouTube et YouTube Music, 8 thèmes complets, radios en direct, mode hors ligne, widgets et import de playlists.
 
 [![Version](https://img.shields.io/github/v/release/Polycraft1001/Melo?label=version&color=3E8F63)](https://github.com/Polycraft1001/Melo/releases/latest)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)
@@ -35,7 +35,7 @@ Chaque thème change les couleurs, les formes, la police, le fond, le grand lect
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewDisco.imageset/IconPreviewDisco.png" width="56" alt=""> | **Disco** | nuit prune et or | boule à facettes qui tourne | lumières de piste |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewLofi.imageset/IconPreviewLofi.png" width="56" alt=""> | **Lo-fi** | soir de pluie, vert sauge | cassette et ses bobines | bande magnétique |
 
-Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres thèmes et les partager par fichier, lien ou QR code : voir [le guide des thèmes](docs/THEMES.md).
+Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres thèmes et les partager par fichier, lien ou QR code (voir [le guide des thèmes](docs/THEMES.md)), ou en installer depuis la [galerie](themes/README.md).
 
 ## Fonctionnalités
 
@@ -55,6 +55,12 @@ Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres t
 - Pages artiste : titres populaires, albums, singles, vidéos, artistes similaires et présentation
 - Pages album et playlist, à lire, à ajouter à la file ou à enregistrer dans une de tes playlists
 
+### Radios en direct
+
+- Des stations du monde entier avec [Radio Browser](https://www.radio-browser.info), par pays, par genre ou par nom
+- Stations favorites, et genres proposés selon le thème
+- Lecteur adapté au direct, avec minuterie de veille
+
 ### Lecture
 
 - Lecture en arrière-plan, avec commandes sur l'écran verrouillé, dans le centre de contrôle et au casque
@@ -66,6 +72,7 @@ Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres t
 - Vitesse de lecture de ×0,5 à ×2
 - Fondu entre les titres, réglable de 0 à 12 s, avec ou sans superposition
 - Normalisation du volume, y compris hors ligne
+- Égaliseur 5 bandes pour tes fichiers importés
 - Préchargement du titre suivant, et passage automatique au suivant quand un titre est indisponible
 - Gestes : balayer la pochette pour changer de titre, vers le bas pour fermer le lecteur
 - Partage du lien YouTube Music d'un titre
@@ -79,6 +86,7 @@ Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres t
 - Retrait des doublons
 - Export en texte, en CSV ou en liens YouTube
 - Lecture de tes propres fichiers audio (MP3, M4A, FLAC)
+- Blind test à partir de tes playlists : un extrait, 4 réponses
 
 ### Mon serveur
 
@@ -116,7 +124,9 @@ Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres t
 - Sur 7 jours, 30 jours, l'année ou depuis le début
 - Top 5 des titres et des artistes, temps d'écoute estimé, nombre d'écoutes, de titres et d'artistes
 - Répartition par heure, heure préférée et plus longue série de jours
+- Rétrospective de l'année en pages animées, à partager en image
 - Calculé sur l'iPhone à partir de l'historique
+- Envoi des écoutes à ListenBrainz, si tu connectes ton compte
 
 ### Widgets et système
 
@@ -172,13 +182,14 @@ Pour lancer l'app sur ton iPhone, remplace `DEVELOPMENT_TEAM` dans `project.yml`
 | `MeloWidgets/` | widgets et Live Activity |
 | `Shared/` | code commun à l'app et aux widgets |
 | `MeloTests/` | tests (Swift Testing) |
+| `themes/` | galerie de thèmes lue par l'app |
 | `scripts/` | création de l'IPA et des icônes |
 
-L'architecture, les tests, la publication d'une version et les pièges connus sont décrits dans la [documentation technique](docs/DEVELOPPEMENT.md).
+L'architecture, les tests, la publication d'une version et les pièges connus sont décrits dans la [documentation technique](docs/DEVELOPPEMENT.md). Les radios, le blind test, la galerie, ListenBrainz et l'égaliseur ont [leur propre page](docs/EXTRAS.md).
 
 ## Contribuer
 
-Les idées et les bugs sont les bienvenus dans les [issues](https://github.com/Polycraft1001/Melo/issues). Pour un bug, indique ton modèle d'iPhone, ta version d'iOS et celle de Melo.
+Les idées et les bugs sont les bienvenus dans les [issues](https://github.com/Polycraft1001/Melo/issues). Pour un bug, indique ton modèle d'iPhone, ta version d'iOS et celle de Melo. Pour proposer un thème, suis [ce guide](themes/README.md).
 
 Les commits sont petits, en français et préfixés : `feat:`, `fix:`, `perf:`, `docs:`.
 
