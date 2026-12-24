@@ -9,7 +9,10 @@ struct MeloApp: App {
             RootView()
                 .modifier(LaunchTasks())
                 .meloEnvironment(environment)
-                .task { environment.player.warmUp() }
+                .task {
+                    ThemeReveal.install()
+                    environment.player.warmUp()
+                }
         }
     }
 }

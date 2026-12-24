@@ -56,9 +56,9 @@ struct MiniProgressBar: View {
     var body: some View {
         let kind = Theme.skin.scrubber
         let played = Palette.accent, rest = Palette.borderSoft
-        let progress = min(max(progress, 0), 1)
+        let part = min(max(progress, 0), 1)
         Canvas { context, size in
-            Self.draw(kind, progress: progress, in: context, size: size, played: played, rest: rest)
+            Self.draw(kind, progress: part, in: context, size: size, played: played, rest: rest)
         }
         .frame(height: Self.height)
         .accessibilityHidden(true)
@@ -98,11 +98,11 @@ struct MiniProgressBar: View {
         case .lights: marks(step: 11, side: 5, round: true)
         case .wave:
             var on = Path(), off = Path()
-            func y(_ position: CGFloat) -> CGFloat { middle + 2 * sin(position / 6) }
-            on.move(to: CGPoint(x: 0, y: y(0)))
-            off.move(to: CGPoint(x: x, y: y(x)))
+            func height(at position: CGFloat) -> CGFloat { middle + 2 * sin(position / 6) }
+            on.move(to: CGPoint(x: 0, y: height(at: 0)))
+            off.move(to: CGPoint(x: x, y: height(at: x)))
             for position in stride(from: CGFloat(0), through: size.width, by: 2) {
-                let point = CGPoint(x: position, y: y(position))
+                let point = CGPoint(x: position, y: height(at: position))
                 if position <= x { on.addLine(to: point) } else { off.addLine(to: point) }
             }
             context.stroke(off, with: .color(rest), lineWidth: 1.5)

@@ -43,8 +43,7 @@ struct CollectionDetailView: View {
                 }
             }
         }
-        .meloListStyle()
-        .background { ArtworkGradientBackground(url: viewModel.artworkURL) }
+        .meloCollectionStyle(artworkURL: viewModel.artworkURL)
         .navigationTitle(viewModel.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)

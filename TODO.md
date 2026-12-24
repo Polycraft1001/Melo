@@ -15,6 +15,7 @@ Ce qui existe déjà est décrit dans le [README](README.md#fonctionnalités). L
 - [ ] 65. 🔴 S : essayer l'égaliseur avec des fichiers importés (MP3, M4A, FLAC)
 - [ ] 69. 🔴 M : essayer l'égaliseur et le booster en streaming (départ, activation en pleine lecture, passage au titre suivant, écran verrouillé, titre téléchargé, réseau lent, mix de plus d'une heure)
 - [ ] 70. 🔴 S : essayer le bouton Booster et le visualiseur (chaque thème, petit écran, synchronisation avec le son, batterie)
+- [ ] 71. 🔴 M : essayer les nouveaux visuels ([liste](docs/VISUELS.md)) dans chaque thème : paroles, pages playlist, mini-lecteur, balayage de la pochette, accueil, mode rave, fonds animés (batterie), changement de thème
 - [ ] 66. 🟠 S : essayer le blind test et la rétrospective de l'année
 - [ ] 67. 🟠 S : essayer ListenBrainz avec un vrai compte, y compris après une écoute sans connexion
 - [ ] 68. 🟠 S : essayer la galerie de thèmes, une fois le dossier `themes/` sur `main`
@@ -30,6 +31,6 @@ Ce qui existe déjà est décrit dans le [README](README.md#fonctionnalités). L
 
 ## Ordre conseillé
 
-1. **Avant tout** : 51 à 54, 64, 65, 69 et 70
+1. **Avant tout** : 51 à 54, 64, 65, 69 à 71
 2. **Ensuite** : 66 à 68
 3. **Avant de publier** : 48, puis 63

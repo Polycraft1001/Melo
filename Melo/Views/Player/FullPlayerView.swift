@@ -8,8 +8,13 @@ struct FullPlayerView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragOffset: CGFloat = 0
+    /// The cover follows the finger.
+    @State private var swipe: CGFloat = 0
+    /// Direction of the animation between two tracks.
+    @State private var isGoingForward = true
     @State private var isShowingLyrics = false
     @State private var isShowingSound = false
+    @State private var isShowingRave = false
     @State private var isChoosingSleepTimer = false
     @State private var artistRoute: ArtistRoute?
 
@@ -19,6 +24,8 @@ struct FullPlayerView: View {
     private var showsVisualizer: Bool {
         EqualizerSettings.shared.setup.showsVisualizer && !isLive && !reduceMotion
     }
+
+    private var isBoosted: Bool { EqualizerSettings.shared.setup.booster.isActive && !isLive }
 
     /// A station goes to the favourite stations, not to the liked songs.
     private var isFavorite: Bool {
@@ -60,14 +67,17 @@ struct FullPlayerView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background { PlayerBackground() }
+        .background { PlayerBackground(isBoosted: isBoosted) }
         .preferredColorScheme(appearance.playerBackground.forcesDarkScheme ? .dark : nil)
         .tint(appearance.playerBackground.forcesDarkScheme ? .white : appearance.resolvedAccent)
         .offset(y: dragOffset)
         .gesture(dismissGesture)
         .sheet(item: $artistRoute) { ArtistSheet(route: $0).meloEnvironment(environment) }
-        .sheet(isPresented: $isShowingLyrics) {
+        .fullScreenCover(isPresented: $isShowingLyrics) {
             LyricsView().meloEnvironment(environment)
+        }
+        .fullScreenCover(isPresented: $isShowingRave) {
+            RaveView().meloEnvironment(environment)
         }
         .sheet(isPresented: $isShowingSound) {
             soundSheet.meloEnvironment(environment)
@@ -138,6 +148,14 @@ struct FullPlayerView: View {
             Toggle(isOn: $sound.setup.showsVisualizer) {
                 Label(L("Visualiseur"), systemImage: "waveform")
             }
+            Button {
+                // The rave mode needs the measures of the visualizer. It stays on afterwards:
+                // switching it off could cut the sound for a moment.
+                sound.setup.showsVisualizer = true
+                isShowingRave = true
+            } label: {
+                Label(V("Mode rave"), systemImage: "light.beacon.max")
+            }
         }
     }
 
@@ -153,16 +171,49 @@ struct FullPlayerView: View {
     }
 
     private func artwork(size: CGFloat) -> some View {
-        KickPulse(isRunning: showsVisualizer && player.isPlaying) { PlayerStage(size: size) }
-            .id(player.track?.id)
-            .transition(.opacity)
-            .gesture(DragGesture(minimumDistance: 30).onEnded { value in
-                guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                if value.translation.width < -60 { player.next() }
-                if value.translation.width > 60 { player.previous() }
-            })
-            .accessibilityAction(named: Text("Suivant")) { player.next() }
-            .accessibilityAction(named: Text("Précédent")) { player.previous() }
+        let swap: AnyTransition = reduceMotion ? .opacity : .trackSwap(Theme.skin.stage, forward: isGoingForward)
+        return ZStack {
+            KickPulse(isRunning: showsVisualizer && player.isPlaying) { PlayerStage(size: size) }
+                .id(player.track?.id)
+                .transition(swap)
+        }
+        .frame(width: size, height: size)
+        .animation(reduceMotion ? .default : .spring(response: 0.55, dampingFraction: 0.85), value: player.track?.id)
+        .offset(x: swipe)
+        .rotationEffect(.degrees(Double(swipe) / 40))
+        .contentShape(Rectangle())
+        .gesture(swapGesture)
+        .accessibilityAction(named: Text("Suivant")) { goNext() }
+        .accessibilityAction(named: Text("Précédent")) { goPrevious() }
+    }
+
+    private var swapGesture: some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onChanged { value in
+                let width = value.translation.width
+                guard abs(width) > abs(value.translation.height) else { return }
+                isGoingForward = width < 0
+                // Harder to pull when there is nothing after.
+                swipe = width < 0 && !player.canGoNext ? width * 0.2 : width
+            }
+            .onEnded { value in
+                let width = value.translation.width
+                if abs(width) > abs(value.translation.height) {
+                    if width < -60, player.canGoNext { player.next() }
+                    if width > 60 { player.previous() }
+                }
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { swipe = 0 }
+            }
+    }
+
+    private func goNext() { change(forward: true) { player.next() } }
+    private func goPrevious() { change(forward: false) { player.previous() } }
+
+    /// The direction is drawn first: the cover that leaves keeps the last transition it was given.
+    private func change(forward: Bool, _ action: @escaping @MainActor () -> Void) {
+        guard isGoingForward != forward else { return action() }
+        isGoingForward = forward
+        Task { @MainActor in action() }
     }
 
     private var titleRow: some View {
@@ -218,7 +269,7 @@ struct FullPlayerView: View {
 
     private var transportControls: some View {
         HStack {
-            Button { player.previous() } label: {
+            Button { goPrevious() } label: {
                 Image(systemName: "backward.fill").font(.system(size: 30))
                     .frame(width: 64, height: 64)
             }
@@ -228,6 +279,7 @@ struct FullPlayerView: View {
                 ZStack {
                     // Same look as BigPlayButton.
                     Theme.skin.playShape.fill(Palette.accentDeep).frame(width: 76, height: 76)
+                        .shadow(color: isBoosted ? Palette.accentDeep.opacity(0.85) : .clear, radius: 18)
                     if player.isLoading && !player.isPlaying {
                         ProgressView().tint(Palette.onAccent).controlSize(.large)
                     } else {
@@ -243,7 +295,7 @@ struct FullPlayerView: View {
             .accessibilityLabel(Text(player.isPlaying ? "Pause" : "Lecture"))
             .meloHaptic(player.isPlaying, enabled: appearance.hapticsEnabled)
             Spacer()
-            Button { player.next() } label: {
+            Button { goNext() } label: {
                 Image(systemName: "forward.fill").font(.system(size: 30))
                     .frame(width: 64, height: 64)
             }
@@ -307,6 +359,7 @@ struct FullPlayerView: View {
         return toggleButton(symbol: isOn ? "bolt.fill" : "bolt", isOn: isOn, label: label) {
             EqualizerSettings.shared.setup.booster.toggle()
         }
+        .symbolEffect(.pulse, options: .repeating, isActive: isBoosted && player.isPlaying && !reduceMotion)
     }
 
     private func toggleButton(symbol: String, isOn: Bool, label: LocalizedStringResource,
@@ -359,8 +412,9 @@ private struct PlaybackTimes: View {
     }
 }
 
-/// Background following the user's style and the artwork color.
+/// Background following the user's style and the artwork color. Glows from the bottom with the booster.
 private struct PlayerBackground: View {
+    let isBoosted: Bool
     @Environment(PlayerViewModel.self) private var player
     @Environment(AppearanceSettings.self) private var appearance
 
@@ -385,9 +439,13 @@ private struct PlayerBackground: View {
             case .plain:
                 Palette.background
             }
+            RadialGradient(colors: [Palette.accentDeep.opacity(0.42), .clear],
+                           center: .bottom, startRadius: 0, endRadius: 520)
+                .opacity(isBoosted ? 1 : 0)
         }
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.6), value: appearance.playerColor)
+        .animation(.easeInOut(duration: 0.4), value: isBoosted)
     }
 }
 
