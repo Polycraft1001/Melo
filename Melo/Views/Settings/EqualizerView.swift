@@ -1,15 +1,24 @@
 import SwiftUI
 
-/// 5 bands, for the files imported by the user.
+/// 5 bands and the booster, for everything except live radio.
 struct EqualizerView: View {
     var body: some View {
         @Bindable var settings = EqualizerSettings.shared
         Form {
             Group {
                 Section {
+                    Toggle(L("Booster de son"), isOn: $settings.setup.booster.isEnabled)
+                    if settings.setup.booster.isEnabled {
+                        level(L("Puissance"), value: $settings.setup.booster.power)
+                        level(L("Kick"), value: $settings.setup.booster.kick)
+                    }
+                } footer: {
+                    Text(L("Plus de volume et de basses, avec une saturation douce. Baisse le son de l'iPhone avant de l'activer : à fort volume, il peut abîmer tes oreilles et tes enceintes."))
+                }
+                Section {
                     Toggle(L("Égaliseur"), isOn: $settings.setup.isEnabled)
                 } footer: {
-                    Text(L("Seulement pour tes fichiers importés : iOS ne permet pas de modifier le son des titres en streaming ou téléchargés."))
+                    Text(L("L'égaliseur et le booster marchent aussi en streaming. Melo charge alors le titre en entier : le son peut démarrer un peu plus tard et utiliser plus de données. Sans effet sur les radios en direct."))
                 }
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -41,8 +50,21 @@ struct EqualizerView: View {
         }
         .scrollContentBackground(.hidden)
         .background { ThemeBackground() }
-        .navigationTitle(L("Égaliseur"))
+        .navigationTitle(L("Égaliseur et booster"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func level(_ name: String, value: Binding<Double>) -> some View {
+        let percent = "\(Int((value.wrappedValue * 100).rounded())) %"
+        return HStack(spacing: 12) {
+            Text(verbatim: name).font(.melo(.caption)).frame(width: 76, alignment: .leading)
+            Slider(value: value, in: 0...1, step: 0.05)
+                .accessibilityLabel(Text(verbatim: name))
+                .accessibilityValue(Text(verbatim: percent))
+            Text(verbatim: percent)
+                .font(.melo(.caption)).monospacedDigit().foregroundStyle(Palette.textSecondary)
+                .frame(width: 52, alignment: .trailing)
+        }
     }
 
     private static func name(_ frequency: Double) -> String {

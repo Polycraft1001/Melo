@@ -39,8 +39,8 @@ struct PlaybackSettingsSection: View {
         }
         Section {
             NavigationLink { EqualizerView() } label: {
-                LabeledContent(L("Égaliseur")) {
-                    Text(EqualizerSettings.shared.setup.isEnabled ? L("Activé") : L("Désactivé"))
+                LabeledContent(L("Égaliseur et booster")) {
+                    Text(isSoundChanged ? L("Activé") : L("Désactivé"))
                 }
             }
             NavigationLink { ListenBrainzView() } label: {
@@ -49,5 +49,10 @@ struct PlaybackSettingsSection: View {
                 }
             }
         }
+    }
+
+    private var isSoundChanged: Bool {
+        let setup = EqualizerSettings.shared.setup
+        return setup.isEnabled || setup.booster.isEnabled
     }
 }

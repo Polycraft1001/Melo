@@ -38,9 +38,18 @@ Les textes de ces écrans sont dans `Melo/Resources/Extras.xcstrings` et s'écri
 - Le jeton est dans le trousseau. Les écoutes non envoyées (1 000 au plus) partent à l'écoute suivante.
 - Last.fm n'est pas pris en charge : il demande une clé et un secret d'application, qui seraient lisibles dans un dépôt public.
 
-## Égaliseur
+## Égaliseur et booster
 
-`Services/Player/Equalizer.swift` : 5 filtres et un `MTAudioProcessingTap`, pour les fichiers importés seulement (`track.isLocal`). iOS n'appelle pas ce traitement pour le HLS, donc ni pour le streaming ni pour les téléchargements. Le volume général baisse d'autant que la plus forte bande monte, pour éviter la saturation.
+`Services/Player/Equalizer.swift` : 5 filtres, un booster et un `MTAudioProcessingTap`. Avec l'égaliseur, le volume général baisse d'autant que la plus forte bande monte, pour éviter la saturation.
+
+**Booster** : renfort sous 90 Hz (« Kick », 9 dB au plus), puis gain (« Puissance », 12 dB au plus), puis saturation douce qui garde le signal sous le maximum. Il suspend la normalisation du volume, qui annulerait son effet.
+
+**Streaming** (`Services/Player/EffectAudio.swift`) : iOS n'appelle pas ce traitement pour le HLS. Quand un effet est actif, les segments audio de YouTube (étiquette ID3, puis AAC en ADTS) sont téléchargés, débarrassés de leur étiquette et mis bout à bout dans un fichier `.aac`, lu comme un fichier ordinaire.
+
+- Le lecteur attend ce fichier 4 s au plus (`PlayerService.effectWait`). Ensuite, le flux normal démarre et le fichier le remplace en cours de lecture. Le titre suivant est préparé 20 s avant la fin.
+- Un titre téléchargé démarre sur sa copie, puis passe au fichier, qui demande une connexion.
+- Fichiers dans le dossier Caches, 300 Mo au plus. Titres de plus de 2 h, listes chiffrées ou autres formats : lecture normale, sans effet.
+- Radios en direct : jamais d'effet.
 
 ## Pas encore vérifié
 
