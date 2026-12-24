@@ -160,7 +160,8 @@ struct ThemeEditorView: View {
             option("Famille", $draft.typeface)
             option("Largeur du texte", $draft.textWidth)
         }
-        Section("Titres") {
+        // Not "Titres" alone: that key means songs in the translations.
+        Section("Titres de l'interface") {
             option("Largeur des titres", $draft.headingWidth)
             option("Graisse", $draft.headingWeight)
             Toggle("En majuscules", isOn: $draft.uppercasesHeadings)

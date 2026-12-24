@@ -74,13 +74,13 @@ struct FullPlayerView: View {
             }
             Spacer()
             Menu {
-                if let track = player.track {
-                    ShareLink(item: URL(string: "https://music.youtube.com/watch?v=\(track.id)")!) {
+                if let url = player.track?.shareURL {
+                    ShareLink(item: url) {
                         Label("Partager", systemImage: "square.and.arrow.up")
                     }
                 }
                 SleepTimerMenu(service: player.service) { isChoosingSleepTimer = true }
-                if let track = player.track {
+                if let track = player.track, !track.isLocal {
                     Button { player.startRadio(from: track) } label: {
                         Label("Lancer la radio", systemImage: "dot.radiowaves.left.and.right")
                     }
