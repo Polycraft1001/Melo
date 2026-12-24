@@ -7,8 +7,8 @@ struct DownloadTrackButton: View {
     let offline: OfflineStore
 
     var body: some View {
-        // Files of the user are already on the device.
-        if !track.isLocal { button }
+        // Files of the user are already on the device, and their server sends no HLS.
+        if track.isDownloadable { button }
     }
 
     @ViewBuilder private var button: some View {
@@ -39,7 +39,7 @@ struct DownloadListButtons: View {
     private let offline: OfflineStore
 
     init(tracks: [Track], offline: OfflineStore) {
-        self.tracks = tracks.filter { !$0.isLocal }
+        self.tracks = tracks.filter(\.isDownloadable)
         self.offline = offline
     }
 

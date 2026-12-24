@@ -22,7 +22,7 @@ struct LaunchTasks: ViewModifier {
             .task(id: autoDownloadKey) {
                 let tracks = library.playlists.filter(\.autoDownload).flatMap(\.tracks)
                 // Failed downloads are left to the user (downloads screen).
-                offline.download(tracks.filter { !$0.isLocal && offline.state(of: $0.id) == .none })
+                offline.download(tracks.filter { $0.isDownloadable && offline.state(of: $0.id) == .none })
             }
             // Siri knows the playlists by name.
             .task(id: library.playlists.map(\.name)) { MeloShortcuts.updateAppShortcutParameters() }
