@@ -103,7 +103,7 @@ struct RecapView: View {
             stat(hours > 0 ? "\(hours) h \(minutes)" : "\(minutes) min", "d'écoute (estimé)")
             stat("\(recap.distinctTracks)", "titres différents")
             stat("\(recap.distinctArtists)", "artistes")
-            stat("\(recap.longestStreak) j", "plus longue série")
+            stat(String(localized: "\(recap.longestStreak) j"), "plus longue série")
             stat(recap.busiestHour.map { "\($0) h" } ?? "—", "heure préférée")
         }
     }

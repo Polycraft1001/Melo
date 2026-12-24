@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// All the themes, each card drawn with its own colors, shapes and typeface,
-/// then the automatic change. Two rows when placed in a form.
+/// then the custom ones and the automatic change. Several rows when placed in a form.
 struct SkinPicker: View {
     @Environment(AppearanceSettings.self) private var appearance
 
@@ -12,16 +12,27 @@ struct SkinPicker: View {
                     .buttonStyle(PressableButtonStyle())
                     .accessibilityLabel(Text(skin.title))
                     .accessibilityHint(Text(skin.tagline))
-                    .accessibilityAddTraits(appearance.skin == skin ? .isSelected : [])
+                    .accessibilityAddTraits(isSelected(skin) ? .isSelected : [])
             }
         }
         .padding(.vertical, 6)
+        NavigationLink { CustomThemesView() } label: {
+            LabeledContent {
+                Text(appearance.customTheme?.name ?? "").lineLimit(1)
+            } label: {
+                Label("Mes thèmes", systemImage: "paintpalette")
+            }
+        }
         AutoThemeControls()
+    }
+
+    private func isSelected(_ skin: AppSkin) -> Bool {
+        appearance.customTheme == nil && appearance.skin == skin
     }
 
     private func card(_ skin: AppSkin) -> some View {
         let colors = skin.colors
-        let isSelected = appearance.skin == skin
+        let isSelected = isSelected(skin)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 ThemeEmblem(skin: skin, size: 64)
@@ -83,5 +94,5 @@ private struct AutoThemeControls: View {
 
 #Preview {
     let environment = AppEnvironment.preview()
-    Form { SkinPicker() }.meloEnvironment(environment)
+    NavigationStack { Form { SkinPicker() } }.meloEnvironment(environment)
 }

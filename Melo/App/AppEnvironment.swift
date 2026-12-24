@@ -86,7 +86,10 @@ final class AppEnvironment {
             print("[Storage] Falling back to in-memory store: \(error)")
             container = try! MeloSchema.makeContainer(inMemory: true)
         }
-        let environment = AppEnvironment(source: LocalAwareMusicSource(base: YouTubeMusicSource()), container: container)
+        // Reads the account of the server before the last queue is restored.
+        _ = ServerStore.shared
+        let source = LocalAwareMusicSource(base: ServerAwareMusicSource(base: YouTubeMusicSource()))
+        let environment = AppEnvironment(source: source, container: container)
         current = environment
         return environment
     }

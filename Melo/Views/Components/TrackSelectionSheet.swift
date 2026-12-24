@@ -49,11 +49,11 @@ struct TrackSelectionSheet: View {
                         .disabled(positions.isEmpty)
                     Spacer()
                     Button {
-                        offline.download(selectedTracks.filter { !$0.isLocal })
+                        offline.download(selectedTracks.filter(\.isDownloadable))
                         dismiss()
                     } label: { Image(systemName: "arrow.down.circle") }
                         .accessibilityLabel(Text("Télécharger"))
-                        .disabled(positions.isEmpty)
+                        .disabled(!selectedTracks.contains(where: \.isDownloadable))
                     Spacer()
                     Button(role: .destructive) { isConfirmingRemoval = true } label: { Image(systemName: "trash") }
                         .accessibilityLabel(Text(removalLabel))

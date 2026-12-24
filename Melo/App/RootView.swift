@@ -10,6 +10,9 @@ struct RootView: View {
     @Environment(PlayerViewModel.self) private var player
     @Environment(AppearanceSettings.self) private var appearance
     @State private var selectedTab: Tab = .home
+    /// Theme received by a link or a QR code, waiting for the user's answer.
+    @State private var receivedTheme: CustomTheme?
+    @State private var linkError: String?
 
     /// Space reserved at the bottom of scroll views so the mini player never hides content.
     private static let miniPlayerInset: CGFloat = 68
@@ -18,7 +21,7 @@ struct RootView: View {
         @Bindable var player = player
         @Bindable var environment = environment
         tabs
-            .id(appearance.skin) // rebuilds the bars, whose fonts are set by UIKit
+            .id(appearance.identity) // rebuilds the bars, whose fonts are set by UIKit
             .tint(appearance.resolvedAccent)
             .preferredColorScheme(appearance.theme.colorScheme)
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: player.hasTrack)
@@ -33,6 +36,18 @@ struct RootView: View {
             .onChange(of: player.track?.id, initial: true) { player.updateArtworkColor() }
             // Liked from the app: keep the lock screen button in sync.
             .onChange(of: player.isFavorite) { player.service.refreshLikeState() }
+            .onOpenURL { open($0) }
+            .modifier(ReceivedThemeAlerts(theme: $receivedTheme, error: $linkError))
+    }
+
+    private func open(_ url: URL) {
+        guard ThemeSharing.isThemeLink(url) else { return }
+        player.isFullPlayerPresented = false
+        do {
+            receivedTheme = try ThemeSharing.theme(from: url)
+        } catch {
+            linkError = error.localizedDescription
+        }
     }
 
     /// iOS 26.1+: Liquid Glass tab bar, mini player as the glass bottom accessory,
@@ -89,6 +104,32 @@ struct RootView: View {
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 MiniPlayerView()
+            }
+    }
+}
+
+/// Nothing is added without the user's agreement.
+private struct ReceivedThemeAlerts: ViewModifier {
+    @Binding var theme: CustomTheme?
+    @Binding var error: String?
+    @Environment(AppearanceSettings.self) private var appearance
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Ajouter ce thème ?",
+                   isPresented: Binding(get: { theme != nil }, set: { if !$0 { theme = nil } }),
+                   presenting: theme) { theme in
+                Button("Ajouter et utiliser") { appearance.apply(theme) }
+                Button("Ajouter seulement") { appearance.save(theme) }
+                Button("Annuler", role: .cancel) {}
+            } message: { theme in
+                Text(theme.name)
+            }
+            .alert("Thème illisible",
+                   isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(error ?? "")
             }
     }
 }

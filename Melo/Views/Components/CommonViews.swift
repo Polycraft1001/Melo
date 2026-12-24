@@ -5,9 +5,9 @@ struct PressableButtonStyle: ButtonStyle {
     var scale: CGFloat = 0.96
 
     func makeBody(configuration: Configuration) -> some View {
- configuration.label
-     .scaleEffect(configuration.isPressed ? scale : 1)
-     .opacity(configuration.isPressed ? 0.8 : 1)
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(.spring(response: 0.22, dampingFraction: 0.75), value: configuration.isPressed)
     }
 }
@@ -19,17 +19,17 @@ struct SectionHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-     Text(title)
-         .meloHeading(.title3)
-         .accessibilityAddTraits(.isHeader)
-     Spacer(minLength: 8)
-     if let action {
-         Button(action: action.perform) {
-      Text(action.label).font(.melo(.subheadline, weight: .semibold))
-  }
-         .foregroundStyle(Palette.accent)
-     }
- }
+            Text(title)
+                .meloHeading(.title3)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let action {
+                Button(action: action.perform) {
+                    Text(action.label).font(.melo(.subheadline, weight: .semibold))
+                }
+                .foregroundStyle(Palette.accent)
+            }
+        }
         .padding(.horizontal, 16)
     }
 }
@@ -45,20 +45,20 @@ struct ArtworkCard: View {
 
     var body: some View {
         VStack(alignment: circular ? .center : .leading, spacing: 8) {
-     if let mosaic {
-  PlaylistMosaicView(urls: mosaic, size: size)
-     } else {
-  ArtworkView(url: artworkURL, size: size, cornerStyle: circular ? .circle : nil)
-     }
-     VStack(alignment: circular ? .center : .leading, spacing: 2) {
-         Text(title)
-      .font(.melo(.subheadline, weight: .semibold))
-      .foregroundStyle(.primary)
-         Text(subtitle)
-      .font(.melo(.caption))
-      .foregroundStyle(Palette.textSecondary)
-     }
-     .lineLimit(1)
+            if let mosaic {
+                PlaylistMosaicView(urls: mosaic, size: size)
+            } else {
+                ArtworkView(url: artworkURL, size: size, cornerStyle: circular ? .circle : nil)
+            }
+            VStack(alignment: circular ? .center : .leading, spacing: 2) {
+                Text(title)
+                    .font(.melo(.subheadline, weight: .semibold))
+                    .foregroundStyle(.primary)
+                Text(subtitle)
+                    .font(.melo(.caption))
+                    .foregroundStyle(Palette.textSecondary)
+            }
+            .lineLimit(1)
         }
         .frame(width: size, alignment: circular ? .center : .leading)
         .accessibilityElement(children: .combine)
@@ -72,14 +72,19 @@ struct BigPlayButton: View {
     let action: () -> Void
 
     var body: some View {
- Button(action: action) {
-     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-         .font(.system(size: size * 0.38, weight: .bold))
-  .foregroundStyle(Palette.onAccent)
-         .frame(width: size, height: size)
-  .background(Theme.skin.playShape.fill(Palette.accentDeep))
-     .overlay { if Theme.skin == .poster { Theme.skin.playShape.strokeBorder(Palette.borderSoft, lineWidth: 2.5) } }
-  .contentTransition(.symbolEffect(.replace))
+        let look = Theme.skin
+        Button(action: action) {
+            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                .font(.system(size: size * 0.38, weight: .bold))
+                .foregroundStyle(Palette.onAccent)
+                .frame(width: size, height: size)
+                .background(look.playShape.fill(Palette.accentDeep))
+                .overlay {
+                    if look.outlinesPlayButton {
+                        look.playShape.strokeBorder(Palette.borderSoft, lineWidth: look.outlineWidth)
+                    }
+                }
+                .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(isPlaying ? Text("Pause") : Text("Lecture"))
@@ -92,13 +97,13 @@ struct MeloButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-     .font(.melo(.body, weight: .bold))
-     .foregroundStyle(primary ? Palette.onAccent : Color.primary)
-     .padding(.horizontal, 20)
-     .frame(minHeight: 48)
-     .meloControl(fill: primary ? Palette.accentDeep : Palette.elevated)
-     .scaleEffect(configuration.isPressed ? 0.97 : 1)
-     .opacity(configuration.isPressed ? 0.8 : 1)
+            .font(.melo(.body, weight: .bold))
+            .foregroundStyle(primary ? Palette.onAccent : Color.primary)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 48)
+            .meloControl(fill: primary ? Palette.accentDeep : Palette.elevated)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
@@ -109,28 +114,28 @@ struct Chip: View {
     let action: () -> Void
 
     init(_ title: LocalizedStringKey, isSelected: Bool, action: @escaping () -> Void) {
- self.init(text: Text(title), isSelected: isSelected, action: action)
+        self.init(text: Text(title), isSelected: isSelected, action: action)
     }
 
     init(_ title: LocalizedStringResource, isSelected: Bool, action: @escaping () -> Void) {
- self.init(text: Text(title), isSelected: isSelected, action: action)
+        self.init(text: Text(title), isSelected: isSelected, action: action)
     }
 
     init(text: Text, isSelected: Bool, action: @escaping () -> Void) {
         self.title = text
         self.isSelected = isSelected
- self.action = action
+        self.action = action
     }
 
     var body: some View {
         Button(action: action) {
             title
-  .font(.melo(.subheadline, weight: .semibold))
-  .foregroundStyle(isSelected ? Palette.onAccent : Color.primary)
-         .padding(.horizontal, 14)
-         .frame(minHeight: 36)
-         .meloControl(fill: isSelected ? Palette.accentDeep : Palette.elevated)
- }
+                .font(.melo(.subheadline, weight: .semibold))
+                .foregroundStyle(isSelected ? Palette.onAccent : Color.primary)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .meloControl(fill: isSelected ? Palette.accentDeep : Palette.elevated)
+        }
         .buttonStyle(PressableButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -139,11 +144,11 @@ struct Chip: View {
 extension View {
     /// Background of buttons and chips. Themes drawn with lines also get an outline.
     func meloControl(fill: Color) -> some View {
-        let shape = Theme.skin.controlShape
-        let isOutlined = [.poster, .arcade, .hardtekk].contains(Theme.skin)
- return background(shape.fill(fill))
-     .overlay { if isOutlined { shape.strokeBorder(Palette.borderSoft, lineWidth: Theme.skin.outlineWidth) } }
-     .contentShape(shape)
+        let look = Theme.skin
+        let shape = look.controlShape
+        return background(shape.fill(fill))
+            .overlay { if look.outlinesControls { shape.strokeBorder(Palette.borderSoft, lineWidth: look.outlineWidth) } }
+            .contentShape(shape)
     }
 
     /// Light haptic, honoring the user's setting.

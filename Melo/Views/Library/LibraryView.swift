@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Library tab: liked songs, history, recap, automatic playlists, files, then playlists and folders.
+/// Library tab: liked songs, history, recap, automatic playlists, files, server, then playlists and folders.
 struct LibraryView: View {
     @Environment(LibraryViewModel.self) private var library
     @Environment(AppEnvironment.self) private var environment
@@ -127,6 +127,13 @@ struct LibraryView: View {
             CollectionRow(title: String(localized: "Fichiers locaux"),
                           detail: String(localized: "\(LocalMusicStore.shared.tracks.count) titres")) {
                 SymbolArtwork(size: 52, symbol: "folder.fill")
+            }
+        }
+        .meloRow()
+        NavigationLink { ServerView() } label: {
+            CollectionRow(title: String(localized: "Mon serveur"),
+                          detail: ServerStore.shared.account?.baseURL.host() ?? String(localized: "Navidrome ou Jellyfin")) {
+                SymbolArtwork(size: 52, symbol: "server.rack")
             }
         }
         .meloRow()

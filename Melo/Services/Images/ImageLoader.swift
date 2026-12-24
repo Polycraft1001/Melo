@@ -31,10 +31,12 @@ actor ImageLoader {
     func image(for url: URL) async throws -> UIImage {
         if let cached = memory.object(forKey: url as NSURL) { return cached }
         if let running = inFlight[url] { return try await running.value }
+        // Covers of the user's server: the real address is only known here.
+        guard let address = ServerArtwork.resolve(url) else { throw URLError(.badURL) }
 
         let session = session
         let task = Task.detached(priority: .userInitiated) { () throws -> UIImage in
-            let (data, response) = try await session.data(from: url)
+            let (data, response) = try await session.data(from: address)
             guard (response as? HTTPURLResponse).map({ 200..<300 ~= $0.statusCode }) ?? true,
                   let image = UIImage(data: data) else { throw URLError(.cannotDecodeContentData) }
             // Decode off the main thread so scrolling stays smooth.

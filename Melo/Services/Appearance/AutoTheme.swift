@@ -37,6 +37,6 @@ enum AutoTheme {
         let change = "\(night ? "night" : "day"):\(skin.rawValue)"
         guard defaults.string(forKey: Key.lastApplied) != change else { return }
         defaults.set(change, forKey: Key.lastApplied)
-        if appearance.skin != skin { appearance.apply(skin) }
+        if appearance.customTheme != nil || appearance.skin != skin { appearance.apply(skin) }
     }
 }
