@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 5 bands and the booster, for everything except live radio.
+/// 5 bands, the booster and the visualizer, for everything except live radio.
 struct EqualizerView: View {
     var body: some View {
         @Bindable var settings = EqualizerSettings.shared
@@ -16,9 +16,14 @@ struct EqualizerView: View {
                     Text(L("Plus de volume et de basses, avec une saturation douce. Baisse le son de l'iPhone avant de l'activer : à fort volume, il peut abîmer tes oreilles et tes enceintes."))
                 }
                 Section {
+                    Toggle(L("Visualiseur"), isOn: $settings.setup.showsVisualizer)
+                } footer: {
+                    Text(L("Dans le grand lecteur, des barres suivent la musique et la pochette bat avec les kicks. Masqué si « Réduire les animations » est activé sur l'iPhone."))
+                }
+                Section {
                     Toggle(L("Égaliseur"), isOn: $settings.setup.isEnabled)
                 } footer: {
-                    Text(L("L'égaliseur et le booster marchent aussi en streaming. Melo charge alors le titre en entier : le son peut démarrer un peu plus tard et utiliser plus de données. Sans effet sur les radios en direct."))
+                    Text(L("L'égaliseur, le booster et le visualiseur marchent aussi en streaming. Melo charge alors le titre en entier : le son peut démarrer un peu plus tard et utiliser plus de données. Sans effet sur les radios en direct."))
                 }
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {

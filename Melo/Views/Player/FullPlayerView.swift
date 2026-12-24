@@ -6,13 +6,19 @@ struct FullPlayerView: View {
     @Environment(AppearanceSettings.self) private var appearance
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragOffset: CGFloat = 0
     @State private var isShowingLyrics = false
+    @State private var isShowingSound = false
     @State private var isChoosingSleepTimer = false
     @State private var artistRoute: ArtistRoute?
 
-    /// Live station: no seek bar, lyrics, artist page, shuffle nor repeat.
+    /// Live station: no seek bar, lyrics, artist page, shuffle, repeat nor effects.
     private var isLive: Bool { player.track?.isLive == true }
+
+    private var showsVisualizer: Bool {
+        EqualizerSettings.shared.setup.showsVisualizer && !isLive && !reduceMotion
+    }
 
     /// A station goes to the favourite stations, not to the liked songs.
     private var isFavorite: Bool {
@@ -23,11 +29,18 @@ struct FullPlayerView: View {
     var body: some View {
         @Bindable var player = player
         GeometryReader { proxy in
-            let artworkSize = min(proxy.size.width - 32, proxy.size.height * 0.46)
+            // The visualizer takes its height from the cover.
+            let artworkSize = min(proxy.size.width - 32, proxy.size.height * (showsVisualizer ? 0.38 : 0.46))
             VStack(spacing: 0) {
                 header
                 Spacer(minLength: 12)
                 artwork(size: artworkSize)
+                if showsVisualizer {
+                    SoundVisualizer(isPlaying: player.isPlaying)
+                        .frame(height: 40)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 12)
+                }
                 Spacer(minLength: 16)
                 VStack(spacing: dynamicTypeSize.isAccessibilitySize ? 16 : 24) {
                     titleRow
@@ -55,6 +68,9 @@ struct FullPlayerView: View {
         .sheet(item: $artistRoute) { ArtistSheet(route: $0).meloEnvironment(environment) }
         .sheet(isPresented: $isShowingLyrics) {
             LyricsView().meloEnvironment(environment)
+        }
+        .sheet(isPresented: $isShowingSound) {
+            soundSheet.meloEnvironment(environment)
         }
         .sheet(isPresented: $player.isQueuePresented) {
             QueueView().meloEnvironment(environment)
@@ -93,6 +109,7 @@ struct FullPlayerView: View {
                     }
                 }
                 SleepTimerMenu(service: player.service) { isChoosingSleepTimer = true }
+                if !isLive { soundMenuItems }
                 if let track = player.track, !track.isLocal, !track.isLive {
                     Button { player.startRadio(from: track) } label: {
                         Label("Lancer la radio", systemImage: "dot.radiowaves.left.and.right")
@@ -112,8 +129,31 @@ struct FullPlayerView: View {
         .padding(.horizontal, 12)
     }
 
+    @ViewBuilder private var soundMenuItems: some View {
+        @Bindable var sound = EqualizerSettings.shared
+        Button { isShowingSound = true } label: {
+            Label(L("Égaliseur et booster"), systemImage: "slider.horizontal.3")
+        }
+        if !reduceMotion {
+            Toggle(isOn: $sound.setup.showsVisualizer) {
+                Label(L("Visualiseur"), systemImage: "waveform")
+            }
+        }
+    }
+
+    private var soundSheet: some View {
+        NavigationStack {
+            EqualizerView()
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("OK") { isShowingSound = false } }
+                }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
     private func artwork(size: CGFloat) -> some View {
-        PlayerStage(size: size)
+        KickPulse(isRunning: showsVisualizer && player.isPlaying) { PlayerStage(size: size) }
             .id(player.track?.id)
             .transition(.opacity)
             .gesture(DragGesture(minimumDistance: 30).onEnded { value in
@@ -216,12 +256,14 @@ struct FullPlayerView: View {
     }
 
     private var secondaryControls: some View {
-        HStack {
+        HStack(spacing: 0) {
             if !isLive {
                 toggleButton(symbol: "shuffle", isOn: player.isShuffled,
                              label: player.isShuffled ? "Lecture aléatoire activée" : "Lecture aléatoire désactivée") {
                     player.toggleShuffle()
                 }
+                Spacer()
+                boosterButton
                 Spacer()
             }
             AirPlayButton()
@@ -254,6 +296,17 @@ struct FullPlayerView: View {
             }
         }
         .padding(.horizontal, isLive ? 48 : 0)
+    }
+
+    /// The levels are set in the sheet of the "…" menu.
+    private var boosterButton: some View {
+        let isOn = EqualizerSettings.shared.setup.booster.isEnabled
+        let label = isOn
+            ? LocalizedStringResource("Booster activé", table: "Extras")
+            : LocalizedStringResource("Booster désactivé", table: "Extras")
+        return toggleButton(symbol: isOn ? "bolt.fill" : "bolt", isOn: isOn, label: label) {
+            EqualizerSettings.shared.setup.booster.toggle()
+        }
     }
 
     private func toggleButton(symbol: String, isOn: Bool, label: LocalizedStringResource,

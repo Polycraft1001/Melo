@@ -18,6 +18,15 @@ struct BoosterSetup: Codable, Equatable, Sendable {
 
     var isActive: Bool { isEnabled && (power > 0 || kick > 0) }
 
+    /// Button of the player. With both levels at 0, switching it on would change nothing.
+    mutating func toggle() {
+        isEnabled.toggle()
+        if isEnabled, power == 0, kick == 0 {
+            power = 0.5
+            kick = 0.5
+        }
+    }
+
     func sanitized() -> BoosterSetup {
         func checked(_ value: Double) -> Double { value.isFinite ? min(max(value, 0), 1) : 0 }
         return BoosterSetup(isEnabled: isEnabled, power: checked(power), kick: checked(kick))
@@ -34,7 +43,7 @@ struct BoosterSetup: Codable, Equatable, Sendable {
     }
 }
 
-/// Gains in dB of the 5 bands, and the booster.
+/// Gains in dB of the 5 bands, the booster and the visualizer.
 struct EqualizerSetup: Codable, Equatable, Sendable {
     static let frequencies: [Double] = [60, 230, 910, 3_600, 14_000]
     static let gainRange: ClosedRange<Double> = -12...12
@@ -42,13 +51,17 @@ struct EqualizerSetup: Codable, Equatable, Sendable {
     var isEnabled = false
     var gains = [Double](repeating: 0, count: EqualizerSetup.frequencies.count)
     var booster = BoosterSetup()
+    /// Does not change the sound, but has to measure it.
+    var showsVisualizer = false
 
-    enum CodingKeys: String, CodingKey { case isEnabled, gains, booster }
+    enum CodingKeys: String, CodingKey { case isEnabled, gains, booster, showsVisualizer }
 
     /// The 5 bands change something.
     var isActive: Bool { isEnabled && gains.contains { $0 != 0 } }
     /// The bands or the booster change something.
-    var hasEffect: Bool { isActive || booster.isActive }
+    var changesSound: Bool { isActive || booster.isActive }
+    /// The sound has to go through the audio tap, which HLS does not allow (see `EffectAudio`).
+    var hasEffect: Bool { changesSound || showsVisualizer }
 
     /// Whatever was saved: right number of bands, in the range.
     func sanitized() -> EqualizerSetup {
@@ -63,12 +76,13 @@ struct EqualizerSetup: Codable, Equatable, Sendable {
 }
 
 extension EqualizerSetup {
-    /// The booster is missing from the values saved by version 0.7.0.
+    /// The booster and the visualizer are missing from the values saved by version 0.7.0.
     init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         self.init(isEnabled: try values.decode(Bool.self, forKey: .isEnabled),
                   gains: try values.decode([Double].self, forKey: .gains),
-                  booster: try values.decodeIfPresent(BoosterSetup.self, forKey: .booster) ?? BoosterSetup())
+                  booster: try values.decodeIfPresent(BoosterSetup.self, forKey: .booster) ?? BoosterSetup(),
+                  showsVisualizer: try values.decodeIfPresent(Bool.self, forKey: .showsVisualizer) ?? false)
     }
 }
 
@@ -193,27 +207,34 @@ struct PeakingFilter: Sendable {
 /// Filters of one playing file. After `init`, only the audio thread uses it.
 final class EqualizerProcessor: @unchecked Sendable {
     private let bus: EqualizerBus
+    private let levels: SoundLevels
     private var version = -1
     private var setup = EqualizerSetup()
     private var filters: [[PeakingFilter]] = []
     private var kickFilters: [PeakingFilter] = []
+    private var meter = BandMeter(sampleRate: 44_100)
     private var preamp: Float = 1
     private var drive: Float = 1
     private var sampleRate = 44_100.0
     private var isSupported = false
     private var isInterleaved = false
 
-    init(bus: EqualizerBus = .shared) { self.bus = bus }
+    init(bus: EqualizerBus = .shared, levels: SoundLevels = .shared) {
+        self.bus = bus
+        self.levels = levels
+    }
 
     func prepare(_ format: AudioStreamBasicDescription) {
         sampleRate = format.mSampleRate
         isInterleaved = format.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
         isSupported = format.mFormatID == kAudioFormatLinearPCM && format.mBitsPerChannel == 32
             && format.mFormatFlags & kAudioFormatFlagIsFloat != 0 && sampleRate > 0
+        guard isSupported else { return }
         let channels = max(Int(format.mChannelsPerFrame), 1)
         let bands = [PeakingFilter](repeating: PeakingFilter(), count: EqualizerSetup.frequencies.count)
         filters = Array(repeating: bands, count: channels)
         kickFilters = Array(repeating: PeakingFilter(), count: channels)
+        meter = BandMeter(sampleRate: sampleRate)
         tune()
     }
 
@@ -223,7 +244,12 @@ final class EqualizerProcessor: @unchecked Sendable {
             (setup, version) = change
             tune()
         }
-        guard setup.hasEffect else { return }
+        if setup.changesSound { applyEffects(to: buffers, frames: frames) }
+        // After the effects: the visualizer shows what is heard.
+        if setup.showsVisualizer { measure(buffers, frames: frames) }
+    }
+
+    private func applyEffects(to buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
         if isInterleaved {
             guard let buffer = buffers.first, let data = buffer.mData?.assumingMemoryBound(to: Float.self) else { return }
             let channels = Int(buffer.mNumberChannels)
@@ -236,6 +262,24 @@ final class EqualizerProcessor: @unchecked Sendable {
                 run(data, stride: 1, frames: frames, channel: channel)
             }
         }
+    }
+
+    /// Mix of the first two channels (or the only one).
+    private func measure(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
+        guard frames > 0, let first = buffers.first,
+              let left = first.mData?.assumingMemoryBound(to: Float.self) else { return }
+        var right = left
+        var stride = 1
+        if isInterleaved {
+            stride = max(Int(first.mNumberChannels), 1)
+            if stride > 1 { right = left + 1 }
+        } else if buffers.count > 1, let second = buffers[1].mData?.assumingMemoryBound(to: Float.self) {
+            right = second
+        }
+        for frame in 0..<frames {
+            meter.add((left[frame * stride] + right[frame * stride]) * 0.5)
+        }
+        levels.publish(meter.takePower())
     }
 
     private func run(_ samples: UnsafeMutablePointer<Float>, stride: Int, frames: Int, channel: Int) {
