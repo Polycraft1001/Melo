@@ -44,6 +44,12 @@ struct CustomThemesView: View {
                     Text("Choisis un thème de départ : Melo en fait une copie. Les 8 thèmes d'origine ne changent jamais.")
                 }
 
+                Section {
+                    NavigationLink { ThemeGalleryView() } label: {
+                        Label(L("Galerie de thèmes"), systemImage: "paintpalette")
+                    }
+                }
+
                 if !appearance.customThemes.isEmpty {
                     Section("Mes thèmes") {
                         ForEach(appearance.customThemes) { row($0) }

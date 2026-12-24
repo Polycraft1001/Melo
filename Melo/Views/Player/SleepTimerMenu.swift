@@ -6,6 +6,11 @@ struct SleepTimerMenu: View {
     /// Opens `SleepTimerSheet` (a menu cannot present a sheet itself).
     let chooseCustom: () -> Void
 
+    /// A live station has no end.
+    private var choices: [SleepTimer.Choice] {
+        service.isLive ? SleepTimer.Choice.presets.filter { $0 != .endOfTrack } : SleepTimer.Choice.presets
+    }
+
     var body: some View {
         Menu {
             if let timer = service.sleepTimer {
@@ -16,7 +21,7 @@ struct SleepTimerMenu: View {
                 }
                 Divider()
             }
-            ForEach(SleepTimer.Choice.presets) { choice in
+            ForEach(choices) { choice in
                 Button(choice.label) { service.setSleepTimer(choice) }
             }
             Button("Autre durée…", action: chooseCustom)

@@ -1,0 +1,33 @@
+{
+  "format": "melo-theme",
+  "version": 1,
+  "theme": {
+    "name": "Cerisier",
+    "base": "whitegirl",
+    "mode": "light",
+    "colors": {
+      "background": "FDF3F4/1F1216",
+      "surface": "FFFFFF/2C1A20",
+      "elevated": "F7DCE1/42262F",
+      "field": "FAE7EA/362028",
+      "solid": "FFFFFF/362028",
+      "textSecondary": "6E4A53/DDB9C2",
+      "accent": "A32649/FFA3B8",
+      "fill": "F4A3B5/F4A3B5",
+      "onFill": "3A0A18/3A0A18",
+      "second": "4B6B3A/B9DCA3",
+      "outline": "C77A8C/FFA3B8"
+    },
+    "typeface": "serif",
+    "headingWeight": "semibold",
+    "panelRadius": 14,
+    "tileRadius": 10,
+    "controlRadius": 20,
+    "artworkRatio": 0.05,
+    "outlineOpacity": 0.35,
+    "backdrop": "gradient",
+    "stage": "polaroid",
+    "scrubber": "line",
+    "mark": "heart"
+  }
+}

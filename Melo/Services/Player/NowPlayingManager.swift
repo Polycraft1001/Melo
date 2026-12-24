@@ -18,14 +18,15 @@ final class NowPlayingManager {
     func setTrack(_ track: Track, duration: TimeInterval?) {
         info = [
             MPMediaItemPropertyTitle: track.title,
-     MPMediaItemPropertyArtist: track.artistName,
-     MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
-     MPNowPlayingInfoPropertyElapsedPlaybackTime: 0.0,
-     MPNowPlayingInfoPropertyPlaybackRate: 0.0,
+            MPMediaItemPropertyArtist: track.artistName,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: 0.0,
+            MPNowPlayingInfoPropertyPlaybackRate: 0.0,
+            MPNowPlayingInfoPropertyIsLiveStream: track.isLive,
         ]
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
- if let duration = duration ?? track.duration { info[MPMediaItemPropertyPlaybackDuration] = duration }
- center.nowPlayingInfo = info
+        if let duration = duration ?? track.duration { info[MPMediaItemPropertyPlaybackDuration] = duration }
+        center.nowPlayingInfo = info
         loadArtwork(for: track)
     }
 
@@ -33,18 +34,18 @@ final class NowPlayingManager {
     /// the elapsed time from the rate, so this is not needed every second.
     func updatePlayback(elapsed: TimeInterval, duration: TimeInterval?, isPlaying: Bool, speed: Double = 1) {
         guard !info.isEmpty else { return }
- info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed
- info[MPNowPlayingInfoPropertyDefaultPlaybackRate] = speed
+        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed
+        info[MPNowPlayingInfoPropertyDefaultPlaybackRate] = speed
         info[MPNowPlayingInfoPropertyPlaybackRate] = isPlaying ? speed : 0.0
         if let duration, duration.isFinite, duration > 0 { info[MPMediaItemPropertyPlaybackDuration] = duration }
- center.nowPlayingInfo = info
+        center.nowPlayingInfo = info
         center.playbackState = isPlaying ? .playing : .paused
     }
 
     func clear() {
         artworkTask?.cancel()
- info = [:]
- artworkTrackID = nil
+        info = [:]
+        artworkTrackID = nil
         center.nowPlayingInfo = nil
         center.playbackState = .stopped
     }
@@ -54,10 +55,10 @@ final class NowPlayingManager {
         artworkTrackID = track.id
         guard let url = track.artworkURL else { return }
         artworkTask = Task { [weak self, imageLoader] in
-     guard let image = try? await imageLoader.image(for: url), !Task.isCancelled else { return }
-     guard let self, self.artworkTrackID == track.id else { return }
-     self.info[MPMediaItemPropertyArtwork] = Self.artwork(for: image)
-     self.center.nowPlayingInfo = self.info
+            guard let image = try? await imageLoader.image(for: url), !Task.isCancelled else { return }
+            guard let self, self.artworkTrackID == track.id else { return }
+            self.info[MPMediaItemPropertyArtwork] = Self.artwork(for: image)
+            self.center.nowPlayingInfo = self.info
         }
     }
 

@@ -116,6 +116,18 @@ struct LibraryView: View {
             }
         }
         .meloRow()
+        NavigationLink { YearReviewView() } label: {
+            CollectionRow(title: L("Ton année \(String(YearReviewView.year))"), detail: L("Ton année en musique")) {
+                SymbolArtwork(size: 52, symbol: "sparkles")
+            }
+        }
+        .meloRow()
+        NavigationLink { BlindTestView() } label: {
+            CollectionRow(title: "Blind test", detail: L("Reconnais les titres de tes playlists")) {
+                SymbolArtwork(size: 52, symbol: "questionmark.circle.fill")
+            }
+        }
+        .meloRow()
         NavigationLink { SmartPlaylistsView() } label: {
             CollectionRow(title: String(localized: "Playlists intelligentes"),
                           detail: String(localized: "Les plus écoutés, jamais écoutés…")) {

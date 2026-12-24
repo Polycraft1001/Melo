@@ -7,12 +7,14 @@ extension Track {
     var isLocal: Bool { id.hasPrefix(Self.localPrefix) }
     /// Track of the user's Navidrome or Jellyfin server.
     var isOnServer: Bool { ServerID.isServer(id) }
+    /// Live radio station: no duration, no seeking, never in the history.
+    var isLive: Bool { RadioID.isRadio(id) }
 
     /// Downloads only handle HLS (`AVAssetDownloadTask`): servers send plain files.
-    var isDownloadable: Bool { !isLocal && !isOnServer }
+    var isDownloadable: Bool { !isLocal && !isOnServer && !isLive }
 
-    /// `nil` for a file or a server of the user, which has no public web page.
+    /// `nil` for a file, a server or a station, which have no YouTube Music page.
     var shareURL: URL? {
-        isLocal || isOnServer ? nil : URL(string: "https://music.youtube.com/watch?v=\(id)")
+        isLocal || isOnServer || isLive ? nil : URL(string: "https://music.youtube.com/watch?v=\(id)")
     }
 }
