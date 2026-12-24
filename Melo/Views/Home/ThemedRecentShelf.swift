@@ -15,11 +15,11 @@ struct ThemedRecentShelf: View {
             SectionHeader(title: "Écoutés récemment")
             switch Theme.skin.stage {
             case .turntable: crate
-            case .poster, .polaroid: wall
-            case .screen: arcadeMenu
-            case .monument: giantList
+            case .poster, .polaroid, .acid, .manga, .jazz, .woodblock: wall
+            case .screen, .glitch: arcadeMenu
+            case .monument, .drift, .warehouse, .metal: giantList
             case .cassette: tapes
-            case .halo, .mirrorBall, .disc: cards(circular: true)
+            case .halo, .mirrorBall, .disc, .vapor, .cathedral: cards(circular: true)
             case .cover: cards(circular: false)
             }
         }

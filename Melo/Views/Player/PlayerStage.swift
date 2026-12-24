@@ -41,6 +41,10 @@ struct PlayerStage: View {
             case .cassette:
                 CassetteStage(url: url, size: size, isPlaying: player.isPlaying,
                               progress: min(max(player.progress, 0), 1))
+            case .acid, .drift, .warehouse, .vapor, .metal, .glitch, .manga, .jazz, .cathedral, .woodblock:
+                if let art = look.stage.signature {
+                    SignatureStage(art: art, track: player.track, size: size * 0.96, isPlaying: player.isPlaying)
+                }
             }
         }
         .frame(width: size, height: size)
