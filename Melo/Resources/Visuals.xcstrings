@@ -1,0 +1,9 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "Fonds animés" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Moving backgrounds" } } } },
+    "Mode rave" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Rave mode" } } } },
+    "Quitter le mode rave" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Leave rave mode" } } } }
+  },
+  "version" : "1.0"
+}

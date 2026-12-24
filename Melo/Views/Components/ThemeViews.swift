@@ -22,7 +22,7 @@ struct ThemeBackground: View {
         case .wood: woodGrain
         case .halftone: halftone
         case .grid: grid
-        case .lights: lights
+        case .lights: DriftingLights()
         case .marble:
             if look.builtIn != nil { MarbleBackdrop() } else { WordBackdrop(word: look.backdropWord) }
         case .popStar: PopStarBackdrop()
@@ -77,23 +77,6 @@ struct ThemeBackground: View {
                 path.addLine(to: CGPoint(x: size.width, y: y))
             }
             context.stroke(path, with: .color(color.opacity(0.09)), lineWidth: 1)
-        }
-    }
-
-    private var lights: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            ZStack {
-                Ellipse().fill(Palette.accentDeep.opacity(0.32))
-                    .frame(width: width * 1.1, height: 230)
-                    .rotationEffect(.degrees(-22))
-                    .position(x: width * 0.25, y: 90)
-                Ellipse().fill(Palette.second.opacity(0.34))
-                    .frame(width: width, height: 260)
-                    .rotationEffect(.degrees(18))
-                    .position(x: width * 0.9, y: 250)
-            }
-            .blur(radius: 70)
         }
     }
 }
