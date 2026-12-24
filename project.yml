@@ -13,7 +13,7 @@
       "SWIFT_VERSION": "5.0",
       "SWIFT_STRICT_CONCURRENCY": "complete",
       "MARKETING_VERSION": "0.7.0",
-      "CURRENT_PROJECT_VERSION": "10",
+      "CURRENT_PROJECT_VERSION": "11",
       "DEVELOPMENT_TEAM": "AX8MHT8US5"
     }
   },
@@ -29,19 +29,19 @@
       "platform": "iOS",
       "sources": [
         {
-   "path": "Melo"
+          "path": "Melo"
         },
- {
-   "path": "Shared"
+        {
+          "path": "Shared"
         }
       ],
       "dependencies": [
- {
-   "package": "YouTubeKit"
+        {
+          "package": "YouTubeKit"
         },
- {
+        {
           "target": "MeloWidgets"
- }
+        }
       ],
       "settings": {
         "base": {
@@ -49,11 +49,11 @@
           "INFOPLIST_FILE": "Melo/Resources/Info.plist",
           "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
           "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES": "AppIconVinyl AppIconPoster AppIconArcade AppIconAurora AppIconHardtekk AppIconWhitegirl AppIconDisco AppIconLofi",
-   "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+          "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
           "TARGETED_DEVICE_FAMILY": "1",
-   "CODE_SIGN_STYLE": "Automatic",
-   "ENABLE_PREVIEWS": "YES",
-   "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
+          "CODE_SIGN_STYLE": "Automatic",
+          "ENABLE_PREVIEWS": "YES",
+          "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
           "SWIFT_EMIT_LOC_STRINGS": "YES",
           "CODE_SIGN_ENTITLEMENTS": "Melo/Resources/Melo.entitlements"
         }
@@ -64,41 +64,41 @@
       "platform": "iOS",
       "sources": [
         {
-   "path": "MeloTests"
- }
+          "path": "MeloTests"
+        }
       ],
       "dependencies": [
         {
           "target": "Melo"
- }
+        }
       ],
       "settings": {
         "base": {
           "GENERATE_INFOPLIST_FILE": "YES",
           "PRODUCT_BUNDLE_IDENTIFIER": "org.francestudent.melo.tests"
- }
+        }
       }
     },
     "MeloWidgets": {
       "type": "app-extension",
       "platform": "iOS",
       "sources": [
- {
+        {
           "path": "MeloWidgets"
         },
         {
-   "path": "Shared"
+          "path": "Shared"
         }
       ],
       "settings": {
- "base": {
-   "PRODUCT_BUNDLE_IDENTIFIER": "org.francestudent.melo.widgets",
-   "INFOPLIST_FILE": "MeloWidgets/Info.plist",
+        "base": {
+          "PRODUCT_BUNDLE_IDENTIFIER": "org.francestudent.melo.widgets",
+          "INFOPLIST_FILE": "MeloWidgets/Info.plist",
           "CODE_SIGN_ENTITLEMENTS": "MeloWidgets/MeloWidgets.entitlements",
-   "TARGETED_DEVICE_FAMILY": "1",
-   "CODE_SIGN_STYLE": "Automatic",
+          "TARGETED_DEVICE_FAMILY": "1",
+          "CODE_SIGN_STYLE": "Automatic",
           "SKIP_INSTALL": "YES",
-   "IPHONEOS_DEPLOYMENT_TARGET": "17.0"
+          "IPHONEOS_DEPLOYMENT_TARGET": "17.0"
         }
       }
     }
@@ -109,8 +109,8 @@
         "targets": {
           "Melo": "all",
           "MeloTests": [
-     "test"
-   ]
+            "test"
+          ]
         }
       },
       "test": {
