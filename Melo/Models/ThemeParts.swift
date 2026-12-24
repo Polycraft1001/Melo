@@ -10,8 +10,12 @@ protocol ThemeOption: CaseIterable, Identifiable, Hashable {
 /// Drawing behind every screen.
 enum ThemeBackdropKind: String, Codable, Sendable, ThemeOption {
     case plain, gradient, stripes, stars, wood, halftone, grid, lights, marble, popStar, danceFloor, rain
+    /// Signature themes: same names as in `SignatureArt`.
+    case acid, drift, warehouse, vapor, metal, glitch, manga, jazz, cathedral, woodblock
 
     var id: String { rawValue }
+
+    var signature: SignatureArt? { SignatureArt(rawValue: rawValue) }
 
     var title: LocalizedStringResource {
         switch self {
@@ -27,6 +31,16 @@ enum ThemeBackdropKind: String, Codable, Sendable, ThemeOption {
         case .popStar: "Paillettes"
         case .danceFloor: "Piste de danse"
         case .rain: "Pluie"
+        case .acid: SignatureArt.acid.title
+        case .drift: SignatureArt.drift.title
+        case .warehouse: SignatureArt.warehouse.title
+        case .vapor: SignatureArt.vapor.title
+        case .metal: SignatureArt.metal.title
+        case .glitch: SignatureArt.glitch.title
+        case .manga: SignatureArt.manga.title
+        case .jazz: SignatureArt.jazz.title
+        case .cathedral: SignatureArt.cathedral.title
+        case .woodblock: SignatureArt.woodblock.title
         }
     }
 
@@ -47,8 +61,12 @@ enum ThemeBackdropKind: String, Codable, Sendable, ThemeOption {
 /// Cover area of the full player.
 enum ThemeStageKind: String, Codable, Sendable, ThemeOption {
     case cover, polaroid, turntable, poster, screen, halo, monument, disc, mirrorBall, cassette
+    /// Signature themes: same names as in `SignatureArt`.
+    case acid, drift, warehouse, vapor, metal, glitch, manga, jazz, cathedral, woodblock
 
     var id: String { rawValue }
+
+    var signature: SignatureArt? { SignatureArt(rawValue: rawValue) }
 
     var title: LocalizedStringResource {
         switch self {
@@ -62,6 +80,16 @@ enum ThemeStageKind: String, Codable, Sendable, ThemeOption {
         case .disc: "CD et strass"
         case .mirrorBall: "Boule à facettes"
         case .cassette: "Cassette"
+        case .acid: SignatureArt.acid.title
+        case .drift: SignatureArt.drift.title
+        case .warehouse: SignatureArt.warehouse.title
+        case .vapor: SignatureArt.vapor.title
+        case .metal: SignatureArt.metal.title
+        case .glitch: SignatureArt.glitch.title
+        case .manga: SignatureArt.manga.title
+        case .jazz: SignatureArt.jazz.title
+        case .cathedral: SignatureArt.cathedral.title
+        case .woodblock: SignatureArt.woodblock.title
         }
     }
 

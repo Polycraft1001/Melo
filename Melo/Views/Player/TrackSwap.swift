@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Change of track in the full player: records are swapped, cassettes ejected, the arcade screen glitches.
+/// Change of track in the full player: records are swapped, cassettes ejected, screens glitch.
 struct TrackSwapEffect: ViewModifier, Animatable {
     let stage: ThemeStageKind
     /// 1: on the right, -1: on the left.
@@ -14,7 +14,7 @@ struct TrackSwapEffect: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        let isGlitch = stage == .screen
+        let isGlitch = stage == .screen || stage == .glitch
         let isTape = stage == .cassette
         let isRound = stage == .turntable || stage == .disc || stage == .mirrorBall
         // The spring may go a little under 0.

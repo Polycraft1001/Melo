@@ -1,19 +1,24 @@
 import SwiftUI
 
-/// All the themes, each card drawn with its own colors, shapes and typeface,
-/// then the custom ones and the automatic change. Several rows when placed in a form.
+/// All the themes, each card drawn with its own colors, shapes and typeface: the original ones,
+/// then the signature ones. Below, the custom ones and the automatic change. Several rows when placed in a form.
 struct SkinPicker: View {
     @Environment(AppearanceSettings.self) private var appearance
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             ForEach(AppSkin.allCases) { skin in
-                Button { appearance.apply(skin) } label: { card(skin) }
-                    .buttonStyle(PressableButtonStyle())
-                    .accessibilityLabel(Text(skin.title))
-                    .accessibilityHint(Text(skin.tagline))
-                    .accessibilityAddTraits(isSelected(skin) ? .isSelected : [])
+                let isSelected = appearance.customTheme == nil && appearance.skin == skin
+                Button { appearance.apply(skin) } label: {
+                    ThemeCard(look: .original(skin), title: skin.title, tagline: skin.tagline,
+                              isLight: skin.preferredMode == .light, isSelected: isSelected)
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel(Text(skin.title))
+                .accessibilityHint(Text(skin.tagline))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
+            ForEach(SignatureArt.allCases) { art in signatureButton(art) }
         }
         .padding(.vertical, 6)
         NavigationLink { CustomThemesView() } label: {
@@ -26,38 +31,62 @@ struct SkinPicker: View {
         AutoThemeControls()
     }
 
-    private func isSelected(_ skin: AppSkin) -> Bool {
-        appearance.customTheme == nil && appearance.skin == skin
+    private func signatureButton(_ art: SignatureArt) -> some View {
+        let theme = SignatureThemes.theme(art)
+        let isSelected = appearance.customTheme?.id == theme.id
+        return Button { appearance.apply(theme) } label: {
+            ThemeCard(look: ThemeLook(theme), title: art.title, tagline: art.tagline,
+                      isLight: theme.mode == .light, isSelected: isSelected)
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(Text(art.title))
+        .accessibilityHint(Text(art.tagline))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .contextMenu {
+            // The copy can be changed in "Mes thèmes".
+            Button { appearance.save(theme.duplicated()) } label: {
+                Label(V("Copier dans Mes thèmes"), systemImage: "plus.square.on.square")
+            }
+        }
     }
+}
 
-    private func card(_ skin: AppSkin) -> some View {
-        let colors = skin.colors
-        let isSelected = isSelected(skin)
-        return VStack(alignment: .leading, spacing: 10) {
+private struct ThemeCard: View {
+    let look: ThemeLook
+    let title: LocalizedStringResource
+    let tagline: LocalizedStringResource
+    let isLight: Bool
+    let isSelected: Bool
+
+    var body: some View {
+        let colors = look.colors
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
-                ThemeEmblem(skin: skin, size: 64)
+                ThemeEmblem(look: look, size: 64)
                 Spacer(minLength: 0)
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(colors.accent)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(skin.title)
-                    .font(.system(.headline, design: skin.fontDesign).weight(skin.headingWeight).width(skin.headingWidth))
-                    .textCase(skin.uppercasesHeadings ? .uppercase : nil)
+                Text(title)
+                    .font(.system(.headline, design: look.fontDesign).weight(look.headingWeight).width(look.headingWidth))
+                    .textCase(look.uppercasesHeadings ? .uppercase : nil)
                     .foregroundStyle(.primary)
-                Text(skin.tagline)
-                    .font(.system(.caption, design: skin.fontDesign).width(skin.fontWidth))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(tagline)
+                    .font(.system(.caption, design: look.fontDesign).width(look.fontWidth))
                     .foregroundStyle(colors.textSecondary)
                     .lineLimit(2, reservesSpace: true)
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(skin.panelShape.fill(colors.background))
-        .overlay(skin.panelShape.strokeBorder(isSelected ? colors.accent : colors.outline,
-                                              lineWidth: isSelected ? 3 : skin.outlineWidth))
-        .environment(\.colorScheme, skin.preferredMode == .light ? .light : .dark)
+        .background(look.panelShape.fill(colors.background))
+        .overlay(look.panelShape.strokeBorder(isSelected ? colors.accent : colors.outline,
+                                              lineWidth: isSelected ? 3 : look.outlineWidth))
+        .environment(\.colorScheme, isLight ? .light : .dark)
     }
 }
 

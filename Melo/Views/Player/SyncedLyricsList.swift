@@ -6,10 +6,10 @@ enum LyricsLook: Equatable {
 
     init(_ stage: ThemeStageKind) {
         switch stage {
-        case .monument: self = .giant
-        case .screen: self = .neon
-        case .poster, .polaroid: self = .paper
-        case .halo, .mirrorBall, .disc: self = .glow
+        case .monument, .drift, .warehouse, .metal: self = .giant
+        case .screen, .glitch: self = .neon
+        case .poster, .polaroid, .acid, .manga, .jazz, .woodblock: self = .paper
+        case .halo, .mirrorBall, .disc, .vapor, .cathedral: self = .glow
         case .cover, .turntable, .cassette: self = .plain
         }
     }

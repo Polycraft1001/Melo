@@ -84,6 +84,19 @@ struct CollectionCover<Cover: View>: View {
                 .shadow(color: Palette.second.opacity(0.5), radius: 24)
         case .cassette:
             cassette
+        case .acid, .drift, .warehouse, .vapor, .metal, .glitch, .manga, .jazz, .cathedral, .woodblock:
+            if let art = Theme.skin.stage.signature { signature(art) }
+        }
+    }
+
+    /// Same scene as in the player, with the name of the playlist or album as its giant word.
+    private func signature(_ art: SignatureArt) -> some View {
+        let scene = SignatureScene(art: art, title: title, artist: "", size: size * 1.35,
+                                   colors: Theme.skin.colors, isPlaying: isOut)
+        return SignatureScenery(scene: scene) {
+            cover
+                .scaleEffect(scene.coverSide / size)
+                .frame(width: scene.coverSide, height: scene.coverSide)
         }
     }
 

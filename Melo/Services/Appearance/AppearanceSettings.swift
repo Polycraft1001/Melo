@@ -13,7 +13,7 @@ final class AppearanceSettings {
             Theme.applyNavigationBarFonts()
         }
     }
-    /// Custom theme in use, `nil` with an original one.
+    /// Custom or signature theme in use, `nil` with an original one.
     private(set) var customTheme: CustomTheme? {
         didSet {
             defaults.set(customTheme?.id.uuidString, forKey: Key.customThemeID.rawValue)
@@ -81,7 +81,8 @@ final class AppearanceSettings {
         let saved = defaults.data(forKey: Key.customThemes.rawValue)
             .flatMap { try? JSONDecoder().decode([CustomTheme].self, from: $0) } ?? []
         let activeID = defaults.string(forKey: Key.customThemeID.rawValue)
-        let active = saved.first { $0.id.uuidString == activeID }
+        // Signature themes are part of the app: they are not in the saved list.
+        let active = activeID.flatMap { id in (saved + SignatureThemes.all).first { $0.id.uuidString == id } }
         self.skin = skin
         customThemes = saved
         customTheme = active
@@ -109,10 +110,10 @@ final class AppearanceSettings {
         SharedTheme.save(skin.rawValue)
     }
 
-    /// Switches to a custom theme, added to the list if it is new.
+    /// Switches to a custom theme, added to the list if it is new, or to a signature theme, never added.
     func apply(_ custom: CustomTheme) {
         if customTheme != custom { ThemeReveal.play() }
-        save(custom)
+        if !SignatureThemes.contains(custom) { save(custom) }
         skin = custom.base
         customTheme = custom
         resetOverrides(mode: custom.mode)
