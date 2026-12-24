@@ -21,6 +21,10 @@ final class AppEnvironment {
     let libraryViewModel: LibraryViewModel
     let homeViewModel: HomeViewModel
 
+    /// True when the database could not be opened: the library shown is empty and lost on exit.
+    /// `RootView` warns the user, then sets it back to false.
+    var showsStorageWarning = false
+
     /// Shown once, then from the About screen.
     var hasAcceptedDisclaimer: Bool {
         didSet { UserDefaults.standard.set(hasAcceptedDisclaimer, forKey: "disclaimer.accepted") }
@@ -41,8 +45,13 @@ final class AppEnvironment {
         offline = OfflineStore(source: source, defaults: isLive ? .standard : UserDefaults(suiteName: "melo.preview")!,
                                startSession: isLive)
         player.offline = offline
-        player.isLiked = { [weak library] in library?.isFavorite($0.id) ?? false }
-        player.onToggleLike = { [weak library] in library?.toggleFavorite($0) }
+        // A station goes to the favourite stations, not to the liked songs.
+        player.isLiked = { [weak library] in
+            $0.isLive ? RadioStore.shared.isFavorite($0) : library?.isFavorite($0.id) ?? false
+        }
+        player.onToggleLike = { [weak library] in
+            if $0.isLive { RadioStore.shared.toggle($0) } else { library?.toggleFavorite($0) }
+        }
         // Buttons of the Live Activity (lock screen, Dynamic Island).
         MeloCommandBridge.isLoading = { [weak player] in
             if case .loading = player?.status { true } else { false }
@@ -53,6 +62,7 @@ final class AppEnvironment {
             player.seedWidgets(with: library.history.prefix(50).map(\.track))
             player.sessionStore = PlaybackSessionStore()
             player.restoreSession()
+            player.onTrackListened = { ListenBrainzStore.shared.record($0, startedAt: $1) }
         }
         MeloCommandBridge.handler = { [weak player, weak library] command in
             switch command {
@@ -65,7 +75,13 @@ final class AppEnvironment {
                 }
             case .previous: player?.previous()
             case .play(let id):
-                if let track = library?.history.first(where: { $0.trackID == id })?.track { player?.play(track) }
+                if let track = library?.history.first(where: { $0.trackID == id })?.track {
+                    player?.play(track)
+                } else if RadioID.isRadio(id), let recent = WidgetRecent.load().first(where: { $0.id == id }) {
+                    // Stations are not in the history.
+                    let station = RadioRegistry.shared.station(id: RadioID.unwrap(id))
+                    player?.play(station?.track ?? Track(id: id, title: recent.title, artistName: recent.artist))
+                }
             case .next: player?.next()
             }
         }
@@ -79,17 +95,22 @@ final class AppEnvironment {
     /// Real app.
     static func live() -> AppEnvironment {
         let container: ModelContainer
+        var isTemporary = false
         do {
             container = try MeloSchema.makeContainer()
         } catch {
             // Corrupted store: keep the app usable rather than crashing at launch.
             print("[Storage] Falling back to in-memory store: \(error)")
             container = try! MeloSchema.makeContainer(inMemory: true)
+            isTemporary = true
         }
-        // Reads the account of the server before the last queue is restored.
+        // Read the account of the server and the favourite stations before the last queue is restored.
         _ = ServerStore.shared
-        let source = LocalAwareMusicSource(base: ServerAwareMusicSource(base: YouTubeMusicSource()))
+        _ = RadioStore.shared
+        let source = RadioAwareMusicSource(
+            base: LocalAwareMusicSource(base: ServerAwareMusicSource(base: YouTubeMusicSource())))
         let environment = AppEnvironment(source: source, container: container)
+        environment.showsStorageWarning = isTemporary
         current = environment
         return environment
     }

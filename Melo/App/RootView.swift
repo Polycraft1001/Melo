@@ -3,7 +3,7 @@ import SwiftUI
 /// Tab bar + persistent mini player + full player presentation.
 struct RootView: View {
     enum Tab: Hashable {
-        case home, search, library, settings
+        case home, live, search, library, settings
     }
 
     @Environment(AppEnvironment.self) private var environment
@@ -38,6 +38,11 @@ struct RootView: View {
             .onChange(of: player.isFavorite) { player.service.refreshLikeState() }
             .onOpenURL { open($0) }
             .modifier(ReceivedThemeAlerts(theme: $receivedTheme, error: $linkError))
+            .alert(L("Bibliothèque illisible"), isPresented: $environment.showsStorageWarning) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(L("Melo n'a pas pu ouvrir ta bibliothèque. Tes données n'ont pas été effacées, mais rien de ce que tu ajoutes maintenant ne sera gardé. Ferme puis rouvre l'app. Si le message revient, ne désinstalle pas Melo : tu perdrais tes playlists."))
+            }
     }
 
     private func open(_ url: URL) {
@@ -66,6 +71,9 @@ struct RootView: View {
             SwiftUI.Tab("Accueil", systemImage: "house.fill", value: Tab.home) {
                 HomeView(selectedTab: $selectedTab)
             }
+            SwiftUI.Tab(L("En direct"), systemImage: "antenna.radiowaves.left.and.right", value: Tab.live) {
+                LiveRadioView()
+            }
             SwiftUI.Tab("Bibliothèque", systemImage: "square.stack.fill", value: Tab.library) {
                 LibraryView()
             }
@@ -90,6 +98,9 @@ struct RootView: View {
             tabContent(SearchView())
                 .tabItem { Label("Rechercher", systemImage: "magnifyingglass") }
                 .tag(Tab.search)
+            tabContent(LiveRadioView())
+                .tabItem { Label(L("En direct"), systemImage: "antenna.radiowaves.left.and.right") }
+                .tag(Tab.live)
             tabContent(LibraryView())
                 .tabItem { Label("Bibliothèque", systemImage: "square.stack.fill") }
                 .tag(Tab.library)
