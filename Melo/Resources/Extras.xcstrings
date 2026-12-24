@@ -19,6 +19,7 @@
     "Bibliothèque illisible" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Library unreadable" } } } },
     "Bien joué !" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Well done!" } } } },
     "Bonne réponse" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Right answer" } } } },
+    "Booster de son" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound booster" } } } },
     "Ce jeton n'est pas valide." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "This token is not valid." } } } },
     "Cette station ne répond pas. Essaie-en une autre." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "This station is not responding. Try another one." } } } },
     "Chercher dans tous les pays" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Search in every country" } } } },
@@ -31,9 +32,12 @@
     "Envoyer maintenant" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Send now" } } } },
     "Fête" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Party" } } } },
     "Galerie de thèmes" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme gallery" } } } },
+    "Hardtekk" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Hardtekk" } } } },
     "Il faut une playlist d'au moins 4 titres différents." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "You need a playlist with at least 4 different songs." } } } },
     "Infos" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "News" } } } },
     "Jeton utilisateur" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "User token" } } } },
+    "Kick" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Kick" } } } },
+    "L'égaliseur et le booster marchent aussi en streaming. Melo charge alors le titre en entier : le son peut démarrer un peu plus tard et utiliser plus de données. Sans effet sur les radios en direct." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "The equalizer and the booster also work while streaming. Melo then loads the whole song: the sound may start a little later and use more data. No effect on live radio." } } } },
     "ListenBrainz garde l'historique de tes écoutes, gratuitement. Le titre, l'artiste et l'heure de chaque écoute lui seront envoyés. Le jeton reste dans le trousseau de l'iPhone." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "ListenBrainz keeps your listening history, for free. The title, artist and time of each play will be sent to it. The token stays in the iPhone keychain." } } } },
     "Mauvaise réponse" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Wrong answer" } } } },
     "Melo n'a pas pu ouvrir ta bibliothèque. Tes données n'ont pas été effacées, mais rien de ce que tu ajoutes maintenant ne sera gardé. Ferme puis rouvre l'app. Si le message revient, ne désinstalle pas Melo : tu perdrais tes playlists." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Melo could not open your library. Your data has not been erased, but nothing you add now will be kept. Close the app and open it again. If this message comes back, do not uninstall Melo: you would lose your playlists." } } } },
@@ -47,7 +51,9 @@
     "Pas encore d'écoute cette année." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No plays yet this year." } } } },
     "Pays" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Country" } } } },
     "Plus de stations" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "More stations" } } } },
+    "Plus de volume et de basses, avec une saturation douce. Baisse le son de l'iPhone avant de l'activer : à fort volume, il peut abîmer tes oreilles et tes enceintes." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "More volume and more bass, with a soft saturation. Turn the iPhone down before switching it on: at high volume, it can damage your ears and your speakers." } } } },
     "Proposer un thème" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Submit a theme" } } } },
+    "Puissance" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Power" } } } },
     "Question %lld sur %lld" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Question %lld of %lld" } } } },
     "Question suivante" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Next question" } } } },
     "Reconnais les titres de tes playlists" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Recognise the songs of your playlists" } } } },
@@ -57,7 +63,6 @@
     "Score : %lld" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Score: %lld" } } } },
     "Se connecter" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in" } } } },
     "Se déconnecter" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign out" } } } },
-    "Seulement pour tes fichiers importés : iOS ne permet pas de modifier le son des titres en streaming ou téléchargés." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Only for the files you imported: iOS does not allow changing the sound of streamed or downloaded songs." } } } },
     "Ta plus longue série" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Your longest streak" } } } },
     "Temps écoulé !" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Time's up!" } } } },
     "Terminer" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Finish" } } } },
@@ -79,7 +84,8 @@
     "Écoute un extrait et retrouve le titre parmi 4 propositions." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Listen to a clip and find the song among 4 choices." } } } },
     "Écouter" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Listen" } } } },
     "Écoutes en attente" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Plays waiting to be sent" } } } },
-    "Égaliseur" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Equalizer" } } } }
+    "Égaliseur" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Equalizer" } } } },
+    "Égaliseur et booster" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Equalizer and booster" } } } }
   },
   "version" : "1.0"
 }
