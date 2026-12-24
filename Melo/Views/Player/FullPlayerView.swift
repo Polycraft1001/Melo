@@ -11,6 +11,15 @@ struct FullPlayerView: View {
     @State private var isChoosingSleepTimer = false
     @State private var artistRoute: ArtistRoute?
 
+    /// Live station: no seek bar, lyrics, artist page, shuffle nor repeat.
+    private var isLive: Bool { player.track?.isLive == true }
+
+    /// A station goes to the favourite stations, not to the liked songs.
+    private var isFavorite: Bool {
+        if let track = player.track, track.isLive { return RadioStore.shared.isFavorite(track) }
+        return player.isFavorite
+    }
+
     var body: some View {
         @Bindable var player = player
         GeometryReader { proxy in
@@ -22,9 +31,13 @@ struct FullPlayerView: View {
                 Spacer(minLength: 16)
                 VStack(spacing: dynamicTypeSize.isAccessibilitySize ? 16 : 24) {
                     titleRow
-                    VStack(spacing: 0) {
-                        ThemeScrubber()
-                        PlaybackTimes()
+                    if isLive {
+                        LiveBadge(isPlaying: player.isPlaying)
+                    } else {
+                        VStack(spacing: 0) {
+                            ThemeScrubber()
+                            PlaybackTimes()
+                        }
                     }
                     transportControls
                     secondaryControls
@@ -80,7 +93,7 @@ struct FullPlayerView: View {
                     }
                 }
                 SleepTimerMenu(service: player.service) { isChoosingSleepTimer = true }
-                if let track = player.track, !track.isLocal {
+                if let track = player.track, !track.isLocal, !track.isLive {
                     Button { player.startRadio(from: track) } label: {
                         Label("Lancer la radio", systemImage: "dot.radiowaves.left.and.right")
                     }
@@ -118,14 +131,13 @@ struct FullPlayerView: View {
                 Text(player.track?.title ?? "")
                     .meloHeading(.title2)
                     .lineLimit(2)
-                Button { artistRoute = player.track.flatMap { ArtistRoute($0) } } label: {
-                    Text(player.track?.artistName ?? "")
-                        .font(.melo(.title3))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                if isLive {
+                    artistName
+                } else {
+                    Button { artistRoute = player.track.flatMap { ArtistRoute($0) } } label: { artistName }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Ouvre la page de l'artiste"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("Ouvre la page de l'artiste"))
                 if let error = player.errorMessage {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote)
@@ -136,15 +148,31 @@ struct FullPlayerView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
 
-            Button { player.toggleFavorite() } label: {
-                Image(systemName: player.isFavorite ? "heart.fill" : "heart")
+            Button { toggleFavorite() } label: {
+                Image(systemName: isFavorite ? "heart.fill" : "heart")
                     .font(.title2)
-                    .foregroundStyle(player.isFavorite ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .symbolEffect(.bounce, value: player.isFavorite)
+                    .foregroundStyle(isFavorite ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .symbolEffect(.bounce, value: isFavorite)
                     .frame(width: 44, height: 44)
             }
-            .accessibilityLabel(Text(player.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"))
-            .meloHaptic(player.isFavorite, enabled: appearance.hapticsEnabled)
+            .accessibilityLabel(Text(isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"))
+            .meloHaptic(isFavorite, enabled: appearance.hapticsEnabled)
+        }
+    }
+
+    private var artistName: some View {
+        Text(player.track?.artistName ?? "")
+            .font(.melo(.title3))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+    }
+
+    private func toggleFavorite() {
+        if let track = player.track, track.isLive {
+            RadioStore.shared.toggle(track)
+            player.service.refreshLikeState()
+        } else {
+            player.toggleFavorite()
         }
     }
 
@@ -189,23 +217,27 @@ struct FullPlayerView: View {
 
     private var secondaryControls: some View {
         HStack {
-            toggleButton(symbol: "shuffle", isOn: player.isShuffled,
-                         label: player.isShuffled ? "Lecture aléatoire activée" : "Lecture aléatoire désactivée") {
-                player.toggleShuffle()
+            if !isLive {
+                toggleButton(symbol: "shuffle", isOn: player.isShuffled,
+                             label: player.isShuffled ? "Lecture aléatoire activée" : "Lecture aléatoire désactivée") {
+                    player.toggleShuffle()
+                }
+                Spacer()
             }
-            Spacer()
             AirPlayButton()
                 .frame(width: 44, height: 44)
                 .accessibilityLabel(Text("AirPlay"))
             Spacer()
-            Button { isShowingLyrics = true } label: {
-                Image(systemName: "quote.bubble")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
+            if !isLive {
+                Button { isShowingLyrics = true } label: {
+                    Image(systemName: "quote.bubble")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                }
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("Paroles"))
+                Spacer()
             }
-            .foregroundStyle(.secondary)
-            .accessibilityLabel(Text("Paroles"))
-            Spacer()
             Button { player.isQueuePresented = true } label: {
                 Image(systemName: "list.bullet")
                     .font(.title3)
@@ -213,12 +245,15 @@ struct FullPlayerView: View {
             }
             .foregroundStyle(.secondary)
             .accessibilityLabel(Text("File d'attente"))
-            Spacer()
-            toggleButton(symbol: player.repeatMode.systemImage, isOn: player.repeatMode != .off,
-                         label: player.repeatMode.accessibilityLabel) {
-                player.cycleRepeat()
+            if !isLive {
+                Spacer()
+                toggleButton(symbol: player.repeatMode.systemImage, isOn: player.repeatMode != .off,
+                             label: player.repeatMode.accessibilityLabel) {
+                    player.cycleRepeat()
+                }
             }
         }
+        .padding(.horizontal, isLive ? 48 : 0)
     }
 
     private func toggleButton(symbol: String, isOn: Bool, label: LocalizedStringResource,
