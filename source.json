@@ -18,6 +18,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.7.0",
+          "buildVersion": "11",
+          "date": "2026-12-24",
+          "localizedDescription": "Radios en direct, thèmes personnalisés et galerie, serveur Navidrome ou Jellyfin, blind test, rétrospective de l'année, égaliseur et interface en anglais.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.7.0/Melo.ipa",
+          "size": 4779015,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.6.0",
           "buildVersion": "10",
           "date": "2026-12-23",
