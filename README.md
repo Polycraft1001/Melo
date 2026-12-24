@@ -6,7 +6,7 @@
 
 **Le lecteur de musique iPhone qui change complètement de tête selon ton humeur.**
 
-Recherche et lecture directe depuis YouTube et YouTube Music, 8 thèmes complets, radios en direct, mode hors ligne, widgets et import de playlists.
+Recherche et lecture directe depuis YouTube et YouTube Music, 18 thèmes complets, radios en direct, mode hors ligne, widgets et import de playlists.
 
 [![Version](https://img.shields.io/github/v/release/Polycraft1001/Melo?label=version&color=3E8F63)](https://github.com/Polycraft1001/Melo/releases/latest)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)
@@ -22,7 +22,9 @@ Recherche et lecture directe depuis YouTube et YouTube Music, 8 thèmes complets
 
 ## Thèmes
 
-Chaque thème change les couleurs, les formes, la police, le fond, le grand lecteur, la barre de lecture, les widgets et l'icône de l'app.
+Chaque thème change les couleurs, les formes, la police, le fond, le grand lecteur, la barre de lecture et les couleurs des widgets. Les 8 thèmes d'origine ont aussi leur propre icône d'app.
+
+### Thèmes d'origine
 
 | | Thème | Univers | Grand lecteur | Barre de lecture |
 |:-:|---|---|---|---|
@@ -34,6 +36,25 @@ Chaque thème change les couleurs, les formes, la police, le fond, le grand lect
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewWhitegirl.imageset/IconPreviewWhitegirl.png" width="56" alt=""> | **White Girl Music** | pop star des années 2000, rose vif et strass | CD irisé qui tourne, cadre en strass et nœud | tube de gloss |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewDisco.imageset/IconPreviewDisco.png" width="56" alt=""> | **Disco** | nuit prune et or | boule à facettes qui tourne | lumières de piste |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewLofi.imageset/IconPreviewLofi.png" width="56" alt=""> | **Lo-fi** | soir de pluie, vert sauge | cassette et ses bobines | bande magnétique |
+
+### Thèmes signature
+
+Dix scènes illustrées, avec un titre géant qui suit les kicks quand le visualiseur est activé.
+
+| Thème | Univers | Grand lecteur |
+|---|---|---|
+| **Acid** | jaune fluo et rose | smiley qui tourne et ondes liquides |
+| **Drift** | phonk et nuit violette | traînées de feux arrière |
+| **Entrepôt** | béton et jaune de chantier | lasers verts et bandes de sécurité |
+| **Vaporwave** | rose et cyan rétro | soleil découpé et grille qui défile |
+| **Métal** | noir, chrome et feu | titre chromé, pointes et braises |
+| **Glitch** | signal cassé jaune et cyan | titre et pochette dédoublés |
+| **Manga** | encre noire, blanc et rouge | lignes de vitesse et bulle |
+| **Jazz 60** | bleu nuit, crème et orange | pochette bleue et grandes barres de couleur |
+| **Cathédrale** | vitraux et or | rosace qui tourne, pochette en arc gothique |
+| **Estampe** | papier, bleu et rouge | soleil rouge et vagues japonaises |
+
+Un appui long sur la carte d'un thème signature en fait une copie modifiable.
 
 Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres thèmes et les partager par fichier, lien ou QR code (voir [le guide des thèmes](docs/THEMES.md)), ou en installer depuis la [galerie](themes/README.md).
 
@@ -144,14 +165,14 @@ Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres t
 
 ### Personnalisation
 
-En plus des 8 thèmes et des tiens :
+En plus des 18 thèmes et des tiens :
 
 - 9 icônes d'app, qui peuvent suivre le thème
 - Mode clair, sombre ou automatique
 - Couleur d'accent : celle du thème, celle de la pochette en cours ou 10 couleurs fixes
 - Fond du lecteur : thème, pochette floutée, dégradé ou uni
 - Mini-lecteur flottant ou ancré (avant iOS 26.1), forme des pochettes et densité des listes
-- Fonds animés (pluie, reflets, halos) et retours haptiques désactivables
+- Fonds animés (pluie, reflets, halos, lasers, braises…) et retours haptiques désactivables
 
 ## Installer
 
