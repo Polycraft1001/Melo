@@ -1,9 +1,30 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "Acid" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Acid" } } } },
+    "Cathédrale" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Cathedral" } } } },
+    "Chrome, pointes et braises" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Chrome, spikes and embers" } } } },
+    "Copier dans Mes thèmes" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy to My themes" } } } },
+    "Drift" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Drift" } } } },
+    "Encre noire et lignes de vitesse" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Black ink and speed lines" } } } },
+    "Entrepôt" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Warehouse" } } } },
+    "Estampe" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Woodblock" } } } },
     "Fonds animés" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Moving backgrounds" } } } },
+    "Glitch" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Glitch" } } } },
+    "Jazz 60" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Sixties jazz" } } } },
+    "Lasers et bandes de chantier" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Lasers and hazard tape" } } } },
+    "Manga" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Manga" } } } },
     "Mode rave" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Rave mode" } } } },
-    "Quitter le mode rave" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Leave rave mode" } } } }
+    "Métal" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Metal" } } } },
+    "Phonk, feux arrière et nuit violette" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Phonk, tail lights and purple night" } } } },
+    "Pochette bleue des années 60" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Blue record sleeve from the 60s" } } } },
+    "Quitter le mode rave" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Leave rave mode" } } } },
+    "Signal cassé jaune et cyan" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Broken signal, yellow and cyan" } } } },
+    "Smiley fluo et ondes liquides" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Neon smiley and liquid waves" } } } },
+    "Soleil rétro et grille infinie" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Retro sun and endless grid" } } } },
+    "Vagues japonaises et soleil rouge" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Japanese waves and red sun" } } } },
+    "Vaporwave" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Vaporwave" } } } },
+    "Vitraux, or et arc gothique" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Stained glass, gold and gothic arch" } } } }
   },
   "version" : "1.0"
 }

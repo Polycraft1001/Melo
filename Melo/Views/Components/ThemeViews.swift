@@ -28,6 +28,8 @@ struct ThemeBackground: View {
         case .popStar: PopStarBackdrop()
         case .danceFloor: DanceFloorBackdrop()
         case .rain: RainBackdrop()
+        case .acid, .drift, .warehouse, .vapor, .metal, .glitch, .manga, .jazz, .cathedral, .woodblock:
+            if let art = look.backdrop.signature { SignatureBackdrop(art: art) }
         }
     }
 
@@ -96,35 +98,44 @@ struct ThemeEmblem: View {
     }
 
     var body: some View {
-        let colors = look.colors
         ZStack {
-            switch look.base {
-            case .vinyl:
-                VinylDisc(size: size)
-                Circle().fill(colors.fill).frame(width: size * 0.36, height: size * 0.36)
-                Circle().fill(colors.background).frame(width: size * 0.06, height: size * 0.06)
-            case .poster:
-                Rectangle().fill(colors.second).frame(width: size * 0.62, height: size * 0.62)
-                    .offset(x: -size * 0.14, y: size * 0.14)
-                Circle().fill(colors.fill).frame(width: size * 0.66, height: size * 0.66)
-                    .overlay(Circle().strokeBorder(colors.outline, lineWidth: size * 0.04))
-                    .offset(x: size * 0.14, y: -size * 0.12)
-            case .arcade: arcadeBars(colors)
-            case .aurora:
-                Circle().fill(LinearGradient(colors: [colors.fill, colors.second],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: size * 0.8, height: size * 0.8)
-                Circle().fill(.white.opacity(0.35)).frame(width: size * 0.4, height: size * 0.4)
-                    .blur(radius: size * 0.1)
-                    .offset(x: -size * 0.12, y: -size * 0.14)
-            case .hardtekk: MonumentEmblem(size: size)
-            case .whitegirl: BowEmblem(size: size)
-            case .disco: MirrorBallEmblem(colors: colors, size: size)
-            case .lofi: CassetteEmblem(colors: colors, size: size)
+            // A signature scene is its own picture.
+            if let art = look.stage.signature {
+                SignatureEmblem(art: art, colors: look.colors, size: size)
+            } else {
+                original
             }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var original: some View {
+        let colors = look.colors
+        switch look.base {
+        case .vinyl:
+            VinylDisc(size: size)
+            Circle().fill(colors.fill).frame(width: size * 0.36, height: size * 0.36)
+            Circle().fill(colors.background).frame(width: size * 0.06, height: size * 0.06)
+        case .poster:
+            Rectangle().fill(colors.second).frame(width: size * 0.62, height: size * 0.62)
+                .offset(x: -size * 0.14, y: size * 0.14)
+            Circle().fill(colors.fill).frame(width: size * 0.66, height: size * 0.66)
+                .overlay(Circle().strokeBorder(colors.outline, lineWidth: size * 0.04))
+                .offset(x: size * 0.14, y: -size * 0.12)
+        case .arcade: arcadeBars(colors)
+        case .aurora:
+            Circle().fill(LinearGradient(colors: [colors.fill, colors.second],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: size * 0.8, height: size * 0.8)
+            Circle().fill(.white.opacity(0.35)).frame(width: size * 0.4, height: size * 0.4)
+                .blur(radius: size * 0.1)
+                .offset(x: -size * 0.12, y: -size * 0.14)
+        case .hardtekk: MonumentEmblem(size: size)
+        case .whitegirl: BowEmblem(size: size)
+        case .disco: MirrorBallEmblem(colors: colors, size: size)
+        case .lofi: CassetteEmblem(colors: colors, size: size)
+        }
     }
 
     private func arcadeBars(_ colors: ThemeColors) -> some View {
