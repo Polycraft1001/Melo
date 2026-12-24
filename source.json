@@ -18,6 +18,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.7.2",
+          "buildVersion": "13",
+          "date": "2026-12-24",
+          "localizedDescription": "10 nouveaux thèmes illustrés : Acid, Drift, Entrepôt, Vaporwave, Métal, Glitch, Manga, Jazz 60, Cathédrale et Estampe.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.7.2/Melo.ipa",
+          "size": 5060814,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.7.1",
           "buildVersion": "12",
           "date": "2026-12-24",
