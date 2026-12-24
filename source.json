@@ -18,6 +18,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.7.1",
+          "buildVersion": "12",
+          "date": "2026-12-24",
+          "localizedDescription": "Égaliseur en streaming, booster de son pour la hardtekk, visualiseur, mode rave, paroles plein écran et nouveaux visuels pour chaque thème.",
+          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.7.1/Melo.ipa",
+          "size": 4966002,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.7.0",
           "buildVersion": "11",
           "date": "2026-12-24",
