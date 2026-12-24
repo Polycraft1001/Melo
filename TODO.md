@@ -5,7 +5,7 @@
 **Priorité** : 🔴 haute · 🟠 moyenne · 🟢 plus tard
 **Effort** : S (petit) · M (moyen) · L (gros chantier)
 
-⚠️ Les points 15, 16, 39 et 40 sont écrits, mais **pas encore compilés ni testés sur iPhone**.
+⚠️ Les points 49 et 50 sont écrits, mais **pas encore essayés** : ni sur iPhone, ni avec un vrai serveur. Les points 15, 16, 39 et 40 compilent, et restent à essayer sur iPhone.
 
 ## Corrections et finitions
 
@@ -15,7 +15,7 @@
 - [x] 4. 🔴 S : demander confirmation avant de supprimer une playlist depuis la bibliothèque (balayage et appui long)
 - [x] 5. 🔴 S : pouvoir annuler un téléchargement en cours, même si aucun titre de la playlist n'est encore téléchargé
 - [x] 6. 🟠 S : vider aussi le cache disque des images, pas seulement la mémoire
-- [ ] 7. 🟠 S : retirer les mentions dépassées de `docs/DEVELOPPEMENT.md` (« non testé », recommandations « à faire »)
+- [x] 7. 🟠 S : retirer les mentions dépassées de `docs/DEVELOPPEMENT.md` (« non testé », recommandations « à faire »)
 
 ## Lecture
 
@@ -45,7 +45,7 @@
 ## Bibliothèque et playlists
 
 - [x] 27. 🔴 M : sauvegarde et restauration complètes dans un fichier (playlists, likes, historique, réglages)
-- [x] 28. 🔴 L : lecture de fichiers locaux (MP3, M4A, FLAC) depuis l'app Fichiers (sans pochette ; le bouton Partager du grand lecteur reste à masquer pour ces titres)
+- [x] 28. 🔴 L : lecture de fichiers locaux (MP3, M4A, FLAC) depuis l'app Fichiers (sans pochette)
 - [x] 29. 🟠 M : sélection multiple de titres (ajouter, retirer, télécharger)
 - [x] 30. 🟠 S : épingler des playlists en haut de la bibliothèque
 - [x] 31. 🟠 S : trier la liste des playlists (nom, date, nombre de titres)
@@ -78,11 +78,11 @@
 
 - [x] 47. 🔴 M : compilation et tests automatiques à chaque push (GitHub Actions, `.github/workflows/swift.yml`)
 - [ ] 48. 🔴 S : captures d'écran et GIF des thèmes dans le README et dans `source.json`
-- [ ] 49. 🟠 M : traduire l'interface en anglais (langue déclarée dans `Info.plist`, mais aucune traduction)
-- [ ] 50. 🟢 L : source Jellyfin ou Navidrome, via `MusicSourceService`
+- [x] 49. 🟠 M : traduire l'interface en anglais (app, widgets et autorisations ; les phrases Siri restent en français)
+- [x] 50. 🟢 L : source Jellyfin ou Navidrome, via `MusicSourceService` (les deux, dans Bibliothèque > Mon serveur ; sans téléchargement hors ligne)
 
 ## Ordre conseillé
 
-1. **Avant tout** : corriger ce que la compilation de 15, 16, 39 et 40 signale, puis les essayer sur iPhone
-2. **Prochaine version** : 7 et 48
-3. **Version suivante** : 49, puis 50
+1. **Avant tout** : essayer sur iPhone les points 15, 16, 39, 40, 49 et 50 (ce dernier avec un vrai serveur)
+2. **Prochaine version** : 48
+3. **Plus tard** : 17, puis 46 si Apple donne l'autorisation

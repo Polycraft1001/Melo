@@ -1,6 +1,6 @@
 # Melo : documentation technique
 
-[← Retour au README](../README.md)
+[← Retour au README](../README.md) · [Ce qui reste à faire](../TODO.md) · [Thèmes personnalisés](THEMES.md)
 
 ⚠️ **Projet personnel.** La règle App Store 5.2.3, les règles AdMob et les CGU de YouTube rendent une publication publique risquée. Toute publicité future doit passer par un protocole `AdProvider` (pas encore écrit).
 
@@ -9,7 +9,7 @@
 - Swift 5.9+ (projet en mode Swift 5, **vérification complète de la concurrence**), iOS 17 minimum, iPhone uniquement.
 - SwiftUI, MVVM avec `@Observable`, AVPlayer, MediaPlayer (Now Playing, commandes à distance), SwiftData.
 - Flux audio : **HLS via le client InnerTube `VISIONOS`** (voir « Performance »), avec en secours la dépendance SPM [`alexeichhorn/YouTubeKit`](https://github.com/alexeichhorn/YouTubeKit) (`minorVersion 0.4.12`).
-- Code en anglais, textes de l'interface en français (prêts pour la traduction, langues fr/en déclarées dans `Info.plist`).
+- Code en anglais, interface en français (langue source) et en anglais (voir « Traductions »).
 
 ## Générer et compiler
 
@@ -38,17 +38,36 @@ Source SideStore / AltStore : `https://raw.githubusercontent.com/Polycraft1001/M
 
 Publier une version :
 1. Augmenter `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` dans `project.yml`.
-2. `./scripts/build-ipa.sh` → `dist/Melo.ipa` avec signature ad hoc (affiche version, build et taille).
-3. Créer la release GitHub `vX.Y.Z` avec `Melo.ipa` en pièce jointe.
-4. Dans `source.json`, mettre à jour `version`, `buildVersion`, `date`, `downloadURL` et `size`, puis pousser.
+2. Écrire les notes dans `docs/releases/X.Y.Z.md`. La première ligne est la description courte affichée par SideStore.
+3. Lancer à la main le workflow **Release** (`.github/workflows/release.yml`, onglet Actions de GitHub).
+
+Le workflow exécute `scripts/release.sh` : il crée l'IPA, publie la release `vX.Y.Z`, puis ajoute la version à `source.json` sur `main`. Il s'arrête si les notes manquent ou si la release existe déjà.
+
+Pour obtenir seulement l'IPA : `./scripts/build-ipa.sh` → `dist/Melo.ipa` avec signature ad hoc (affiche version, build et taille).
 
 Icône : générée par `python3 scripts/make-icon.py` (Pillow) → `AppIcon.appiconset/AppIcon.png` (1024 px, sans transparence) et `icon.png` (512 px, utilisée par la source SideStore). Melon coupé, anneau de pépins et symbole lecture.
 
 Le même script dessine une icône par thème (`AppIconVinyl`, `AppIconHardtekk`…, à déclarer aussi dans `project.yml`) et les aperçus `IconPreview…` des réglages. `AppIconSection` les propose et, par défaut, l'icône suit le thème quand on en change.
 
+## Traductions
+
+| Fichier | Contenu |
+|---|---|
+| `Melo/Resources/Localizable.xcstrings` | textes de l'app |
+| `Melo/Resources/InfoPlist.xcstrings` | messages des demandes d'autorisation |
+| `MeloWidgets/Localizable.xcstrings` | textes des widgets |
+
+- Le texte français sert de clé. **Ajouter ou modifier un texte dans le code = l'ajouter au catalogue**, sinon il reste en français pour tout le monde.
+- `Text("…")`, `Button("…")`, etc. sont traduits tout seuls. Une `String` ne l'est qu'avec `String(localized: "…")`. Une interpolation donne une clé avec `%lld` (entier) ou `%@` (texte).
+- Un même mot peut avoir deux sens : « Titres » est traduit par « Songs ». Pour un autre sens, utiliser une clé différente (« Titres de l'interface »).
+- La langue suit celle de l'iPhone, ou Réglages iOS → Melo → Langue.
+- Pas encore traduit : les phrases Siri.
+
 ## Tests
 
-Swift Testing. Les tests tournent sur un simulateur (`-destination 'platform=iOS Simulator,name=iPhone 18 Pro'`) ou sur un Mac Apple Silicon en mode « Designed for iPhone » :
+GitHub Actions compile l'app et lance les tests à chaque push, sur toutes les branches (`.github/workflows/swift.yml`). Les résultats sont dans l'onglet Actions.
+
+En local, avec Swift Testing : sur un simulateur (`-destination 'platform=iOS Simulator,name=iPhone 18 Pro'`) ou sur un Mac Apple Silicon en mode « Designed for iPhone » :
 
 ```sh
 xcodebuild test -project Melo.xcodeproj -scheme Melo \
@@ -57,59 +76,70 @@ xcodebuild test -project Melo.xcodeproj -scheme Melo \
 ```
 
 - `<ID-du-Mac>` : voir `xcodebuild -showdestinations -scheme Melo` (destination « My Mac (Designed for iPhone) »).
+- Le schéma lance les tests en français (`language` et `region` dans `project.yml`), car certains comparent des textes de l'interface.
 - Tests réseau réels (désactivés par défaut) : préfixer par `TEST_RUNNER_MELO_LIVE_TESTS=1`.
 - Cibler une fonction : `"-only-testing:MeloTests/Suite/fonction()"` (parenthèses obligatoires).
+
+Principales suites :
 
 | Suite | Contenu |
 |---|---|
 | `ModelTests` | modèles, formatage des durées, `StreamInfo` (expiration) |
 | `InnerTubeParserTests` | parsing sur fixtures réelles (`MeloTests/Fixtures`, recherche « daft punk » fr/FR) |
+| `InnerTubeStreamResolverTests` | parsing de la réponse `player` VISIONOS, choix de la piste audio HLS, `visitorData` |
 | `StreamURLCacheTests` | cache d'URL (actor) : expiration, requêtes concurrentes partagées, éviction |
 | `PlaybackQueueTests` | file de lecture pure (shuffle, repeat, lire ensuite, déplacement) |
+| `OverlapAndSpeedTests` | superposition des titres et vitesse de lecture |
 | `LibraryRepositoryTests` | SwiftData en mémoire (favoris, playlists, historique, réglages) |
+| `PlaylistToolsTests` | tri, filtre, export, doublons |
+| `PlaylistImportTests` | détection des liens, parsing Spotify (fixture réelle réduite), Deezer, liste texte, score de correspondance |
+| `CustomThemeTests` | thèmes personnalisés |
+| `MusicServerTests` | adresses, jeton Subsonic, lecture des réponses Navidrome et Jellyfin, aucun identifiant stocké |
+| `LocalizationTests` | la traduction anglaise est bien incluse dans l'app |
 | `UISmokeTests` | chaque écran se rend sans crash ; lancer une lecture depuis la racine ne crashe pas |
 | `LiveMusicSourceTests` | *(réseau)* recherche réelle + `playerReallyStartsPlaying` |
-| `InnerTubeStreamResolverTests` | parsing de la réponse `player` VISIONOS, choix de la piste audio HLS, `visitorData` |
-| `PlaylistImportTests` | détection des liens, parsing Spotify (fixture réelle réduite), Deezer, liste texte, score de correspondance |
 | `StartupTimingTests` | *(réseau)* résolution rapide, démarrage AVPlayer + seek, comparaison YouTubeKit |
 | `LiveImportTests` | *(réseau)* album Spotify réel lu et retrouvé sur YouTube Music, playlist Deezer réelle |
-
-État au 23 décembre 2026 (version 0.5.1, simulateur iPhone 18 Pro) : les 163 tests passent, tests réseau désactivés.
 
 ## Architecture
 
 ```
 Melo/
-├─ App/     MeloApp, AppEnvironment (conteneur de dépendances .live()/.preview()), RootView (TabView 4 onglets,
-│    mini-lecteur en safeAreaInset, lecteur en fullScreenCover, extension .meloEnvironment(env))
-├─ Models/  Track, Artist, Album, Playlist, SearchCategory, SearchResult/SearchItem, StreamInfo, RepeatMode,
-│    AppearanceOptions (thème, accent, fonds, coins, densité…), BrowseCategory (tuiles de genres, onglet Rechercher)
+├─ App/         MeloApp, AppEnvironment (conteneur de dépendances .live()/.preview()), RootView (TabView 4 onglets,
+│               mini-lecteur en safeAreaInset, lecteur en fullScreenCover, extension .meloEnvironment(env))
+├─ Models/      Track, Artist, Album, Playlist, SearchCategory, SearchResult/SearchItem, StreamInfo, RepeatMode,
+│               AppearanceOptions (thème, accent, fonds, coins, densité…), AppSkin, CustomTheme,
+│               BrowseCategory (tuiles de genres, onglet Rechercher)
 ├─ Services/
 │  ├─ MusicSource/ MusicSourceService (protocole), YouTubeMusicSource, InnerTubeClient, InnerTubeParser, JSONNode,
-│  │        InnerTubeStreamResolver (HLS VISIONOS, rapide) + VisitorDataProvider,
-│  │        StreamResolver (YouTubeKit, secours), StreamURLCache (actor), MusicSourceError, MockMusicSource
+│  │               InnerTubeStreamResolver (HLS VISIONOS, rapide) + VisitorDataProvider,
+│  │               StreamResolver (YouTubeKit, secours), StreamURLCache (actor), MusicSourceError, MockMusicSource
+│  ├─ MusicServer/ MusicServer (protocole, aiguillage, adresses), SubsonicClient (Navidrome), JellyfinClient,
+│  │               ServerStore (compte, trousseau)
 │  ├─ Player/      PlaybackQueue (struct pure), PlayerService (@MainActor @Observable, AVPlayer),
-│  │ AudioSessionManager, NowPlayingManager, RemoteCommandManager, SleepTimer, PlaybackSettings,
-│  │ OfflineStore (AVAssetDownload), LiveActivityController
+│  │               AudioSessionManager, NowPlayingManager, RemoteCommandManager, SleepTimer, PlaybackSettings,
+│  │               OfflineStore (AVAssetDownload), LiveActivityController
 │  ├─ Lyrics/      LyricsService (LRCLIB) + Lyrics (parseur LRC)
 │  ├─ Storage/     SwiftData : FavoriteTrack, StoredPlaylist, PlaylistEntry (position), HistoryEntry, MeloSchema,
-│  │ LibraryRepository
+│  │               LibraryRepository
 │  ├─ Import/      PlaylistImportParser (ImportSource, parseurs, TrackMatcher), PlaylistImporter + ImportViewModel,
-│  │ MatchCache (actor), ImportBackgroundRunner
+│  │               MatchCache (actor), ImportBackgroundRunner
 │  ├─ Images/      ImageLoader (actor, NSCache + URLCache), ArtworkPalette (couleur dominante)
 │  └─ Appearance/  AppearanceSettings
-├─ ViewModels/     Search, Player, Library, CollectionDetail, Home
-├─ Views/          Components (Theme, ArtworkColor, TrackRow, CollectionHeader, CommonViews…), Player, Search,
-│    Home, Library, Settings
-├─ Support/ PreviewData, PlaylistTools (tri, filtre, export), ListeningRecap
-└─ Resources/      Info.plist, Melo.entitlements (groupe d'app), assets
-MeloWidgets/       extension WidgetKit : widget d'accueil + Live Activity
-Shared/     code commun app + extension (ActivityAttributes, intents, WidgetTrack)
+├─ ViewModels/  Search, Player, Library, CollectionDetail, Home
+├─ Views/       Components (Theme, ArtworkColor, TrackRow, CollectionHeader, CommonViews…), Player, Search,
+│               Home, Library, Settings
+├─ Support/     PreviewData, PlaylistTools (tri, filtre, export), ListeningRecap, Recommender
+└─ Resources/   Info.plist, Melo.entitlements (groupe d'app), assets, traductions
+MeloWidgets/    extension WidgetKit : widgets + Live Activity
+Shared/         code commun app + extension (ActivityAttributes, intents, WidgetTrack)
 ```
+
+Les sources sont emboîtées dans `AppEnvironment.live()` : `LocalAwareMusicSource` (fichiers importés) → `ServerAwareMusicSource` (serveur personnel) → `YouTubeMusicSource`. Le préfixe de l'identifiant choisit : `local-`, `server.`, sinon YouTube.
 
 ### Design (8 thèmes complets)
 
-Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les formes, la police, le fond, la scène du grand lecteur et la barre de lecture.
+Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les formes, la police, le fond, la scène du grand lecteur et la barre de lecture. L'utilisateur peut aussi créer les siens : voir [THEMES.md](THEMES.md).
 
 | Thème | Univers | Grand lecteur | Barre de lecture |
 |---|---|---|---|
@@ -156,6 +186,7 @@ Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les
 8. **Tests lents** : `historyIsPrunedToStorageLimit` utilisait la vraie limite (20 000 écoutes, 6 min). Toujours passer une petite `historyStorageLimit` dans les tests.
 9. Les URL de flux expirent (paramètre `expire`) : `StreamInfo` garde une marge de 5 min, `StreamURLCache` re-résout au besoin, `stream(for:forceRefresh:)` force une nouvelle résolution après une erreur de lecture.
 10. **Tests bloqués au lancement** : « The test runner hung before establishing connection » ou « failed to launch » arrive par intermittence sur le simulateur iOS 27.3, avant le premier test (constaté aussi sur `7d45141`, avant les thèmes). Cause non trouvée ; relancer les tests.
+11. **Identifiant ≠ identifiant YouTube** : un titre peut venir d'un fichier ou du serveur personnel. Utiliser `track.shareURL`, `isLocal`, `isOnServer` et `isDownloadable` (`Track+Share.swift`), jamais une adresse YouTube construite à la main.
 
 ## Notes InnerTube (YouTube Music)
 
@@ -175,6 +206,24 @@ Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les
 - `Stream` expose `url`, `fileExtension`, `bitrate`, `averageBitrate`, `isNativelyPlayable`, `availableAt`, `waitUntilAvailable()`. `itag.audioBitrate` est interne.
 - Extraction `ExtractionMethod.local` uniquement (remote volontairement désactivé).
 - Lent (~9 s par titre) : chaque extraction télécharge et exécute le player JS de YouTube (~2 Mo). Des PR en amont proposent de mettre en cache le solveur (alexeichhorn/YouTubeKit #137, #152). D'autres corrigent les cassures du player de fin 2026 (#154, #155, issue #157) : surveiller les versions > 0.4.12.
+
+## Serveur personnel (Navidrome, Jellyfin)
+
+Bibliothèque → **Mon serveur** (`ServerView`) : connexion, puis playlists, albums ajoutés récemment et recherche. Les titres du serveur se mettent dans les likes, les playlists et la file comme les autres.
+
+| | Navidrome | Jellyfin |
+|---|---|---|
+| API | Subsonic 1.16.1 (convient aussi aux autres serveurs compatibles) | API Jellyfin |
+| Secret gardé | MD5 du mot de passe et d'un sel | jeton d'accès |
+| Lecture | fichier d'origine si AVPlayer sait le lire, sinon MP3 | fichier d'origine, sinon HLS en AAC (`universal`) |
+| Radio | titres similaires (Last.fm sur le serveur), sinon au hasard | `InstantMix` |
+
+- **Identifiants** : `server.` + identifiant du serveur (`ServerID`). Un identifiant YouTube ne contient jamais de point.
+- **Pochettes** : stockées sous la forme `melo-server://cover?id=…`, et transformées en vraie adresse par `ImageLoader`. La vraie adresse contient le jeton, et les titres sont écrits dans l'historique et les sauvegardes : ne jamais la stocker.
+- **Compte** : dans le trousseau de l'iPhone (`ServerStore`), jamais le mot de passe. `ServerConnection` le rend lisible hors du fil principal.
+- **http ou https** : `http` seulement sur le réseau local (`NSAllowsLocalNetworking`), `https` obligatoire ailleurs. Sans préfixe tapé, `ServerAddress.normalize` choisit.
+- **Limites** : un seul serveur à la fois, pas de téléchargement hors ligne (`AVAssetDownload` ne prend que du HLS), recherche séparée de celle de YouTube Music.
+- Les réponses sont testées sur des exemples écrits à la main, **pas encore sur un vrai serveur**.
 
 ## Performance de la lecture
 
@@ -236,18 +285,19 @@ Projets consultés pour la méthode (aucun code copié, aucune dépendance ajout
 Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/PlaylistTools.swift`, testée par `PlaylistToolsTests`) :
 - **Chercher** : champ de recherche sur titre, artiste et album (sans tenir compte des accents ni de la casse).
 - **Trier** : ordre de la playlist, titre, artiste, durée (inconnue à la fin), ajout récent. Le tri est stable et ne modifie pas l'ordre enregistré. « Réorganiser » revient à l'ordre de la playlist et vide la recherche : le glisser-déposer n'est possible que dans cet ordre.
-- **Retirer les doublons** : même identifiant YouTube, la première occurrence est gardée (`LibraryRepository.removeDuplicates`).
-- **Exporter** (feuille de partage système, fichier temporaire) : texte `Artiste - Titre`, CSV (`Track Name`, `Artist Name(s)`, `Album Name`, `Duration (ms)`, `YouTube ID`) ou liens YouTube `watch_videos?video_ids=` (50 titres par lien). Les exports texte et CSV se réimportent tels quels dans Melo.
+- **Retirer les doublons** : même identifiant, la première occurrence est gardée (`LibraryRepository.removeDuplicates`).
+- **Exporter** (feuille de partage système, fichier temporaire) : texte `Artiste - Titre`, CSV (`Track Name`, `Artist Name(s)`, `Album Name`, `Duration (ms)`, `YouTube ID`) ou liens YouTube `watch_videos?video_ids=` (50 titres par lien, sans les fichiers locaux ni les titres du serveur). Les exports texte et CSV se réimportent tels quels dans Melo.
 
 ## Lecture avancée
 
-- **Préchargement** (`PlayerService.preloadNext`) : 20 s avant la fin d'un titre, le flux HLS du suivant est résolu et son `AVURLAsset` ouvert ; `start` le réutilise si le titre et l'URL n'ont pas changé. Toute modification de la file l'annule.
-- **Minuterie de veille** (`SleepTimer`, menu « … » du grand lecteur) : 5 à 60 min, ou fin du titre (pause, puis passage au titre suivant sans le lancer).
-- **Normalisation et fondu** (`PlaybackSettings`, Réglages → Lecture) : gain = `10^(-dB/20)` à partir du `loudnessDb` de YouTube (ou `trackAbsoluteLoudnessLkfs - loudnessTargetLkfs` avec le client VISIONOS), appliqué seulement pour baisser les titres trop forts, avec un plancher à 0,25. Le fondu multiplie le volume au début et à la fin de chaque titre (au plus un tiers du titre de chaque côté), mis à jour toutes les 0,5 s.
-- **Égaliseur : non réalisable en HLS.** `MTAudioProcessingTap` (via `AVAudioMix`) n'est pas appelé pour les flux HTTP Live Streaming, comme Apple l'a confirmé sur ses forums développeurs, et `AVAudioEngine` ne lit pas de HLS. Pistes : télécharger le titre puis le lire avec `AVAudioEngine` + `AVAudioUnitEQ` (possible pour les titres hors ligne), ou reprendre les flux progressifs (aujourd'hui limités au premier Mo).
-- **Paroles** (`LyricsService`, bouton bulle du grand lecteur) : LRCLIB `GET /api/get` (titre, artiste principal, durée ±2 s), puis `/api/search` avec le score de l'import. Titres nettoyés de « (Official Video) », « (Clip officiel) »… Paroles synchronisées (ligne en cours en cramoisi, toucher une ligne fait un seek), sinon texte brut. Vérifié en réseau le 22/12/2026 (Daft Punk, One More Time : 200).
-- **Radio** (« Lancer la radio » dans le menu d'un titre ou du grand lecteur) : InnerTube `next` avec `playlistId = "RDAMVM" + videoId` (50 titres), lu par `InnerTubeParser.radio` (`playlistPanelVideoRenderer`). Le titre de départ joue tout de suite ; la suite remplace ce qui vient après (`PlaybackQueue.replaceUpcoming`). Fixture réelle réduite : `MeloTests/Fixtures/next_radio.json`.
-- **Mode hors ligne** (`OfflineStore`, menu d'une playlist) : `AVAssetDownloadURLSession` (session d'arrière-plan, 2 téléchargements à la fois), paquets `.movpkg` gérés par le système, chemin stocké relatif au dossier personnel (il change à chaque mise à jour). Le lecteur lit la copie locale en priorité. Icône ↓ sur les titres téléchargés. **Non testé sur iPhone** : AVAssetDownload n'existe pas en mode « Designed for iPhone » sur Mac.
+- **Préchargement** (`PlayerService.preloadNext`) : 20 s avant la fin d'un titre, le flux du suivant est résolu et son `AVURLAsset` ouvert ; `start` le réutilise si le titre et l'URL n'ont pas changé. Toute modification de la file l'annule.
+- **Minuterie de veille** (`SleepTimer`, menu « … » du grand lecteur) : durées proposées, durée libre, ou fin du titre (pause, puis passage au titre suivant sans le lancer). Le son baisse progressivement à la fin.
+- **Vitesse** : de ×0,5 à ×2. La progression de la Live Activity avance encore à vitesse normale.
+- **Normalisation et fondu** (`PlaybackSettings`, Réglages → Lecture) : gain = `10^(-dB/20)` à partir du `loudnessDb` de YouTube (ou `trackAbsoluteLoudnessLkfs - loudnessTargetLkfs` avec le client VISIONOS), appliqué seulement pour baisser les titres trop forts, avec un plancher à 0,25. Le fondu multiplie le volume au début et à la fin de chaque titre (au plus un tiers du titre de chaque côté), mis à jour toutes les 0,5 s. L'option « Superposer les deux titres », désactivée par défaut, fait chevaucher la fin d'un titre et le début du suivant.
+- **Égaliseur : non réalisable en HLS.** `MTAudioProcessingTap` (via `AVAudioMix`) n'est pas appelé pour les flux HTTP Live Streaming, comme Apple l'a confirmé sur ses forums développeurs, et `AVAudioEngine` ne lit pas de HLS. Les téléchargements hors ligne sont aussi du HLS (`.movpkg`) : seuls les fichiers importés s'y prêtent sans changer le format de téléchargement.
+- **Paroles** (`LyricsService`, bouton bulle du grand lecteur) : LRCLIB `GET /api/get` (titre, artiste principal, durée ±2 s), puis `/api/search` avec le score de l'import. Titres nettoyés de « (Official Video) », « (Clip officiel) »… Paroles synchronisées (toucher une ligne fait un seek), sinon texte brut. Vérifié en réseau le 22/12/2026 (Daft Punk, One More Time : 200).
+- **Radio** (« Lancer la radio » dans le menu d'un titre ou du grand lecteur, sauf pour les fichiers importés) : InnerTube `next` avec `playlistId = "RDAMVM" + videoId` (50 titres), lu par `InnerTubeParser.radio` (`playlistPanelVideoRenderer`). Le titre de départ joue tout de suite ; la suite remplace ce qui vient après (`PlaybackQueue.replaceUpcoming`). Fixture réelle réduite : `MeloTests/Fixtures/next_radio.json`.
+- **Mode hors ligne** (`OfflineStore`) : `AVAssetDownloadURLSession` (session d'arrière-plan, 2 téléchargements à la fois), paquets `.movpkg` gérés par le système, chemin stocké relatif au dossier personnel (il change à chaque mise à jour). Le lecteur lit la copie locale en priorité. Icône ↓ sur les titres téléchargés. À essayer sur un iPhone : AVAssetDownload n'existe pas en mode « Designed for iPhone » sur Mac.
 - **Refus du client InnerTube** : un 400/403 dont le corps parle de client/version ou de `FAILED_PRECONDITION` devient `MusicSourceError.clientRejected`, avec le message « Mets Melo à jour ». Pour la lecture, le résolveur rapide bascule alors sur YouTubeKit.
 
 ## Import : cache, synchronisation, arrière-plan
@@ -258,7 +308,7 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
 
 ## Récap, widgets, Live Activity
 
-- **Récap d'écoute** (Bibliothèque → Récap) : `ListeningRecap.make` (7 jours, 30 jours, année, tout) donne le nombre d'écoutes, le temps estimé, les top titres et artistes (artiste principal), les écoutes par heure et la plus longue série de jours. L'historique stocké passe de 1 000 à 20 000 écoutes (`historyStorageLimit`, réglable dans les tests).
+- **Récap d'écoute** (Bibliothèque → Récap) : `ListeningRecap.make` (7 jours, 30 jours, année, tout) donne le nombre d'écoutes, le temps estimé, les top titres et artistes (artiste principal), les écoutes par heure et la plus longue série de jours. L'historique garde jusqu'à 20 000 écoutes (`historyStorageLimit`, réglable dans les tests).
 - **Cible `MeloWidgets`** (app extension, `MeloWidgets/`), code partagé avec l'app dans `Shared/NowPlayingShared.swift` (groupe d'app `group.org.francestudent.melo`) :
   - `NowPlayingWidget` : petit (pochette plein cadre), moyen (pochette, progression, commandes), grand (avec 3 titres récents), et écran verrouillé (rond, rectangle, ligne de texte).
   - `RecentsWidget` : 4 dernières pochettes, un toucher relance le titre.
@@ -267,53 +317,10 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
   - Pochettes : `LiveActivityController` les réduit à 400 px dans le groupe d'app (un widget ne télécharge pas d'image pendant son rendu) et supprime les anciennes. Mise à jour seulement sur un changement visible (titre, lecture/pause, écart > 2 s, pochette).
 - ⚠️ **SideStore et groupes d'app** : SideStore lit les entitlements dans la signature de l'IPA, puis renomme le groupe en y ajoutant l'identifiant d'équipe. `build-ipa.sh` pose donc une signature ad hoc avec les entitlements, et `Shared/AppGroup.swift` lit le vrai nom du groupe dans `embedded.mobileprovision`. Ne jamais écrire le nom du groupe en dur ailleurs. État visible dans Réglages → « Partage avec les widgets ».
 
-## Feuille de route
-
-- [x] Démarrage rapide (HLS VISIONOS) + indicateurs de chargement
-- [x] Import de playlists (YouTube, Spotify, Deezer, Apple Music, SoundCloud, texte/CSV), sans limite de 100 titres
-- [x] Style terminal sur tous les écrans (grand lecteur, file, favoris, historique, playlist, réglages, paroles, récap)
-- [x] Import : remplacer manuellement une correspondance « ? »
-- [x] Import : ajout à une playlist existante
-- [x] Mode hors ligne : téléchargement HLS des playlists (`OfflineStore`)
-- [x] Personnalisation : 8 thèmes complets (Vinyle, Affiche, Arcade, Aurore, Hardtekk, White Girl Music, Disco, Lo-fi)
-- [x] Pages artiste
-- [x] Paroles, radio, minuterie de veille, fondu, normalisation, widgets + Live Activity
-- [ ] V2 restante : égaliseur (bloqué en HLS, voir « Lecture avancée »), CarPlay, recommandations, bannières pub via `AdProvider`
-
-## À faire (idées d'amélioration)
-
-Import de playlists
-- [x] 1. Remplacer une correspondance « ? » depuis l'aperçu (choix parmi les candidats YouTube Music)
-- [x] 2. Ajouter un import à une playlist existante
-- [x] 3. Cache des correspondances « titre + artiste → id YouTube » (réimport instantané)
-- [x] 4. Import en arrière-plan avec notification à la fin
-- [x] 5. Synchronisation : réimporter une playlist et n'ajouter que les nouveaux titres
-- [x] 6. Autres sources : Apple Music (lien public), SoundCloud, fichier CSV / export Exportify (à valider en réseau réel)
-- [x] 7. Correspondance par ISRC quand la source le fournit (Deezer, SoundCloud, CSV)
-
-Lecture
-- [x] 8. Préchargement du flux du titre suivant (enchaînement sans attente)
-- [x] 9. Fondu réglable (0–12 s) : fondu de sortie puis d'entrée, pas un chevauchement des deux titres
-- [x] 10. Paroles synchronisées (LRCLIB)
-- [x] 11. Minuterie de veille (X minutes ou fin du titre)
-- [x] 12. Normalisation du volume · **égaliseur non réalisable** (voir « Lecture avancée »)
-
-Bibliothèque
-- [x] 13. Mode hors ligne (téléchargement d'une playlist)
-- [x] 14. Tri et recherche dans une playlist
-- [x] 15. Détection des doublons
-- [x] 16. Export d'une playlist (texte, CSV, lien YouTube Music)
-
-Découverte
-- [x] 17. Radio à partir d'un titre (`RD…`)
-- [x] 18. Récap d'écoute à partir de l'historique
-
-Qualité et fiabilité
-- [x] 19. Détecter le rejet de `clientVersion` InnerTube et l'expliquer clairement
-- [x] 20. Widgets et Live Activity (écran verrouillé, Dynamic Island)
-
 ## Conventions
 
 - Commits petits, préfixés (`feat:`, `fix:`, `perf:`, `docs:`…), messages en français.
 - Les commits `fd93844` (import) et `0c4adaa` (style) ne compilent qu'ensemble : l'écran d'import utilise des composants du style.
 - Tout nouvel écran : un `#Preview` avec `.meloEnvironment(AppEnvironment.preview())` et une entrée dans `UISmokeTests`.
+- Tout nouveau texte : une entrée dans le catalogue de traduction.
+- Ce qui reste à faire est dans [`TODO.md`](../TODO.md), pas ici.

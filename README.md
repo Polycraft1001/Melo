@@ -35,7 +35,7 @@ Chaque thème change les couleurs, les formes, la police, le fond, le grand lect
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewDisco.imageset/IconPreviewDisco.png" width="56" alt=""> | **Disco** | nuit prune et or | boule à facettes qui tourne | lumières de piste |
 | <img src="Melo/Resources/Assets.xcassets/IconPreviewLofi.imageset/IconPreviewLofi.png" width="56" alt=""> | **Lo-fi** | soir de pluie, vert sauge | cassette et ses bobines | bande magnétique |
 
-Le choix se fait dans **Réglages > Thème**.
+Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres thèmes et les partager par fichier, lien ou QR code : voir [le guide des thèmes](docs/THEMES.md).
 
 ## Fonctionnalités
 
@@ -60,10 +60,11 @@ Le choix se fait dans **Réglages > Thème**.
 - Lecture en arrière-plan, avec commandes sur l'écran verrouillé, dans le centre de contrôle et au casque
 - Lecture aléatoire, répétition de la file ou du titre, AirPlay
 - File d'attente : « Lire ensuite », ajout à la fin, réorganisation par glisser-déposer, retrait et saut direct à un titre
-- Radio à partir de n'importe quel titre
+- Radio à partir d'un titre
 - Paroles synchronisées (LRCLIB) : touche une ligne pour aller à ce passage ; texte simple si la version synchronisée n'existe pas
-- Minuterie de veille : 5, 15, 30, 45 min, 1 h ou fin du titre
-- Fondu entre les titres, réglable de 0 à 12 s
+- Minuterie de veille : durées proposées, durée libre ou fin du titre
+- Vitesse de lecture de ×0,5 à ×2
+- Fondu entre les titres, réglable de 0 à 12 s, avec ou sans superposition
 - Normalisation du volume, y compris hors ligne
 - Préchargement du titre suivant, et passage automatique au suivant quand un titre est indisponible
 - Gestes : balayer la pochette pour changer de titre, vers le bas pour fermer le lecteur
@@ -77,6 +78,15 @@ Le choix se fait dans **Réglages > Thème**.
 - Recherche dans une playlist, tri par titre, artiste, durée ou ajout récent
 - Retrait des doublons
 - Export en texte, en CSV ou en liens YouTube
+- Lecture de tes propres fichiers audio (MP3, M4A, FLAC)
+
+### Mon serveur
+
+- Connexion à ton serveur **Navidrome** (ou compatible Subsonic) ou **Jellyfin**, dans **Bibliothèque > Mon serveur**
+- Playlists, albums récents et recherche dans ta collection
+- Titres à liker et à mélanger avec ceux de YouTube Music dans tes playlists
+- Jeton de connexion gardé dans le trousseau de l'iPhone, jamais ton mot de passe
+- Hors de ton réseau local, le serveur doit être en `https`. Ses titres ne se téléchargent pas hors ligne
 
 ### Hors ligne
 
@@ -114,10 +124,11 @@ Le choix se fait dans **Réglages > Thème**.
 - Widget « Écoutés récemment » : un toucher relance le titre
 - Live Activity et Dynamic Island avec pochette, progression et commandes
 - Liquid Glass natif à partir d'iOS 26.1
+- Interface en français et en anglais, selon la langue de l'iPhone
 
 ### Personnalisation
 
-En plus des 8 thèmes :
+En plus des 8 thèmes et des tiens :
 
 - 9 icônes d'app, qui peuvent suivre le thème
 - Mode clair, sombre ou automatique
