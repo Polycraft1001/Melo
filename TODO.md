@@ -5,7 +5,7 @@
 **Priorité** : 🔴 haute · 🟠 moyenne · 🟢 plus tard
 **Effort** : S (petit) · M (moyen) · L (gros chantier)
 
-⚠️ Les points cochés sont écrits, mais **pas encore compilés ni testés sur iPhone**.
+⚠️ Les points 15, 16, 39 et 40 sont écrits, mais **pas encore compilés ni testés sur iPhone**.
 
 ## Corrections et finitions
 
@@ -26,9 +26,9 @@
 - [x] 12. 🟠 S : liker un titre depuis l'écran verrouillé (`likeCommand`)
 - [x] 13. 🟠 S : durée libre pour la minuterie de veille
 - [x] 14. 🟠 S : baisser le son progressivement à la fin de la minuterie
-- [ ] 15. 🟢 S : vitesse de lecture réglable
-- [ ] 16. 🟢 L : vrai fondu enchaîné, avec chevauchement des deux titres
-- [ ] 17. 🟢 L : égaliseur pour les titres téléchargés seulement (impossible en HLS direct, voir la doc technique)
+- [x] 15. 🟢 S : vitesse de lecture réglable (×0,5 à ×2 ; la progression de la Live Activity avance encore à vitesse normale)
+- [x] 16. 🟢 L : vrai fondu enchaîné, avec chevauchement des deux titres (option « Superposer les deux titres », désactivée par défaut)
+- [ ] 17. 🟢 L : égaliseur pour les titres téléchargés seulement (impossible en HLS direct, voir la doc technique). Attention : les téléchargements sont aussi du HLS (`.movpkg`) ; seuls les fichiers importés s'y prêtent sans changer le format de téléchargement
 
 ## Hors ligne
 
@@ -62,8 +62,8 @@
 
 ## Thèmes et interface
 
-- [ ] 39. 🟠 L : éditeur de thèmes (couleurs, scène, barre de lecture)
-- [ ] 40. 🟠 M : partager un thème par fichier ou QR code
+- [x] 39. 🟠 L : éditeur de thèmes (couleurs, formes, police, fond, scène, barre de lecture), voir [docs/THEMES.md](docs/THEMES.md)
+- [x] 40. 🟠 M : partager un thème par fichier ou QR code
 - [x] 41. 🟢 M : thème automatique selon l'heure ou la playlist (fait selon l'heure)
 - [x] 42. 🟢 S : taille du texte réglable dans les paroles
 - [x] 43. 🟢 M : image des paroles à partager, limitée à un court extrait
@@ -76,13 +76,13 @@
 
 ## Qualité et projet
 
-- [ ] 47. 🔴 M : compilation et tests automatiques à chaque push (GitHub Actions) : workflow prêt dans `docs/github-actions-tests.yml`, à copier dans `.github/workflows/tests.yml`
+- [x] 47. 🔴 M : compilation et tests automatiques à chaque push (GitHub Actions, `.github/workflows/swift.yml`)
 - [ ] 48. 🔴 S : captures d'écran et GIF des thèmes dans le README et dans `source.json`
 - [ ] 49. 🟠 M : traduire l'interface en anglais (langue déclarée dans `Info.plist`, mais aucune traduction)
 - [ ] 50. 🟢 L : source Jellyfin ou Navidrome, via `MusicSourceService`
 
 ## Ordre conseillé
 
-1. **Avant tout** : activer 47, puis corriger ce que la compilation signale
-2. **Prochaine version** : 48
-3. **Version suivante** : 39 et 40
+1. **Avant tout** : corriger ce que la compilation de 15, 16, 39 et 40 signale, puis les essayer sur iPhone
+2. **Prochaine version** : 7 et 48
+3. **Version suivante** : 49, puis 50
