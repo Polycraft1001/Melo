@@ -1,4 +1,4 @@
-# Radios, blind test, rétrospective, galerie, ListenBrainz, égaliseur
+# Radios, blind test, rétrospective, galerie, ListenBrainz, égaliseur, visualiseur
 
 [← Documentation technique](DEVELOPPEMENT.md)
 
@@ -38,9 +38,30 @@ Les textes de ces écrans sont dans `Melo/Resources/Extras.xcstrings` et s'écri
 - Le jeton est dans le trousseau. Les écoutes non envoyées (1 000 au plus) partent à l'écoute suivante.
 - Last.fm n'est pas pris en charge : il demande une clé et un secret d'application, qui seraient lisibles dans un dépôt public.
 
-## Égaliseur
+## Égaliseur et booster
 
-`Services/Player/Equalizer.swift` : 5 filtres et un `MTAudioProcessingTap`, pour les fichiers importés seulement (`track.isLocal`). iOS n'appelle pas ce traitement pour le HLS, donc ni pour le streaming ni pour les téléchargements. Le volume général baisse d'autant que la plus forte bande monte, pour éviter la saturation.
+`Services/Player/Equalizer.swift` : 5 filtres, un booster et un `MTAudioProcessingTap`. Avec l'égaliseur, le volume général baisse d'autant que la plus forte bande monte, pour éviter la saturation.
+
+**Booster** : renfort sous 90 Hz (« Kick », 9 dB au plus), puis gain (« Puissance », 12 dB au plus), puis saturation douce qui garde le signal sous le maximum. Il suspend la normalisation du volume, qui annulerait son effet. Le bouton éclair du grand lecteur l'active ou le coupe ; ses niveaux se règlent dans le menu « … » du lecteur ou dans les réglages.
+
+**Streaming** (`Services/Player/EffectAudio.swift`) : iOS n'appelle pas ce traitement pour le HLS. Quand un effet est actif, les segments audio de YouTube (étiquette ID3, puis AAC en ADTS) sont téléchargés, débarrassés de leur étiquette et mis bout à bout dans un fichier `.aac`, lu comme un fichier ordinaire.
+
+- Le lecteur attend ce fichier 4 s au plus (`PlayerService.effectWait`). Ensuite, le flux normal démarre et le fichier le remplace en cours de lecture. Le titre suivant est préparé 20 s avant la fin.
+- Un titre téléchargé démarre sur sa copie, puis passe au fichier, qui demande une connexion.
+- Fichiers dans le dossier Caches, 300 Mo au plus. Titres de plus de 2 h, listes chiffrées ou autres formats : lecture normale, sans effet.
+- Radios en direct : jamais d'effet.
+
+## Visualiseur
+
+| Fichier | Rôle |
+|---|---|
+| `Services/Player/SoundLevels.swift` | mesure de 16 bandes sur le fil audio (`BandMeter`), passage à l'interface (`SoundLevels`), mouvement (`LevelSmoother`) |
+| `Views/Player/SoundVisualizer.swift` | barres, et pochette qui bat avec les kicks (`KickPulse`) |
+
+- Désactivé par défaut (`EqualizerSetup.showsVisualizer`). Il ne change pas le son mais utilise le même traitement audio : il a donc besoin du fichier `.aac` et a les mêmes limites que l'égaliseur. Sans mesure, les barres restent plates.
+- Le dessin suit la barre de lecture du thème (`ThemeScrubberKind`), y compris pour les thèmes personnalisés. Une nouvelle barre de lecture demande un `case` dans `VisualizerArt.draw`.
+- Rien ne doit allouer de mémoire ni attendre un verrou dans `BandMeter` et `SoundLevels.publish` : le son craquerait.
+- Masqué en direct et quand « Réduire les animations » est activé.
 
 ## Pas encore vérifié
 

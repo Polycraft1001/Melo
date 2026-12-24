@@ -59,6 +59,10 @@ final class PlayerService {
 
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var prefetchTask: Task<Void, Never>?
+    /// Replaces the stream being played by a file that accepts the equalizer and the booster.
+    @ObservationIgnored private var effectTask: Task<Void, Never>?
+    /// The audio in `player` goes through the equalizer and the booster (never the case with HLS).
+    @ObservationIgnored private var currentItemTakesEffects = false
     /// Gives stall protection back to AVPlayer a few seconds after a start.
     @ObservationIgnored private var stallProtectionTask: Task<Void, Never>?
     /// Gives up on a station that accepts the connection but never sends any sound.
@@ -78,7 +82,7 @@ final class PlayerService {
     /// Track id for which the stream URL was already refreshed once after an error.
     @ObservationIgnored private var refreshedTrackID: String?
     @ObservationIgnored private var resumeAfterInterruption = false
-    /// Next track's HLS asset, opened ~20 s before the end of the current one.
+    /// Next track's asset, opened ~20 s before the end of the current one.
     @ObservationIgnored private var preparedNext: (trackID: String, url: URL, asset: AVURLAsset)?
     @ObservationIgnored private var preloadTask: Task<Void, Never>?
     @ObservationIgnored private var radioTask: Task<Void, Never>?
@@ -95,6 +99,8 @@ final class PlayerService {
     static let positionSaveInterval: TimeInterval = 5
     /// A station that is still silent after this many seconds is considered down.
     static let liveTimeout: TimeInterval = 15
+    /// Longest wait for the file with effects. After that, the stream starts without them.
+    static let effectWait: Duration = .seconds(4)
 
     private var isCurrentItemLoaded: Bool {
         loadedItemID != nil && loadedItemID == queue.currentItem?.id && player.currentItem != nil
@@ -141,6 +147,7 @@ final class PlayerService {
         configurePlayer()
         configureCommands()
         settings.onSpeedChange = { [weak self] in self?.applySpeed() }
+        EqualizerSettings.shared.onEffectChange = { [weak self] in self?.effectsChanged() }
     }
 
     // MARK: - Session
@@ -347,6 +354,7 @@ final class PlayerService {
         preparedNext = nil
         setSleepTimer(nil)
         loadTask?.cancel()
+        effectTask?.cancel()
         prefetchTask?.cancel()
         stallProtectionTask?.cancel()
         liveTimeoutTask?.cancel()
@@ -372,6 +380,7 @@ final class PlayerService {
                              keepsOutgoing: Bool = false) {
         if !keepsOutgoing { stopOutgoing() }
         loadTask?.cancel()
+        effectTask?.cancel()
         prefetchTask?.cancel()
         stallProtectionTask?.cancel()
         liveTimeoutTask?.cancel()
@@ -394,20 +403,32 @@ final class PlayerService {
         saveQueue()
         savePosition()
 
+        // After an error, the file with effects may be the cause: play the normal stream.
+        if forceRefresh { EffectAudio.shared.remove(track.id) }
+        let wantsEffects = !forceRefresh && canAddEffects(to: track)
+        if wantsEffects { Task { await EffectAudio.shared.keepOnly(track.id) } }
+
         // Downloaded copy first: no network, no expiry.
         if let offline, let local = offline.localURL(for: track.id) {
-            start(StreamInfo(trackID: track.id, url: local, expiresAt: .distantFuture,
+            let withEffects = wantsEffects ? EffectAudio.shared.cachedFile(for: track.id) : nil
+            start(StreamInfo(trackID: track.id, url: withEffects ?? local, expiresAt: .distantFuture,
                              loudnessDB: offline.loudnessDB(for: track.id)),
                   autoplay: autoplay, at: position)
+            if wantsEffects { addEffectsWhenReady() }
             return
         }
 
         loadTask = Task { [weak self, source] in
             do {
                 let stream = try await source.stream(for: track.id, forceRefresh: forceRefresh)
+                var playable = stream
+                if wantsEffects, let file = try await EffectAudio.shared.file(for: stream, within: Self.effectWait) {
+                    playable = file
+                }
                 guard !Task.isCancelled, let self, self.queue.currentItem?.id == item.id else { return }
                 // `currentTime` and not `position`: the user may have seeked during the load.
-                self.start(stream, autoplay: autoplay, at: self.currentTime)
+                self.start(playable, autoplay: autoplay, at: self.currentTime)
+                if wantsEffects { self.addEffectsWhenReady() }
             } catch is CancellationError {
                 return
             } catch {
@@ -424,20 +445,20 @@ final class PlayerService {
         if let prepared = preparedNext, prepared.trackID == currentTrack?.id, prepared.url == stream.url {
             asset = prepared.asset
         } else {
-            // Precise duration is not needed to start: avoids extra work before the first bytes play.
-            asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+            asset = Self.makeAsset(stream.url)
         }
         preparedNext = nil
         preloadTask?.cancel()
         preloadTask = nil
         let item = AVPlayerItem(asset: asset)
+        // Only plain files go through an audio tap: HLS does not support it.
+        currentItemTakesEffects = !isLive && !EffectAudio.isHLS(stream)
         trackGain = PlaybackSettings.normalizationGain(loudnessDB: stream.loudnessDB)
         applyVolume(at: position)
-        // Small buffer: we stream, we never keep the file. AVPlayer chooses for a live stream.
+        // Small buffer while streaming. AVPlayer chooses for a live stream.
         item.preferredForwardBufferDuration = isLive ? 0 : 30
         observe(item)
-        // Only plain files go through an audio tap: HLS does not support it.
-        if currentTrack?.isLocal == true {
+        if currentItemTakesEffects {
             Task { [weak item] in
                 guard let mix = await Equalizer.audioMix(for: asset) else { return }
                 item?.audioMix = mix
@@ -468,6 +489,13 @@ final class PlayerService {
         }
         if isLive, autoplay { watchLiveStart() }
         prefetchUpcoming()
+    }
+
+    private static func makeAsset(_ url: URL) -> AVURLAsset {
+        // Precise duration is not needed to start: avoids extra work before the first bytes play.
+        // A raw AAC file has no index: without it, its duration and its seeks would be wrong.
+        let isRawAAC = url.isFileURL && url.pathExtension == "aac"
+        return AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: isRawAAC])
     }
 
     private func watchLiveStart() {
@@ -507,7 +535,9 @@ final class PlayerService {
     /// Volume = normalisation gain × fade factor × end of the sleep timer. Updated by the 0.5 s
     /// time observer, which is smooth enough for fades of several seconds.
     private func applyVolume(at time: TimeInterval) {
-        let gain = settings.normalizeVolume ? trackGain : 1
+        // The booster replaces the normalisation, which would cancel its effect.
+        let isBoosted = currentItemTakesEffects && EqualizerSettings.shared.setup.booster.isActive
+        let gain = settings.normalizeVolume && !isBoosted ? trackGain : 1
         let fade = isLive ? 1 : PlaybackSettings.fadeFactor(time: time, duration: duration, fade: settings.fadeDuration)
         let volume = gain * fade * (sleepTimer?.fadeFactor() ?? 1)
         if abs(player.volume - volume) > 0.005 { player.volume = volume }
@@ -520,6 +550,43 @@ final class PlayerService {
         player.defaultRate = speed
         if player.rate != 0 { player.rate = speed }
         publishNowPlaying()
+    }
+
+    // MARK: - Equalizer and booster
+
+    /// Imported files always accept the effects: nothing to prepare.
+    private func canAddEffects(to track: Track) -> Bool {
+        EqualizerSettings.shared.setup.hasEffect && !track.isLive && !track.isLocal
+    }
+
+    /// The equalizer or the booster was switched on or off.
+    private func effectsChanged() {
+        applyVolume(at: currentTime)
+        // The next track may have been prepared as HLS.
+        preloadTask?.cancel()
+        preloadTask = nil
+        preparedNext = nil
+        addEffectsWhenReady()
+    }
+
+    /// Prepares a file that accepts the effects while the stream plays, then goes on with it
+    /// from the same position. Without a connection, the track simply stays without effects.
+    private func addEffectsWhenReady() {
+        effectTask?.cancel()
+        guard isCurrentItemLoaded, !currentItemTakesEffects, let item = queue.currentItem, canAddEffects(to: item.track),
+              // A downloaded track needs the network here: respect "Wi-Fi only".
+              offline?.localURL(for: item.track.id) == nil || offline?.canDownload == true else { return }
+        effectTask = Task { [weak self, source] in
+            guard let stream = try? await source.stream(for: item.track.id, forceRefresh: false),
+                  let file = try? await EffectAudio.shared.file(for: stream),
+                  !Task.isCancelled, let self, self.loadedItemID == item.id, self.isCurrentItemLoaded,
+                  self.canAddEffects(to: item.track) else { return }
+            let position = self.player.currentTime().seconds
+            // Too close to the end, the change would be heard for nothing.
+            if let duration = self.duration, duration - position < 5 { return }
+            self.start(file, autoplay: self.status == .playing || (self.status == .loading && self.wantsPlayback),
+                       at: position.isFinite ? position : self.currentTime)
+        }
     }
 
     // MARK: - Overlap of two tracks
@@ -564,18 +631,21 @@ final class PlayerService {
         outgoing = nil
     }
 
-    /// Opens the next track's HLS playlist ahead of time so the change of track has no gap.
-    /// Only the asset is prepared (no audio is downloaded twice); it is used by `start` if the
-    /// next track and its URL are still the same.
+    /// Opens the next track's audio ahead of time so the change of track has no gap.
+    /// Without effects, only the HLS playlist is opened (no audio is downloaded twice). It is used
+    /// by `start` if the next track and its URL are still the same.
     private func preloadNext() {
         guard preloadTask == nil, preparedNext == nil,
               let next = queue.nextTrack, next.id != currentTrack?.id else { return }
+        let wantsEffects = canAddEffects(to: next)
         preloadTask = Task { [weak self, source] in
             guard let stream = try? await source.stream(for: next.id, forceRefresh: false), !Task.isCancelled else { return }
-            let asset = AVURLAsset(url: stream.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: false])
+            var url = stream.url
+            if wantsEffects, let file = try? await EffectAudio.shared.file(for: stream) { url = file.url }
+            let asset = Self.makeAsset(url)
             _ = try? await asset.load(.isPlayable)
             guard !Task.isCancelled, let self else { return }
-            self.preparedNext = (next.id, stream.url, asset)
+            self.preparedNext = (next.id, url, asset)
         }
     }
 

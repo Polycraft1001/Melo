@@ -101,6 +101,7 @@ final class AppearanceSettings {
 
     /// Switches to an original theme, with the mode, accent and shapes it was designed for.
     func apply(_ skin: AppSkin) {
+        if customTheme != nil || self.skin != skin { ThemeReveal.play() }
         customTheme = nil
         self.skin = skin
         resetOverrides(mode: skin.preferredMode)
@@ -110,6 +111,7 @@ final class AppearanceSettings {
 
     /// Switches to a custom theme, added to the list if it is new.
     func apply(_ custom: CustomTheme) {
+        if customTheme != custom { ThemeReveal.play() }
         save(custom)
         skin = custom.base
         customTheme = custom

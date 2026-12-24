@@ -76,7 +76,7 @@ struct LocalPlaylistView: View {
             }
         }
         .searchable(text: $filter, prompt: Text("Chercher dans la playlist"))
-        .meloListStyle()
+        .meloCollectionStyle(artworkURL: playlist.artworkURLs.first)
         .environment(\.editMode, $editMode)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

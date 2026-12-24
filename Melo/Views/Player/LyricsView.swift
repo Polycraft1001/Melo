@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Lyrics of the current track (LRCLIB). Synced lyrics follow playback; tap a line to seek.
+/// Lyrics of the current track (LRCLIB), full screen. Synced lyrics follow playback; tap a line to seek.
 struct LyricsView: View {
     @Environment(PlayerViewModel.self) private var player
     @Environment(\.dismiss) private var dismiss
@@ -41,7 +41,7 @@ struct LyricsView: View {
                     if let track = player.track { LyricsShareSheet(track: track, lines: shareableLines) }
                 }
         }
-        // Reloads when the track changes while the sheet is open.
+        // Reloads when the track changes while the lyrics are open.
         .task(id: player.track?.id) { await load() }
     }
 
@@ -124,43 +124,6 @@ struct LyricsView: View {
             loadedFor = track.id
         } catch {
             if !Task.isCancelled { state = .failed }
-        }
-    }
-}
-
-private struct SyncedLyricsList: View {
-    let lines: [Lyrics.Line]
-    let textScale: Double
-    @Environment(PlayerViewModel.self) private var player
-    @ScaledMetric(relativeTo: .title2) private var lineSize: CGFloat = 22
-
-    var body: some View {
-        // Small lead: the line lights up as it starts, not after.
-        let current = Lyrics(synced: lines).currentIndex(at: player.displayedTime + 0.3)
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
-                    ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                        Button { player.seek(to: line.time) } label: {
-                            Text(line.text.isEmpty ? "♪" : line.text)
-                                .font(.system(size: lineSize * textScale, weight: .bold))
-                                .foregroundStyle(index == current ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(Palette.textSecondary.opacity(0.6)))
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .buttonStyle(.plain)
-                        .id(index)
-                    }
-                    Text("Paroles synchronisées · LRCLIB")
-                        .font(.melo(.caption2)).foregroundStyle(Palette.textSecondary)
-                }
-                .padding(24)
-            }
-            .onChange(of: current) { _, index in
-                guard let index else { return }
-                withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(index, anchor: .center) }
-            }
-            .onAppear { if let current { proxy.scrollTo(current, anchor: .center) } }
         }
     }
 }
