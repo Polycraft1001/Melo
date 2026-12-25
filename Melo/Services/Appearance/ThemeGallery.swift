@@ -22,7 +22,7 @@ struct ThemeGallery: Sendable {
 
     private struct Index: Decodable { var themes: [Entry] }
 
-    static let base = URL(string: "https://raw.githubusercontent.com/Polycraft1001/Melo/main/themes")!
+    static let base = URL(string: "https://raw.githubusercontent.com/toussaintrgn/Melo/main/themes")!
     var http = ServerHTTP()
 
     static func entries(from data: Data) throws -> [Entry] {

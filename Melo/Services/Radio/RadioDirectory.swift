@@ -59,7 +59,7 @@ struct RadioDirectory: Sendable {
             guard let base = URL(string: "https://\(host)") else { continue }
             var request = URLRequest(url: ServerHTTP.url(base, path: path, items: items))
             request.timeoutInterval = 10
-            request.setValue("Melo (github.com/Polycraft1001/Melo)", forHTTPHeaderField: "User-Agent")
+            request.setValue("Melo (github.com/toussaintrgn/Melo)", forHTTPHeaderField: "User-Agent")
             do {
                 return try await http.send(request)
             } catch is CancellationError {
