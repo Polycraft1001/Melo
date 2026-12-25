@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "Avancé" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Advanced" } } } },
+    "Choisis ton thème" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose your theme" } } } },
+    "Commencer" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Get started" } } } },
+    "Continuer" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } } } },
+    "Écouter une radio" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Listen to a radio" } } } },
+    "Étape %lld sur %lld" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Step %1$lld of %2$lld" } } } },
+    "Il change les couleurs, les formes et le lecteur. Tu pourras en changer à tout moment dans les réglages." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "It changes the colors, the shapes and the player. You can switch at any time in the settings." } } } },
+    "Importe une playlist" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a playlist" } } } },
+    "Colle un lien Spotify, Deezer, Apple Music, SoundCloud ou YouTube. Tu peux aussi le faire plus tard depuis la bibliothèque." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste a Spotify, Deezer, Apple Music, SoundCloud or YouTube link. You can also do it later from the library." } } } },
+    "Importer une playlist" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a playlist" } } } },
+    "Interface, widgets et options rares" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Interface, widgets and rarely used options" } } } },
+    "Lance ton premier titre" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Play your first song" } } } },
+    "Cherche un titre ou un artiste, ou choisis une radio en direct. Ton accueil se remplira avec tes écoutes." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Search for a song or an artist, or pick a live radio. Your Home page fills up as you listen." } } } },
+    "Ouvrir ma bibliothèque" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Open my library" } } } },
+    "Passer" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip" } } } },
+    "Playlist ajoutée à ta bibliothèque" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Playlist added to your library" } } } },
+    "Rechercher un titre" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Search for a song" } } } },
+    "Retour" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Back" } } } }
+  },
+  "version" : "1.0"
+}
