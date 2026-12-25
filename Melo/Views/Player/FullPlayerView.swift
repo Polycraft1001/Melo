@@ -119,6 +119,7 @@ struct FullPlayerView: View {
                     }
                 }
                 SleepTimerMenu(service: player.service) { isChoosingSleepTimer = true }
+                if player.track?.isDownloadable == true { clipToggle }
                 if !isLive { soundMenuItems }
                 if let track = player.track, !track.isLocal, !track.isLive {
                     Button { player.startRadio(from: track) } label: {
@@ -137,6 +138,14 @@ struct FullPlayerView: View {
         }
         .foregroundStyle(.primary)
         .padding(.horizontal, 12)
+    }
+
+    /// Same setting as in Réglages > Lecture.
+    private var clipToggle: some View {
+        @Bindable var playback = environment.playback
+        return Toggle(isOn: $playback.showsVideoClips) {
+            Label(clipText("Clip vidéo"), systemImage: "play.rectangle")
+        }
     }
 
     @ViewBuilder private var soundMenuItems: some View {
@@ -172,10 +181,12 @@ struct FullPlayerView: View {
 
     private func artwork(size: CGFloat) -> some View {
         let swap: AnyTransition = reduceMotion ? .opacity : .trackSwap(Theme.skin.stage, forward: isGoingForward)
-        return ZStack {
-            KickPulse(isRunning: showsVisualizer && player.isPlaying) { PlayerStage(size: size) }
-                .id(player.track?.id)
-                .transition(swap)
+        return ClipStage(size: size) {
+            ZStack {
+                KickPulse(isRunning: showsVisualizer && player.isPlaying) { PlayerStage(size: size) }
+                    .id(player.track?.id)
+                    .transition(swap)
+            }
         }
         .frame(width: size, height: size)
         .animation(reduceMotion ? .default : .spring(response: 0.55, dampingFraction: 0.85), value: player.track?.id)
