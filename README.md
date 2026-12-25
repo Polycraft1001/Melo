@@ -1,201 +1,201 @@
 <div align="center">
 
-<img src="icon.png" width="128" alt="Icône de Melo : un melon coupé avec un symbole lecture">
+<img src="icon.png" width="128" alt="Melo icon: a sliced melon with a play symbol">
 
 # Melo
 
-**Le lecteur de musique iPhone qui change complètement de tête selon ton humeur.**
+**The iPhone music player that completely changes its look to match your mood.**
 
-Recherche et lecture directe depuis YouTube et YouTube Music, 18 thèmes complets, radios en direct, mode hors ligne, widgets et import de playlists.
+Search and play straight from YouTube and YouTube Music, with 18 full themes, live radio, offline mode, widgets and playlist import.
 
 [![Version](https://img.shields.io/github/v/release/toussaintrgn/Melo?label=version&color=3E8F63)](https://github.com/toussaintrgn/Melo/releases/latest)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-Swift%205-F05138?logo=swift&logoColor=white)
-[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Installer](#installer) · [Thèmes](#thèmes) · [Fonctionnalités](#fonctionnalités) · [Développer](#développer) · [Documentation technique](docs/DEVELOPPEMENT.md)
+[Install](#install) · [Themes](#themes) · [Features](#features) · [Development](#development) · [Technical documentation (French)](docs/DEVELOPPEMENT.md)
 
 </div>
 
 > [!IMPORTANT]
-> Projet personnel, non affilié à YouTube, YouTube Music ni Google. Les contenus appartiennent à leurs ayants droit respectifs. Melo n'utilise pas d'API officielle et n'est pas distribué sur l'App Store.
+> Personal project, not affiliated with YouTube, YouTube Music or Google. All content belongs to its respective owners. Melo does not use an official API and is not distributed on the App Store.
 
-## Thèmes
+## Themes
 
-Chaque thème change les couleurs, les formes, la police, le fond, le grand lecteur, la barre de lecture et les couleurs des widgets. Les 8 thèmes d'origine ont aussi leur propre icône d'app.
+Each theme changes the colors, shapes, typeface, background, full player, seek bar and widget colors. The 8 original themes also have their own app icon.
 
-### Thèmes d'origine
+### Original themes
 
-| | Thème | Univers | Grand lecteur | Barre de lecture |
+| | Theme | Mood | Full player | Seek bar |
 |:-:|---|---|---|---|
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewVinyl.imageset/IconPreviewVinyl.png" width="56" alt=""> | **Vinyle** | bois chaud et ambre | disque qui tourne et son bras | sillon et curseur |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewPoster.imageset/IconPreviewPoster.png" width="56" alt=""> | **Affiche** | encre et papier | pochette inclinée, ombre pleine | barre encrée |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewArcade.imageset/IconPreviewArcade.png" width="56" alt=""> | **Arcade** | néons et pixels | écran à lignes de balayage | segments LED |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewAurora.imageset/IconPreviewAurora.png" width="56" alt=""> | **Aurore** | verre et lumière | pochette et halo coloré | onde |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewHardtekk.imageset/IconPreviewHardtekk.png" width="56" alt=""> | **Hardtekk** | marbre noir et blanc, lettres géantes, touches de rouge | pochette en noir et blanc devant le titre géant | onde en points d'imprimerie |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewWhitegirl.imageset/IconPreviewWhitegirl.png" width="56" alt=""> | **White Girl Music** | pop star des années 2000, rose vif et strass | CD irisé qui tourne, cadre en strass et nœud | tube de gloss |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewDisco.imageset/IconPreviewDisco.png" width="56" alt=""> | **Disco** | nuit prune et or | boule à facettes qui tourne | lumières de piste |
-| <img src="Melo/Resources/Assets.xcassets/IconPreviewLofi.imageset/IconPreviewLofi.png" width="56" alt=""> | **Lo-fi** | soir de pluie, vert sauge | cassette et ses bobines | bande magnétique |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewVinyl.imageset/IconPreviewVinyl.png" width="56" alt=""> | **Vinyl** | warm wood and amber | spinning record and its tonearm | groove and slider |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewPoster.imageset/IconPreviewPoster.png" width="56" alt=""> | **Poster** | ink and paper | tilted cover, hard shadow | ink bar |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewArcade.imageset/IconPreviewArcade.png" width="56" alt=""> | **Arcade** | neon and pixels | screen with scan lines | LED segments |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewAurora.imageset/IconPreviewAurora.png" width="56" alt=""> | **Aurora** | glass and light | cover with a colored halo | wave |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewHardtekk.imageset/IconPreviewHardtekk.png" width="56" alt=""> | **Hardtekk** | black and white marble, giant letters, touches of red | black and white cover in front of the giant title | wave made of print dots |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewWhitegirl.imageset/IconPreviewWhitegirl.png" width="56" alt=""> | **White Girl Music** | 2000s pop star, hot pink and rhinestones | spinning iridescent CD, rhinestone frame and bow | lip gloss tube |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewDisco.imageset/IconPreviewDisco.png" width="56" alt=""> | **Disco** | plum night and gold | spinning mirror ball | dance floor lights |
+| <img src="Melo/Resources/Assets.xcassets/IconPreviewLofi.imageset/IconPreviewLofi.png" width="56" alt=""> | **Lo-fi** | rainy evening, sage green | cassette and its reels | magnetic tape |
 
-### Thèmes signature
+### Signature themes
 
-Dix scènes illustrées, avec un titre géant qui suit les kicks quand le visualiseur est activé.
+Ten illustrated scenes, with a giant title that follows the kicks when the visualizer is on.
 
-| Thème | Univers | Grand lecteur |
+| Theme | Mood | Full player |
 |---|---|---|
-| **Acid** | jaune fluo et rose | smiley qui tourne et ondes liquides |
-| **Drift** | phonk et nuit violette | traînées de feux arrière |
-| **Entrepôt** | béton et jaune de chantier | lasers verts et bandes de sécurité |
-| **Vaporwave** | rose et cyan rétro | soleil découpé et grille qui défile |
-| **Métal** | noir, chrome et feu | titre chromé, pointes et braises |
-| **Glitch** | signal cassé jaune et cyan | titre et pochette dédoublés |
-| **Manga** | encre noire, blanc et rouge | lignes de vitesse et bulle |
-| **Jazz 60** | bleu nuit, crème et orange | pochette bleue et grandes barres de couleur |
-| **Cathédrale** | vitraux et or | rosace qui tourne, pochette en arc gothique |
-| **Estampe** | papier, bleu et rouge | soleil rouge et vagues japonaises |
+| **Acid** | neon yellow and pink | spinning smiley and liquid waves |
+| **Drift** | phonk and purple night | tail light trails |
+| **Warehouse** | concrete and construction yellow | green lasers and hazard tape |
+| **Vaporwave** | retro pink and cyan | sliced sun and scrolling grid |
+| **Metal** | black, chrome and fire | chrome title, spikes and embers |
+| **Glitch** | broken signal, yellow and cyan | split title and cover |
+| **Manga** | black ink, white and red | speed lines and speech bubble |
+| **Sixties jazz** | midnight blue, cream and orange | blue cover and large color bars |
+| **Cathedral** | stained glass and gold | spinning rose window, cover in a gothic arch |
+| **Woodblock** | paper, blue and red | red sun and Japanese waves |
 
-Un appui long sur la carte d'un thème signature en fait une copie modifiable.
+Long-press a signature theme's card to make an editable copy.
 
-Le choix se fait au premier lancement, puis dans **Réglages > Thème**. Tu peux aussi créer tes propres thèmes et les partager par fichier, lien ou QR code (voir [le guide des thèmes](docs/THEMES.md)), ou en installer depuis la [galerie](themes/README.md).
+You choose a theme on first launch, and can change it later in **Settings > Theme**. You can also create your own themes and share them as a file, link or QR code (see [the theme guide](docs/THEMES.md), in French), or install some from the [gallery](themes/README.md).
 
-## Fonctionnalités
+## Features
 
-### Accueil et découverte
+### Home and discovery
 
-- Premier lancement en 3 étapes : choisir un thème, importer une playlist, lancer un titre
-- Carte « Reprendre » avec le dernier titre écouté, et raccourcis vers tes titres likés, playlists et titres récents
-- « Pour toi », « Tes mixes » et « Artistes à découvrir », selon tes écoutes, tes likes et tes playlists
-- « Parce que tu écoutes… », tes artistes, tes incontournables et tes écoutes récentes
-- Mix aléatoire d'un artiste par un appui long
-- Actualisation en tirant la page vers le bas
+- First launch in 3 steps: choose a theme, import a playlist, play a song
+- "Resume" card with the last song played, and shortcuts to your liked songs, playlists and recent songs
+- "For you", "Your mixes" and "Artists to discover", based on your plays, likes and playlists
+- "Because you listen to…", your artists, your essentials and your recent plays
+- Shuffled artist mix with a long press
+- Pull down to refresh
 
-### Recherche
+### Search
 
-- Suggestions pendant la saisie et recherches récentes
-- Filtres : tout, titres, vidéos, artistes, albums, playlists
-- 12 genres et ambiances à parcourir
-- Pages artiste : titres populaires, albums, singles, vidéos, artistes similaires et présentation
-- Pages album et playlist, à lire, à ajouter à la file ou à enregistrer dans une de tes playlists
+- Suggestions as you type, and recent searches
+- Filters: all, songs, videos, artists, albums, playlists
+- 12 genres and moods to browse
+- Artist pages: popular songs, albums, singles, videos, similar artists and bio
+- Album and playlist pages you can play, add to the queue or save to one of your playlists
 
-### Radios en direct
+### Live radio
 
-- Des stations du monde entier avec [Radio Browser](https://www.radio-browser.info), par pays, par genre ou par nom
-- Stations favorites, et genres proposés selon le thème
-- Lecteur adapté au direct, avec minuterie de veille
+- Stations from around the world with [Radio Browser](https://www.radio-browser.info), by country, genre or name
+- Favorite stations, and genres suggested to match the theme
+- Player designed for live streams, with a sleep timer
 
-### Lecture
+### Playback
 
-- Lecture en arrière-plan, avec commandes sur l'écran verrouillé, dans le centre de contrôle et au casque
-- Lecture aléatoire, répétition de la file ou du titre, AirPlay
-- File d'attente : « Lire ensuite », ajout à la fin, réorganisation par glisser-déposer, retrait et saut direct à un titre
-- Radio à partir d'un titre
-- Paroles synchronisées (LRCLIB) en plein écran : touche une ligne pour aller à ce passage ; texte simple si la version synchronisée n'existe pas
-- Minuterie de veille : durées proposées, durée libre ou fin du titre
-- Vitesse de lecture de ×0,5 à ×2
-- Fondu entre les titres, réglable de 0 à 12 s, avec ou sans superposition
-- Normalisation du volume, y compris hors ligne
-- Préchargement du titre suivant, et passage automatique au suivant quand un titre est indisponible
-- Gestes : balayer la pochette pour changer de titre, vers le bas pour fermer le lecteur
-- Partage du lien YouTube Music d'un titre
+- Background playback, with controls on the lock screen, in Control Center and on headphones
+- Shuffle, repeat queue or song, AirPlay
+- Queue: "Play next", add to the end, drag and drop to reorder, remove, and jump straight to a song
+- Radio based on a song
+- Full-screen synced lyrics (LRCLIB): tap a line to jump to it; plain text when no synced version exists
+- Sleep timer: preset durations, custom duration or end of song
+- Playback speed from 0.5× to 2×
+- Fade between songs, adjustable from 0 to 12 s, with or without overlap
+- Volume normalization, including offline
+- Next song preloading, and automatic skip when a song is unavailable
+- Gestures: swipe the cover to change songs, swipe down to close the player
+- Share a song's YouTube Music link
 
-### Son et visualiseur
+### Sound and visualizer
 
-- Égaliseur 5 bandes, en streaming et pour tes fichiers importés
-- Booster : renfort du kick et de la puissance, avec un bouton dans le grand lecteur
-- Visualiseur dessiné selon le thème, et mode rave à l'horizontale
-- Sans effet sur les radios en direct et les titres de plus de 2 h. Un titre téléchargé a besoin d'une connexion pour recevoir ces effets, sauf si son fichier audio est déjà en cache
+- 5-band equalizer, for streaming and for your imported files
+- Booster: more kick and more power, with a button in the full player
+- Visualizer drawn to match the theme, and a landscape rave mode
+- No effect on live radio or on songs longer than 2 hours. A downloaded song needs a connection to use these effects, unless its audio file is already cached
 
-### Bibliothèque et playlists
+### Library and playlists
 
-- Titres likés, avec filtre
-- Historique classé par jour, à effacer titre par titre ou en entier
-- Playlists : création, renommage, suppression, réorganisation et ajout depuis n'importe quelle liste
-- Recherche dans une playlist, tri par titre, artiste, durée ou ajout récent
-- Retrait des doublons
-- Export en texte, en CSV ou en liens YouTube
-- Lecture de tes propres fichiers audio (MP3, M4A, FLAC)
-- Blind test à partir de tes playlists : un extrait, 4 réponses
+- Liked songs, with a filter
+- History grouped by day, which you can clear song by song or all at once
+- Playlists: create, rename, delete, reorder, and add songs from any list
+- Search within a playlist, sort by title, artist, duration or recently added
+- Duplicate removal
+- Export as text, CSV or YouTube links
+- Playback of your own audio files (MP3, M4A, FLAC)
+- Blind test based on your playlists: one clip, 4 answers
 
-### Mon serveur
+### My server
 
-- Connexion à ton serveur **Navidrome** (ou compatible Subsonic) ou **Jellyfin**, dans **Bibliothèque > Mon serveur**
-- Playlists, albums récents et recherche dans ta collection
-- Titres à liker et à mélanger avec ceux de YouTube Music dans tes playlists
-- Jeton de connexion gardé dans le trousseau de l'iPhone, jamais ton mot de passe
-- Hors de ton réseau local, le serveur doit être en `https`. Ses titres ne se téléchargent pas hors ligne
+- Connect to your **Navidrome** (or Subsonic-compatible) or **Jellyfin** server in **Library > My server**
+- Playlists, recent albums and search across your collection
+- Songs you can like and mix with YouTube Music songs in your playlists
+- Login token kept in the iPhone keychain, never your password
+- Outside your local network, the server must use `https`. Its songs cannot be downloaded for offline use
 
-### Hors ligne
+### Offline
 
-- Téléchargement d'une playlist entière ou des titres manquants, y compris en arrière-plan
-- Copie locale lue en priorité, avec une icône sur les titres téléchargés
-- Suppression des téléchargements d'une playlist en un geste
+- Download a whole playlist or just the missing songs, including in the background
+- Local copy played first, with an icon on downloaded songs
+- Delete a playlist's downloads in one go
 
-### Import de playlists
+### Playlist import
 
-| Source | Ce qui est accepté |
+| Source | What is supported |
 |---|---|
-| YouTube, YouTube Music | playlists publiques ou non répertoriées |
-| Spotify | playlists et albums publics |
-| Deezer | playlists publiques, liens courts compris |
-| Apple Music | playlists et albums partagés publiquement |
-| SoundCloud | playlists publiques |
-| Texte ou CSV | un titre par ligne (`Artiste - Titre`), ou un export CSV comme celui d'Exportify |
+| YouTube, YouTube Music | public or unlisted playlists |
+| Spotify | public playlists and albums |
+| Deezer | public playlists, including short links |
+| Apple Music | publicly shared playlists and albums |
+| SoundCloud | public playlists |
+| Text or CSV | one song per line (`Artist - Title`), or a CSV export such as Exportify's |
 
-- Aperçu avant l'enregistrement : décoche des titres ou remplace une correspondance à la main
-- Création d'une playlist ou ajout à une playlist existante, sans doublon
-- Synchronisation avec la playlist d'origine, qui n'ajoute que les nouveaux titres
-- Correspondances mémorisées pour réimporter plus vite
-- Notification à la fin si l'app est en arrière-plan
+- Preview before saving: uncheck songs or replace a match by hand
+- Create a playlist or add to an existing one, without duplicates
+- Sync with the original playlist, which only adds new songs
+- Remembered matches for faster re-imports
+- Notification when finished if the app is in the background
 
-### Récap d'écoute
+### Listening recap
 
-- Sur 7 jours, 30 jours, l'année ou depuis le début
-- Top 5 des titres et des artistes, temps d'écoute estimé, nombre d'écoutes, de titres et d'artistes
-- Répartition par heure, heure préférée et plus longue série de jours
-- Rétrospective de l'année en pages animées, à partager en image
-- Calculé sur l'iPhone à partir de l'historique
-- Envoi des écoutes à ListenBrainz, si tu connectes ton compte
+- Over 7 days, 30 days, the year or all time
+- Top 5 songs and artists, estimated listening time, number of plays, songs and artists
+- Plays by hour, favorite hour and longest streak of days
+- Year in review as animated pages, shareable as a picture
+- Calculated on the iPhone from your history
+- Plays sent to ListenBrainz, if you connect your account
 
-### Widgets et système
+### Widgets and system
 
-- Widget « En lecture » en petit, moyen et grand format, et sur l'écran verrouillé
-- Widget « Écoutés récemment » : un toucher relance le titre
-- Live Activity et Dynamic Island avec pochette, progression et commandes
-- Liquid Glass natif à partir d'iOS 26.1
-- Interface en français et en anglais, selon la langue de l'iPhone
+- "Now playing" widget in small, medium and large sizes, and on the lock screen
+- "Recently played" widget: tap a song to play it again
+- Live Activity and Dynamic Island with cover, progress and controls
+- Native Liquid Glass from iOS 26.1
+- Interface in French and English, depending on the iPhone's language
 
-### Personnalisation
+### Customization
 
-En plus des 18 thèmes et des tiens, dans **Réglages** :
+On top of the 18 themes and your own, in **Settings**:
 
-- 9 icônes d'app, qui peuvent suivre le thème
-- Mode clair, sombre ou automatique
-- Couleur d'accent : celle du thème, celle de la pochette en cours ou 10 couleurs fixes
+- 9 app icons, which can follow the theme
+- Light, dark or automatic mode
+- Accent color: from the theme, from the current cover, or one of 10 fixed colors
 
-Dans **Réglages > Avancé** :
+In **Settings > Advanced**:
 
-- Fond du lecteur : thème, pochette floutée, dégradé ou uni
-- Mini-lecteur flottant ou ancré (avant iOS 26.1), forme des pochettes et densité des listes
-- Fonds animés (pluie, reflets, halos, lasers, braises…) et retours haptiques désactivables
+- Player background: theme, blurred cover, gradient or plain
+- Floating or docked mini player (before iOS 26.1), cover shape and list density
+- Moving backgrounds (rain, reflections, halos, lasers, embers…) and haptic feedback, both of which can be turned off
 
-## Installer
+## Install
 
-Il te faut un iPhone sous iOS 17 ou plus récent et [SideStore](https://sidestore.io) ou AltStore.
+You need an iPhone running iOS 17 or later and [SideStore](https://sidestore.io) or AltStore.
 
-1. Dans SideStore, ouvre **Sources**, puis touche **+**.
-2. Colle cette adresse :
+1. In SideStore, open **Sources**, then tap **+**.
+2. Paste this address:
 
    ```text
    https://raw.githubusercontent.com/toussaintrgn/Melo/main/source.json
    ```
 
-3. Installe **Melo** depuis la source. L'app est signée avec ton propre Apple ID.
+3. Install **Melo** from the source. The app is signed with your own Apple ID.
 
-Tu peux aussi télécharger `Melo.ipa` depuis la [dernière version](https://github.com/toussaintrgn/Melo/releases/latest).
+You can also download `Melo.ipa` from the [latest release](https://github.com/toussaintrgn/Melo/releases/latest).
 
-## Développer
+## Development
 
-Il te faut un Mac avec Xcode et [XcodeGen](https://github.com/yonaskolb/XcodeGen). Le projet Xcode est généré depuis `project.yml` et n'est pas suivi par Git.
+You need a Mac with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The Xcode project is generated from `project.yml` and is not tracked by Git.
 
 ```sh
 git clone https://github.com/toussaintrgn/Melo.git
@@ -205,25 +205,25 @@ xcodegen generate
 open Melo.xcodeproj
 ```
 
-Pour lancer l'app sur ton iPhone, remplace `DEVELOPMENT_TEAM` dans `project.yml` par ton équipe.
+To run the app on your iPhone, replace `DEVELOPMENT_TEAM` in `project.yml` with your own team.
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| `Melo/` | l'app : modèles, services, vues |
-| `MeloWidgets/` | widgets et Live Activity |
-| `Shared/` | code commun à l'app et aux widgets |
+| `Melo/` | the app: models, services, views |
+| `MeloWidgets/` | widgets and Live Activity |
+| `Shared/` | code shared by the app and the widgets |
 | `MeloTests/` | tests (Swift Testing) |
-| `themes/` | galerie de thèmes lue par l'app |
-| `scripts/` | création de l'IPA et des icônes |
+| `themes/` | theme gallery read by the app |
+| `scripts/` | IPA and icon generation |
 
-L'architecture, les tests, la publication d'une version et les pièges connus sont décrits dans la [documentation technique](docs/DEVELOPPEMENT.md). Les radios, le blind test, la galerie, ListenBrainz, l'égaliseur et le visualiseur ont [leur propre page](docs/EXTRAS.md), les dessins des thèmes [aussi](docs/VISUELS.md).
+The architecture, tests, release process and known pitfalls are described in the [technical documentation](docs/DEVELOPPEMENT.md). Radio, the blind test, the gallery, ListenBrainz, the equalizer and the visualizer have [their own page](docs/EXTRAS.md), and so does [the theme artwork](docs/VISUELS.md). These pages are in French.
 
-## Contribuer
+## Contributing
 
-Les idées et les bugs sont les bienvenus dans les [issues](https://github.com/toussaintrgn/Melo/issues). Pour un bug, indique ton modèle d'iPhone, ta version d'iOS et celle de Melo. Pour proposer un thème, suis [ce guide](themes/README.md).
+Ideas and bug reports are welcome in the [issues](https://github.com/toussaintrgn/Melo/issues). For a bug, include your iPhone model, your iOS version and your Melo version. To submit a theme, follow [this guide](themes/README.md).
 
-Les commits sont petits, en français et préfixés : `feat:`, `fix:`, `perf:`, `docs:`.
+Commits are small, written in French and prefixed: `feat:`, `fix:`, `perf:`, `docs:`.
 
-## Licence
+## License
 
-Le code de Melo est distribué sous [licence MIT](LICENSE).
+Melo's code is released under the [MIT License](LICENSE).
