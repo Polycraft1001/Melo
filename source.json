@@ -3,16 +3,16 @@
   "identifier": "org.francestudent.melo.source",
   "subtitle": "Streaming musical personnel",
   "description": "Source SideStore / AltStore du projet personnel Melo.",
-  "website": "https://github.com/Polycraft1001/Melo",
+  "website": "https://github.com/toussaintrgn/Melo",
   "tintColor": "#C8102E",
   "apps": [
     {
       "name": "Melo",
       "bundleIdentifier": "org.francestudent.melo",
-      "developerName": "Polycraft1001",
+      "developerName": "toussaintrgn",
       "subtitle": "Recherche et lecture de musique",
       "localizedDescription": "App iOS (SwiftUI) de streaming musical : recherche, lecture, paroles synchronisées, radio, mode hors ligne, widget et Live Activity, import de playlists (YouTube, Spotify, Deezer, Apple Music, SoundCloud, texte/CSV). Projet personnel, non affilié à YouTube, YouTube Music ni Google.",
-      "iconURL": "https://raw.githubusercontent.com/Polycraft1001/Melo/main/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/toussaintrgn/Melo/main/icon.png",
       "tintColor": "#C8102E",
       "category": "entertainment",
       "screenshots": [],
@@ -20,128 +20,128 @@
         {
           "version": "0.7.2",
           "buildVersion": "13",
-          "date": "2026-12-24",
-          "localizedDescription": "10 nouveaux thèmes illustrés : Acid, Drift, Entrepôt, Vaporwave, Métal, Glitch, Manga, Jazz 60, Cathédrale et Estampe.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.7.2/Melo.ipa",
-          "size": 5060814,
-          "minOSVersion": "17.0"
+   "date": "2026-12-24",
+   "localizedDescription": "10 nouveaux thèmes illustrés : Acid, Drift, Entrepôt, Vaporwave, Métal, Glitch, Manga, Jazz 60, Cathédrale et Estampe.",
+   "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.7.2/Melo.ipa",
+   "size": 5060814,
+   "minOSVersion": "17.0"
         },
         {
-          "version": "0.7.1",
-          "buildVersion": "12",
-          "date": "2026-12-24",
+   "version": "0.7.1",
+   "buildVersion": "12",
+   "date": "2026-12-24",
           "localizedDescription": "Égaliseur en streaming, booster de son pour la hardtekk, visualiseur, mode rave, paroles plein écran et nouveaux visuels pour chaque thème.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.7.1/Melo.ipa",
+          "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.7.1/Melo.ipa",
           "size": 4966002,
           "minOSVersion": "17.0"
-        },
+ },
         {
           "version": "0.7.0",
           "buildVersion": "11",
           "date": "2026-12-24",
-          "localizedDescription": "Radios en direct, thèmes personnalisés et galerie, serveur Navidrome ou Jellyfin, blind test, rétrospective de l'année, égaliseur et interface en anglais.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.7.0/Melo.ipa",
-          "size": 4779015,
-          "minOSVersion": "17.0"
+   "localizedDescription": "Radios en direct, thèmes personnalisés et galerie, serveur Navidrome ou Jellyfin, blind test, rétrospective de l'année, égaliseur et interface en anglais.",
+   "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.7.0/Melo.ipa",
+   "size": 4779015,
+   "minOSVersion": "17.0"
         },
         {
-          "version": "0.6.0",
-          "buildVersion": "10",
-          "date": "2026-12-23",
+   "version": "0.6.0",
+   "buildVersion": "10",
+   "date": "2026-12-23",
           "localizedDescription": "Fichiers locaux, playlists intelligentes et dossiers, sauvegarde complète, artistes suivis, hors ligne amélioré, Siri et Raccourcis.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.6.0/Melo.ipa",
+          "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.6.0/Melo.ipa",
           "size": 4250899,
           "minOSVersion": "17.0"
-        },
+ },
         {
           "version": "0.5.1",
           "buildVersion": "9",
           "date": "2026-12-23",
-          "localizedDescription": "Thèmes Hardtekk (marbre noir et blanc, lettres géantes) et White Girl Music (pop star des années 2000) entièrement refaits.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.5.1/Melo.ipa",
+   "localizedDescription": "Thèmes Hardtekk (marbre noir et blanc, lettres géantes) et White Girl Music (pop star des années 2000) entièrement refaits.",
+          "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.5.1/Melo.ipa",
           "size": 3904406,
           "minOSVersion": "17.0"
-        },
+ },
         {
           "version": "0.5.0",
           "buildVersion": "8",
           "date": "2026-12-23",
-          "localizedDescription": "Nouvel accueil avec recommandations, mixes et artistes à découvrir. 4 nouveaux thèmes : Hardtekk, White Girl Music, Disco et Lo-fi.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.5.0/Melo.ipa",
+   "localizedDescription": "Nouvel accueil avec recommandations, mixes et artistes à découvrir. 4 nouveaux thèmes : Hardtekk, White Girl Music, Disco et Lo-fi.",
+          "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.5.0/Melo.ipa",
           "size": 2855064,
-          "minOSVersion": "17.0"
-        },
+   "minOSVersion": "17.0"
+ },
         {
           "version": "0.4.1",
           "buildVersion": "7",
           "date": "2026-12-22",
-          "localizedDescription": "Correction des widgets vides avec SideStore, une icône d'app par thème.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.4.1/Melo.ipa",
-          "size": 2348497,
+   "localizedDescription": "Correction des widgets vides avec SideStore, une icône d'app par thème.",
+   "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.4.1/Melo.ipa",
+   "size": 2348497,
           "minOSVersion": "17.0"
         },
         {
-          "version": "0.4.0",
-          "buildVersion": "6",
-          "date": "2026-12-22",
+   "version": "0.4.0",
+   "buildVersion": "6",
+   "date": "2026-12-22",
           "localizedDescription": "Widgets redessinés avec pochettes et commandes, widget « Écoutés récemment », widgets d'écran verrouillé, Live Activity avec pochette.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.4.0/Melo.ipa",
+   "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.4.0/Melo.ipa",
           "size": 1552614,
-          "minOSVersion": "17.0"
+   "minOSVersion": "17.0"
         },
-        {
+ {
           "version": "0.3.0",
           "buildVersion": "5",
-          "date": "2026-12-22",
-          "localizedDescription": "4 thèmes complets (Vinyle, Affiche, Arcade, Aurore), pages artiste, widgets aux couleurs du thème, nouvelle icône.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.3.0/Melo.ipa",
+   "date": "2026-12-22",
+   "localizedDescription": "4 thèmes complets (Vinyle, Affiche, Arcade, Aurore), pages artiste, widgets aux couleurs du thème, nouvelle icône.",
+          "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.3.0/Melo.ipa",
           "size": 1480440,
           "minOSVersion": "17.0"
-        },
+ },
         {
           "version": "0.2.0",
           "buildVersion": "4",
           "date": "2026-12-22",
-          "localizedDescription": "Paroles synchronisées, radio, récap d'écoute, minuterie de veille, fondu et normalisation du volume, mode hors ligne, widget et Live Activity, synchronisation et cache des imports, style terminal partout.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.2.0/Melo.ipa",
-          "size": 1322662,
-          "minOSVersion": "17.0"
+   "localizedDescription": "Paroles synchronisées, radio, récap d'écoute, minuterie de veille, fondu et normalisation du volume, mode hors ligne, widget et Live Activity, synchronisation et cache des imports, style terminal partout.",
+   "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.2.0/Melo.ipa",
+   "size": 1322662,
+   "minOSVersion": "17.0"
         },
         {
-          "version": "0.1.2",
-          "buildVersion": "3",
-          "date": "2026-12-22",
+   "version": "0.1.2",
+   "buildVersion": "3",
+   "date": "2026-12-22",
           "localizedDescription": "Import dans une playlist existante (sans doublons). Playlists : recherche, tri, retrait des doublons, export texte / CSV / liens YouTube.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.1.2/Melo.ipa",
-          "size": 1122743,
-          "minOSVersion": "17.0"
+   "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.1.2/Melo.ipa",
+   "size": 1122743,
+   "minOSVersion": "17.0"
         },
         {
-          "version": "0.1.1",
-          "buildVersion": "2",
-          "date": "2026-12-22",
+   "version": "0.1.1",
+   "buildVersion": "2",
+   "date": "2026-12-22",
           "localizedDescription": "Icône de l'app ; dans l'aperçu d'import, choix manuel du titre YouTube Music pour les correspondances incertaines.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.1.1/Melo.ipa",
+   "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.1.1/Melo.ipa",
           "size": 1095435,
-          "minOSVersion": "17.0"
+   "minOSVersion": "17.0"
         },
-        {
+ {
           "version": "0.1.0",
           "buildVersion": "1",
-          "date": "2026-12-22",
-          "localizedDescription": "Première version : import Apple Music, SoundCloud, CSV et correspondance ISRC.",
-          "downloadURL": "https://github.com/Polycraft1001/Melo/releases/download/v0.1.0/Melo.ipa",
-          "size": 1011491,
+   "date": "2026-12-22",
+   "localizedDescription": "Première version : import Apple Music, SoundCloud, CSV et correspondance ISRC.",
+          "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.1.0/Melo.ipa",
+   "size": 1011491,
           "minOSVersion": "17.0"
         }
       ],
       "appPermissions": {
-        "entitlements": [
-          "com.apple.security.application-groups"
+ "entitlements": [
+   "com.apple.security.application-groups"
         ],
         "privacy": {
-          "NSUserNotificationsUsageDescription": "Prévenir quand un import de playlist est terminé."
-        }
+   "NSUserNotificationsUsageDescription": "Prévenir quand un import de playlist est terminé."
+ }
       }
     }
   ],

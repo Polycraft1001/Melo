@@ -1,14 +1,14 @@
 # Brouillon du post r/sideloaded
 
-À relire et à publier à la main, après les essais et les captures. Vérifier d'abord les règles du subreddit.
+À relire et à publier à la main, après les captures. Vérifier d'abord les règles du subreddit.
 
 **Titre**
 
-> [Release] Melo: a free, open-source music player for iOS 17+ that changes its whole look with 8 themes
+> [Release] Melo: a free, open-source music player for iOS 17+ that changes its whole look with 18 themes
 
 **Texte**
 
-> Hi! I made Melo, a free and open-source music player for iPhone. Every theme changes the colors, shapes, fonts, player, widgets and app icon: spinning vinyl, arcade, cassette, disco ball and more. You can also make your own themes and share them with a QR code.
+> Hi! I made Melo, a free and open-source music player for iPhone. Every theme changes the colors, shapes, fonts, player and widgets: spinning vinyl, arcade, cassette, disco ball, vaporwave, manga and more. You can also make your own themes and share them with a QR code.
 >
 > **Main features**
 >
@@ -21,9 +21,9 @@
 >
 > **Install** (SideStore or AltStore source)
 >
-> `https://raw.githubusercontent.com/Polycraft1001/Melo/main/source.json`
+> `https://raw.githubusercontent.com/toussaintrgn/Melo/main/source.json`
 >
-> **Code**: https://github.com/Polycraft1001/Melo (MIT)
+> **Code**: https://github.com/toussaintrgn/Melo (MIT)
 >
 > This is a personal project, not affiliated with YouTube or Google. It relies on unofficial endpoints, so it can break at any time. Feedback and bug reports are welcome!
 

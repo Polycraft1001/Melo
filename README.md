@@ -8,7 +8,7 @@
 
 Recherche et lecture directe depuis YouTube et YouTube Music, 18 thèmes complets, radios en direct, mode hors ligne, widgets et import de playlists.
 
-[![Version](https://img.shields.io/github/v/release/Polycraft1001/Melo?label=version&color=3E8F63)](https://github.com/Polycraft1001/Melo/releases/latest)
+[![Version](https://img.shields.io/github/v/release/toussaintrgn/Melo?label=version&color=3E8F63)](https://github.com/toussaintrgn/Melo/releases/latest)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-black?logo=apple)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-Swift%205-F05138?logo=swift&logoColor=white)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
@@ -56,12 +56,13 @@ Dix scènes illustrées, avec un titre géant qui suit les kicks quand le visual
 
 Un appui long sur la carte d'un thème signature en fait une copie modifiable.
 
-Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres thèmes et les partager par fichier, lien ou QR code (voir [le guide des thèmes](docs/THEMES.md)), ou en installer depuis la [galerie](themes/README.md).
+Le choix se fait au premier lancement, puis dans **Réglages > Thème**. Tu peux aussi créer tes propres thèmes et les partager par fichier, lien ou QR code (voir [le guide des thèmes](docs/THEMES.md)), ou en installer depuis la [galerie](themes/README.md).
 
 ## Fonctionnalités
 
 ### Accueil et découverte
 
+- Premier lancement en 3 étapes : choisir un thème, importer une playlist, lancer un titre
 - Carte « Reprendre » avec le dernier titre écouté, et raccourcis vers tes titres likés, playlists et titres récents
 - « Pour toi », « Tes mixes » et « Artistes à découvrir », selon tes écoutes, tes likes et tes playlists
 - « Parce que tu écoutes… », tes artistes, tes incontournables et tes écoutes récentes
@@ -165,11 +166,14 @@ Le choix se fait dans **Réglages > Thème**. Tu peux aussi créer tes propres t
 
 ### Personnalisation
 
-En plus des 18 thèmes et des tiens :
+En plus des 18 thèmes et des tiens, dans **Réglages** :
 
 - 9 icônes d'app, qui peuvent suivre le thème
 - Mode clair, sombre ou automatique
 - Couleur d'accent : celle du thème, celle de la pochette en cours ou 10 couleurs fixes
+
+Dans **Réglages > Avancé** :
+
 - Fond du lecteur : thème, pochette floutée, dégradé ou uni
 - Mini-lecteur flottant ou ancré (avant iOS 26.1), forme des pochettes et densité des listes
 - Fonds animés (pluie, reflets, halos, lasers, braises…) et retours haptiques désactivables
@@ -182,19 +186,19 @@ Il te faut un iPhone sous iOS 17 ou plus récent et [SideStore](https://sidestor
 2. Colle cette adresse :
 
    ```text
-   https://raw.githubusercontent.com/Polycraft1001/Melo/main/source.json
+   https://raw.githubusercontent.com/toussaintrgn/Melo/main/source.json
    ```
 
 3. Installe **Melo** depuis la source. L'app est signée avec ton propre Apple ID.
 
-Tu peux aussi télécharger `Melo.ipa` depuis la [dernière version](https://github.com/Polycraft1001/Melo/releases/latest).
+Tu peux aussi télécharger `Melo.ipa` depuis la [dernière version](https://github.com/toussaintrgn/Melo/releases/latest).
 
 ## Développer
 
 Il te faut un Mac avec Xcode et [XcodeGen](https://github.com/yonaskolb/XcodeGen). Le projet Xcode est généré depuis `project.yml` et n'est pas suivi par Git.
 
 ```sh
-git clone https://github.com/Polycraft1001/Melo.git
+git clone https://github.com/toussaintrgn/Melo.git
 cd Melo
 brew install xcodegen
 xcodegen generate
@@ -216,7 +220,7 @@ L'architecture, les tests, la publication d'une version et les pièges connus so
 
 ## Contribuer
 
-Les idées et les bugs sont les bienvenus dans les [issues](https://github.com/Polycraft1001/Melo/issues). Pour un bug, indique ton modèle d'iPhone, ta version d'iOS et celle de Melo. Pour proposer un thème, suis [ce guide](themes/README.md).
+Les idées et les bugs sont les bienvenus dans les [issues](https://github.com/toussaintrgn/Melo/issues). Pour un bug, indique ton modèle d'iPhone, ta version d'iOS et celle de Melo. Pour proposer un thème, suis [ce guide](themes/README.md).
 
 Les commits sont petits, en français et préfixés : `feat:`, `fix:`, `perf:`, `docs:`.
 
