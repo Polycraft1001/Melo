@@ -1,0 +1,9 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "Afficher les clips vidéo" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Show music videos" } } } },
+    "Clip vidéo" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Music video" } } } },
+    "Le clip YouTube remplace la pochette dans le grand lecteur, quand il existe. Le son reste celui du titre : l'image peut être un peu décalée. Utilise plus de données et de batterie." : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "The YouTube music video replaces the cover in the full player, when there is one. The sound is still the one of the song: the picture may be slightly out of sync. Uses more data and battery." } } } }
+  },
+  "version" : "1.0"
+}

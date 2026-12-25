@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Lecture" sections of the settings: volume, fades, speed, equalizer and scrobbling.
+/// "Lecture" sections of the settings: volume, fades, speed, clips, equalizer and scrobbling.
 struct PlaybackSettingsSection: View {
     @Environment(PlaybackSettings.self) private var playback
 
@@ -36,6 +36,11 @@ struct PlaybackSettingsSection: View {
             Text("Lecture")
         } footer: {
             Text("La normalisation baisse les titres plus forts que la référence de YouTube (-14 LUFS). Le fondu baisse le son à la fin d'un titre et le remonte au début du suivant.")
+        }
+        Section {
+            Toggle(clipText("Afficher les clips vidéo"), isOn: $playback.showsVideoClips)
+        } footer: {
+            Text(clipText("Le clip YouTube remplace la pochette dans le grand lecteur, quand il existe. Le son reste celui du titre : l'image peut être un peu décalée. Utilise plus de données et de batterie."))
         }
         Section {
             NavigationLink { EqualizerView() } label: {
