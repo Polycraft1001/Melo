@@ -16,7 +16,7 @@ struct ThemeGalleryView: View {
                     ForEach(items) { card($0) }
                     Text(L("Tu as créé un beau thème ? Partage son fichier et propose-le sur la page GitHub de Melo."))
                         .font(.footnote).foregroundStyle(Palette.textSecondary).multilineTextAlignment(.center)
-                    Link(L("Proposer un thème"), destination: URL(string: "https://github.com/Polycraft1001/Melo/tree/main/themes")!)
+                    Link(L("Proposer un thème"), destination: URL(string: "https://github.com/toussaintrgn/Melo/tree/main/themes")!)
                         .font(.footnote.weight(.semibold))
                 }
                 .padding(16)

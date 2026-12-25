@@ -63,6 +63,6 @@ Les textes de ces écrans sont dans `Melo/Resources/Extras.xcstrings` et s'écri
 - Rien ne doit allouer de mémoire ni attendre un verrou dans `BandMeter` et `SoundLevels.publish` : le son craquerait.
 - Masqué en direct et quand « Réduire les animations » est activé.
 
-## Pas encore vérifié
+## Essais
 
-Ces fonctions n'ont pas encore été essayées sur un iPhone : voir [TODO.md](../TODO.md).
+L'état des essais sur iPhone est dans [TODO.md](../TODO.md).

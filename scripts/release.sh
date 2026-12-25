@@ -41,7 +41,7 @@ versions.insert(0, {
     "buildVersion": os.environ["BUILD"],
     "date": datetime.date.today().isoformat(),
     "localizedDescription": summary,
-    "downloadURL": f"https://github.com/Polycraft1001/Melo/releases/download/v{version}/Melo.ipa",
+    "downloadURL": f"https://github.com/toussaintrgn/Melo/releases/download/v{version}/Melo.ipa",
     "size": os.path.getsize("dist/Melo.ipa"),
     "minOSVersion": "17.0",
 })

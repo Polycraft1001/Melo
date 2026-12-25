@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Settings: appearance customization, playback, offline, data, about.
+/// Settings: theme, colors, playback, offline, data, about. The rest is in `AdvancedSettingsView`.
 struct SettingsView: View {
     @Environment(AppearanceSettings.self) private var appearance
-    @AppStorage(MovingBackdropSetting.key) private var hasMovingBackdrops = true
-    @State private var isConfirmingReset = false
 
     var body: some View {
         @Bindable var appearance = appearance
@@ -17,19 +15,12 @@ struct SettingsView: View {
                             .listRowBackground(Color.clear)
                     }
 
+                    // A problem to fix must not be hidden in the advanced page.
+                    if !AppGroup.isAvailable { WidgetSharingSection() }
+
                     Section("Thème") { SkinPicker() }
 
                     AppIconSection()
-
-                    Section {
-                        LabeledContent("Partage avec les widgets") {
-                            Text(AppGroup.isAvailable ? "Actif" : "Non autorisé")
-                        }
-                    } footer: {
-                        if !AppGroup.isAvailable {
-                            Text("L'installation n'a pas accordé le groupe d'app : les widgets restent vides. Réinstalle Melo avec SideStore.")
-                        }
-                    }
 
                     Section("Couleurs") {
                         Picker("Mode", selection: $appearance.theme) {
@@ -40,43 +31,21 @@ struct SettingsView: View {
                         AccentPicker(selection: $appearance.accent)
                     }
 
-                    Section {
-                        Picker("Fond du lecteur", selection: $appearance.playerBackground) {
-                            ForEach(PlayerBackgroundStyle.allCases) { Text($0.title).tag($0) }
-                        }
-                        Picker("Mini-lecteur", selection: $appearance.miniPlayerStyle) {
-                            ForEach(MiniPlayerStyle.allCases) { Text($0.title).tag($0) }
-                        }
-                        Picker("Pochettes", selection: $appearance.artworkCorners) {
-                            ForEach(ArtworkCornerStyle.allCases) { Text($0.title).tag($0) }
-                        }
-                        Picker("Densité des listes", selection: $appearance.listDensity) {
-                            ForEach(ListDensity.allCases) { Text($0.title).tag($0) }
-                        }
-                        Toggle(V("Fonds animés"), isOn: $hasMovingBackdrops)
-                    } header: {
-                        Text("Interface")
-                    }
-
                     PlaybackSettingsSection()
 
                     DownloadSettingsSection()
 
-                    Section("Interaction") {
-                        Toggle("Retours haptiques", isOn: $appearance.hapticsEnabled)
-                    }
-
-                    Section("Données d'écoute") {
-                        Button("Oublier les correspondances d'import") { Task { await MatchCache.shared.clear() } }
-                    }
-
                     DataSettingsSection()
 
                     Section {
+                        NavigationLink { AdvancedSettingsView() } label: {
+                            Label(guideText("Avancé"), systemImage: "slider.horizontal.3")
+                        }
                         NavigationLink { AboutView() } label: {
                             Label("À propos de Melo", systemImage: "info.circle")
                         }
-                        Button("Réinitialiser l'apparence") { isConfirmingReset = true }
+                    } footer: {
+                        Text(guideText("Interface, widgets et options rares"))
                     }
                 }
                 .listRowBackground(Palette.surface)
@@ -84,12 +53,6 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background { ThemeBackground() }
             .navigationTitle("Réglages")
-            .confirmationDialog("Réinitialiser l'apparence ?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
-                Button("Réinitialiser", role: .destructive) {
-                    withAnimation { appearance.reset() }
-                    hasMovingBackdrops = true
-                }
-            }
             .animation(.default, value: appearance.accent)
         }
     }

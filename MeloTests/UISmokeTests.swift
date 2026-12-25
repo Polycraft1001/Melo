@@ -48,6 +48,7 @@ struct UISmokeTests {
             AnyView(ImportPlaylistView()),
             AnyView(MiniPlayerView()),
             AnyView(SettingsView()),
+            AnyView(NavigationStack { AdvancedSettingsView() }),
             AnyView(ArtistSheet(route: ArtistRoute(PreviewData.artist))),
             AnyView(SkinPicker()),
             AnyView(AddToPlaylistSheet(tracks: PreviewData.tracks)),
@@ -60,6 +61,18 @@ struct UISmokeTests {
             _ = window
         }
         environment.appearance.endPreview()
+    }
+
+    /// First launch, with and without a playlist already imported.
+    @Test func everyOnboardingStepRenders() async {
+        for hasData in [false, true] {
+            let environment = AppEnvironment.preview(withSampleData: hasData)
+            for step in OnboardingView.Step.allCases {
+                let window = host(OnboardingView(startingAt: step) { _ in }.meloEnvironment(environment))
+                await spin(0.3)
+                _ = window
+            }
+        }
     }
 
     /// Every drawing of the editor, including those no original theme uses.

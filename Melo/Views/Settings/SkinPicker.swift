@@ -3,6 +3,8 @@ import SwiftUI
 /// All the themes, each card drawn with its own colors, shapes and typeface: the original ones,
 /// then the signature ones. Below, the custom ones and the automatic change. Several rows when placed in a form.
 struct SkinPicker: View {
+    /// False at first launch: only the cards.
+    var showsOptions = true
     @Environment(AppearanceSettings.self) private var appearance
 
     var body: some View {
@@ -21,14 +23,16 @@ struct SkinPicker: View {
             ForEach(SignatureArt.allCases) { art in signatureButton(art) }
         }
         .padding(.vertical, 6)
-        NavigationLink { CustomThemesView() } label: {
-            LabeledContent {
-                Text(appearance.customTheme?.name ?? "").lineLimit(1)
-            } label: {
-                Label("Mes thèmes", systemImage: "paintpalette")
+        if showsOptions {
+            NavigationLink { CustomThemesView() } label: {
+                LabeledContent {
+                    Text(appearance.customTheme?.name ?? "").lineLimit(1)
+                } label: {
+                    Label("Mes thèmes", systemImage: "paintpalette")
+                }
             }
+            AutoThemeControls()
         }
-        AutoThemeControls()
     }
 
     private func signatureButton(_ art: SignatureArt) -> some View {

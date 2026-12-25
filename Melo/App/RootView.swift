@@ -29,9 +29,14 @@ struct RootView: View {
                 // Presentations do not always inherit the environment: inject it again.
                 FullPlayerView().meloEnvironment(environment)
             }
+            // First launch. The notice counts as accepted once the steps are finished or skipped.
             .sheet(isPresented: Binding(get: { !environment.hasAcceptedDisclaimer }, set: { _ in })) {
-                DisclaimerView { environment.hasAcceptedDisclaimer = true }
-                    .tint(appearance.resolvedAccent)
+                OnboardingView { tab in
+                    if let tab { selectedTab = tab }
+                    environment.hasAcceptedDisclaimer = true
+                }
+                .meloEnvironment(environment)
+                .tint(appearance.resolvedAccent)
             }
             .onChange(of: player.track?.id, initial: true) { player.updateArtworkColor() }
             // Liked from the app: keep the lock screen button in sync.
