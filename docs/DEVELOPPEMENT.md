@@ -33,7 +33,7 @@ xcodebuild build-for-testing -project Melo.xcodeproj -scheme Melo \
 
 ## Installer avec SideStore
 
-Source SideStore / AltStore : `https://raw.githubusercontent.com/Polycraft1001/Melo/main/source.json`
+Source SideStore / AltStore : `https://raw.githubusercontent.com/toussaintrgn/Melo/main/source.json`
 (SideStore → Sources → « + » → coller l'URL ; SideStore re-signe l'IPA avec ton Apple ID).
 
 Publier une version :
@@ -47,15 +47,19 @@ Pour obtenir seulement l'IPA : `./scripts/build-ipa.sh` → `dist/Melo.ipa` avec
 
 Icône : générée par `python3 scripts/make-icon.py` (Pillow) → `AppIcon.appiconset/AppIcon.png` (1024 px, sans transparence) et `icon.png` (512 px, utilisée par la source SideStore). Melon coupé, anneau de pépins et symbole lecture.
 
-Le même script dessine une icône par thème (`AppIconVinyl`, `AppIconHardtekk`…, à déclarer aussi dans `project.yml`) et les aperçus `IconPreview…` des réglages. `AppIconSection` les propose et, par défaut, l'icône suit le thème quand on en change.
+Le même script dessine une icône par thème d'origine (`AppIconVinyl`, `AppIconHardtekk`…, à déclarer aussi dans `project.yml`) et les aperçus `IconPreview…` des réglages. `AppIconSection` les propose et, par défaut, l'icône suit le thème quand on en change.
 
 ## Traductions
 
-| Fichier | Contenu |
-|---|---|
-| `Melo/Resources/Localizable.xcstrings` | textes de l'app |
-| `Melo/Resources/InfoPlist.xcstrings` | messages des demandes d'autorisation |
-| `MeloWidgets/Localizable.xcstrings` | textes des widgets |
+| Fichier | Contenu | Écriture dans le code |
+|---|---|---|
+| `Melo/Resources/Localizable.xcstrings` | textes de l'app | `Text("…")`, `String(localized: "…")` |
+| `Melo/Resources/Extras.xcstrings` | radios, blind test, égaliseur… ([EXTRAS.md](EXTRAS.md)) | `L("…")` |
+| `Melo/Resources/Visuals.xcstrings` | visuels des thèmes ([VISUELS.md](VISUELS.md)) | `V("…")` |
+| `Melo/Resources/Clips.xcstrings` | clips vidéo | `clipText("…")` |
+| `Melo/Resources/Guide.xcstrings` | premier lancement et réglages avancés | `guideText("…")` |
+| `Melo/Resources/InfoPlist.xcstrings` | messages des demandes d'autorisation | |
+| `MeloWidgets/Localizable.xcstrings` | textes des widgets | |
 
 - Le texte français sert de clé. **Ajouter ou modifier un texte dans le code = l'ajouter au catalogue**, sinon il reste en français pour tout le monde.
 - `Text("…")`, `Button("…")`, etc. sont traduits tout seuls. Une `String` ne l'est qu'avec `String(localized: "…")`. Une interpolation donne une clé avec `%lld` (entier) ou `%@` (texte).
@@ -96,7 +100,7 @@ Principales suites :
 | `CustomThemeTests` | thèmes personnalisés |
 | `MusicServerTests` | adresses, jeton Subsonic, lecture des réponses Navidrome et Jellyfin, aucun identifiant stocké |
 | `LocalizationTests` | la traduction anglaise est bien incluse dans l'app |
-| `UISmokeTests` | chaque écran se rend sans crash ; lancer une lecture depuis la racine ne crashe pas |
+| `UISmokeTests` | chaque écran et chaque étape du premier lancement se rend sans crash ; lancer une lecture depuis la racine ne crashe pas |
 | `LiveMusicSourceTests` | *(réseau)* recherche réelle + `playerReallyStartsPlaying` |
 | `StartupTimingTests` | *(réseau)* résolution rapide, démarrage AVPlayer + seek, comparaison YouTubeKit |
 | `LiveImportTests` | *(réseau)* album Spotify réel lu et retrouvé sur YouTube Music, playlist Deezer réelle |
@@ -105,7 +109,7 @@ Principales suites :
 
 ```
 Melo/
-├─ App/         MeloApp, AppEnvironment (conteneur de dépendances .live()/.preview()), RootView (TabView 4 onglets,
+├─ App/         MeloApp, AppEnvironment (conteneur de dépendances .live()/.preview()), RootView (TabView 5 onglets,
 │               mini-lecteur en safeAreaInset, lecteur en fullScreenCover, extension .meloEnvironment(env))
 ├─ Models/      Track, Artist, Album, Playlist, SearchCategory, SearchResult/SearchItem, StreamInfo, RepeatMode,
 │               AppearanceOptions (thème, accent, fonds, coins, densité…), AppSkin, CustomTheme,
@@ -119,6 +123,7 @@ Melo/
 │  ├─ Player/      PlaybackQueue (struct pure), PlayerService (@MainActor @Observable, AVPlayer),
 │  │               AudioSessionManager, NowPlayingManager, RemoteCommandManager, SleepTimer, PlaybackSettings,
 │  │               OfflineStore (AVAssetDownload), LiveActivityController
+│  ├─ Radio/       radios en direct (voir EXTRAS.md)
 │  ├─ Lyrics/      LyricsService (LRCLIB) + Lyrics (parseur LRC)
 │  ├─ Storage/     SwiftData : FavoriteTrack, StoredPlaylist, PlaylistEntry (position), HistoryEntry, MeloSchema,
 │  │               LibraryRepository
@@ -128,18 +133,20 @@ Melo/
 │  └─ Appearance/  AppearanceSettings
 ├─ ViewModels/  Search, Player, Library, CollectionDetail, Home
 ├─ Views/       Components (Theme, ArtworkColor, TrackRow, CollectionHeader, CommonViews…), Player, Search,
-│               Home, Library, Settings
+│               Home (accueil et premier lancement), Library, Radio, Artist, Settings
 ├─ Support/     PreviewData, PlaylistTools (tri, filtre, export), ListeningRecap, Recommender
 └─ Resources/   Info.plist, Melo.entitlements (groupe d'app), assets, traductions
 MeloWidgets/    extension WidgetKit : widgets + Live Activity
 Shared/         code commun app + extension (ActivityAttributes, intents, WidgetTrack)
 ```
 
-Les sources sont emboîtées dans `AppEnvironment.live()` : `LocalAwareMusicSource` (fichiers importés) → `ServerAwareMusicSource` (serveur personnel) → `YouTubeMusicSource`. Le préfixe de l'identifiant choisit : `local-`, `server.`, sinon YouTube.
+Les sources sont emboîtées dans `AppEnvironment.live()` : `RadioAwareMusicSource` (radios en direct) → `LocalAwareMusicSource` (fichiers importés) → `ServerAwareMusicSource` (serveur personnel) → `YouTubeMusicSource`. Le préfixe de l'identifiant choisit : `radio.`, `local-`, `server.`, sinon YouTube.
 
-### Design (8 thèmes complets)
+### Design (18 thèmes complets)
 
-Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les formes, la police, le fond, la scène du grand lecteur et la barre de lecture. L'utilisateur peut aussi créer les siens : voir [THEMES.md](THEMES.md).
+Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les formes, la police, le fond, la scène du grand lecteur et la barre de lecture. Il y a 8 thèmes d'origine (`AppSkin`) et 10 thèmes signature (`SignatureArt`). L'utilisateur peut aussi créer les siens : voir [THEMES.md](THEMES.md).
+
+**Thèmes d'origine**
 
 | Thème | Univers | Grand lecteur | Barre de lecture |
 |---|---|---|---|
@@ -152,12 +159,20 @@ Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les
 | Disco | prune, or, serif | anneau de facettes qui tourne | lumières de piste |
 | Lo-fi | vert sauge, pluie, monospace | cassette et ses bobines | bande magnétique |
 
-- `Models/AppSkin.swift` : toutes les valeurs d'un thème. Pour en ajouter un : un `case`, puis compléter les `switch` signalés par le compilateur.
+**Thèmes signature** : Acid, Drift, Entrepôt, Vaporwave, Métal, Glitch, Manga, Jazz 60, Cathédrale et Estampe. Chacun est un `CustomTheme` tout prêt, fourni par `SignatureThemes.theme(_:)` et appliqué comme un thème personnalisé. Un appui long sur sa carte en fait une copie modifiable. Leurs univers sont décrits dans le [README](../README.md#thèmes-signature).
+
+- `Models/AppSkin.swift` : toutes les valeurs d'un thème d'origine. Pour en ajouter un : un `case`, puis compléter les `switch` signalés par le compilateur.
 - `ThemeStore` (observable) garde le thème actif ; `Palette`, `Font.melo` et `Theme.skin` le lisent. Ne jamais stocker ces valeurs dans un `static let`.
-- `ThemeViews.swift` : fonds et emblèmes. `PlayerStage.swift` : scène et `ThemeScrubber`. Les 4 thèmes ajoutés ensuite sont dans `ThemeArtExtras.swift` et `PlayerStageExtras.swift`.
+- `ThemeViews.swift` : fonds et emblèmes. `PlayerStage.swift` : scène et `ThemeScrubber`. Les 4 thèmes d'origine ajoutés ensuite sont dans `ThemeArtExtras.swift` et `PlayerStageExtras.swift`.
 - `AppearanceSettings.apply(_:)` change de thème et remet le mode, l'accent, le fond du lecteur et les pochettes prévus pour lui. L'utilisateur peut ensuite les modifier.
 - `ThemeTests` vérifie un contraste d'au moins 4,5 pour les textes, en clair et en sombre.
 - Les widgets lisent le thème dans l'App Group (`SharedTheme`), toujours en version sombre.
+
+### Premier lancement et réglages
+
+- **Premier lancement** (`Views/Home/OnboardingView.swift`) : avertissement à accepter, puis 3 étapes (thème, import d'une playlist, premier titre). « Passer » ferme à tout moment après l'avertissement. `hasAcceptedDisclaimer` n'est enregistré qu'à la fin : si l'app est fermée avant, tout recommence. Ceux qui ont déjà accepté l'avertissement ne voient pas ces étapes.
+- **Réglages** (`SettingsView`) : thème, icône, couleurs, lecture, hors ligne et données. Le reste est dans `AdvancedSettingsView` : détails de l'interface, retours haptiques, partage avec les widgets, correspondances d'import et réinitialisation de l'apparence.
+- Un problème à corriger reste visible sur la page principale : c'est le cas du partage avec les widgets quand il n'est pas autorisé.
 
 ### Pages artiste
 
@@ -166,7 +181,7 @@ Choix dans Réglages > Thème (`SkinPicker`). Un thème change les couleurs, les
 ### Interface système
 
 - **Barre d'onglets** (`App/RootView.swift`) : sur iOS 26.1 et plus, `TabView` avec l'API `Tab`, donc **Liquid Glass** natif. L'onglet Rechercher utilise `role: .search` (bulle de verre séparée à droite), la barre se réduit quand on fait défiler vers le bas (`tabBarMinimizeBehavior(.onScrollDown)`) et le mini-lecteur devient l'accessoire de verre au-dessus de la barre (`tabViewBottomAccessory(isEnabled:)`, vue `MiniPlayerAccessory`, version compacte quand la barre est réduite). Sur iOS 17 à 26.0, l'ancienne barre reste en place, avec `MiniPlayerView` épinglé au-dessus. Le seuil est 26.1 parce que `isEnabled:` n'existe pas en 26.0 (sans lui, une capsule vide resterait affichée sans lecture en cours).
-- **Accueil** (`HomeView` + `HomeViewModel`) : construit à partir des écoutes, sans grille de genres. Il contient la carte « Reprendre » (dernier titre), les raccourcis (6 au maximum), « Tes artistes » (classement selon l'historique et les likes, artiste principal sans les « feat. » ; un appui lance un mix aléatoire de ses titres), « Parce que tu écoutes X » (recherche des titres des 2 artistes les plus écoutés, en excluant ceux déjà entendus, rechargée si le top change ou par un tirer-pour-rafraîchir), puis Incontournables, Récents et Playlists. Au premier lancement, deux boutons proposent Rechercher et Importer. `BrowseGrid` sert encore dans l'onglet Rechercher.
+- **Accueil** (`HomeView` + `HomeViewModel`) : construit à partir des écoutes, sans grille de genres. Il contient la carte « Reprendre » (dernier titre), les raccourcis (6 au maximum), « Tes artistes » (classement selon l'historique et les likes, artiste principal sans les « feat. » ; un appui lance un mix aléatoire de ses titres), « Parce que tu écoutes X » (recherche des titres des 2 artistes les plus écoutés, en excluant ceux déjà entendus, rechargée si le top change ou par un tirer-pour-rafraîchir), puis Incontournables, Récents et Playlists. Tant qu'il est vide, deux boutons proposent Rechercher et Importer. `BrowseGrid` sert encore dans l'onglet Rechercher.
 - **Recommandations** (`RecommendationShelves`, logique pure dans `Support/Recommender.swift`) : « Pour toi », « Tes mixes » et « Artistes à découvrir ».
   - Jusqu'à 5 titres de départ, un par artiste : écoutes (poids divisé par deux toutes les deux semaines), likes et playlists.
   - La radio YouTube Music de chaque titre est lue en parallèle, puis les listes sont fusionnées. Un titre présent dans plusieurs radios remonte.
@@ -223,7 +238,7 @@ Bibliothèque → **Mon serveur** (`ServerView`) : connexion, puis playlists, al
 - **Compte** : dans le trousseau de l'iPhone (`ServerStore`), jamais le mot de passe. `ServerConnection` le rend lisible hors du fil principal.
 - **http ou https** : `http` seulement sur le réseau local (`NSAllowsLocalNetworking`), `https` obligatoire ailleurs. Sans préfixe tapé, `ServerAddress.normalize` choisit.
 - **Limites** : un seul serveur à la fois, pas de téléchargement hors ligne (`AVAssetDownload` ne prend que du HLS), recherche séparée de celle de YouTube Music.
-- Les réponses sont testées sur des exemples écrits à la main, **pas encore sur un vrai serveur**.
+- Les tests automatiques utilisent des exemples de réponses écrits à la main. L'état des essais sur un vrai serveur est dans [TODO.md](../TODO.md).
 
 ## Performance de la lecture
 
@@ -294,7 +309,7 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
 - **Minuterie de veille** (`SleepTimer`, menu « … » du grand lecteur) : durées proposées, durée libre, ou fin du titre (pause, puis passage au titre suivant sans le lancer). Le son baisse progressivement à la fin.
 - **Vitesse** : de ×0,5 à ×2. La progression de la Live Activity avance encore à vitesse normale.
 - **Normalisation et fondu** (`PlaybackSettings`, Réglages → Lecture) : gain = `10^(-dB/20)` à partir du `loudnessDb` de YouTube (ou `trackAbsoluteLoudnessLkfs - loudnessTargetLkfs` avec le client VISIONOS), appliqué seulement pour baisser les titres trop forts, avec un plancher à 0,25. Le fondu multiplie le volume au début et à la fin de chaque titre (au plus un tiers du titre de chaque côté), mis à jour toutes les 0,5 s. L'option « Superposer les deux titres », désactivée par défaut, fait chevaucher la fin d'un titre et le début du suivant.
-- **Égaliseur : non réalisable en HLS.** `MTAudioProcessingTap` (via `AVAudioMix`) n'est pas appelé pour les flux HTTP Live Streaming, comme Apple l'a confirmé sur ses forums développeurs, et `AVAudioEngine` ne lit pas de HLS. Les téléchargements hors ligne sont aussi du HLS (`.movpkg`) : seuls les fichiers importés s'y prêtent sans changer le format de téléchargement.
+- **Égaliseur et booster** : `MTAudioProcessingTap` (via `AVAudioMix`) n'est pas appelé pour les flux HLS, et `AVAudioEngine` ne lit pas de HLS. En streaming, quand un effet est actif, Melo télécharge donc les segments audio et les assemble dans un fichier `.aac`, lu comme un fichier ordinaire. Les téléchargements hors ligne sont aussi du HLS (`.movpkg`) et passent par ce même fichier, qui demande une connexion s'il n'est pas en cache. Détails et limites : [EXTRAS.md](EXTRAS.md#égaliseur-et-booster).
 - **Paroles** (`LyricsService`, bouton bulle du grand lecteur) : LRCLIB `GET /api/get` (titre, artiste principal, durée ±2 s), puis `/api/search` avec le score de l'import. Titres nettoyés de « (Official Video) », « (Clip officiel) »… Paroles synchronisées (toucher une ligne fait un seek), sinon texte brut. Vérifié en réseau le 22/12/2026 (Daft Punk, One More Time : 200).
 - **Radio** (« Lancer la radio » dans le menu d'un titre ou du grand lecteur, sauf pour les fichiers importés) : InnerTube `next` avec `playlistId = "RDAMVM" + videoId` (50 titres), lu par `InnerTubeParser.radio` (`playlistPanelVideoRenderer`). Le titre de départ joue tout de suite ; la suite remplace ce qui vient après (`PlaybackQueue.replaceUpcoming`). Fixture réelle réduite : `MeloTests/Fixtures/next_radio.json`.
 - **Mode hors ligne** (`OfflineStore`) : `AVAssetDownloadURLSession` (session d'arrière-plan, 2 téléchargements à la fois), paquets `.movpkg` gérés par le système, chemin stocké relatif au dossier personnel (il change à chaque mise à jour). Le lecteur lit la copie locale en priorité. Icône ↓ sur les titres téléchargés. À essayer sur un iPhone : AVAssetDownload n'existe pas en mode « Designed for iPhone » sur Mac.
@@ -302,7 +317,7 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
 
 ## Import : cache, synchronisation, arrière-plan
 
-- **Cache des correspondances** (`MatchCache`, `Application Support/match-cache.json`, 20 000 entrées au plus) : clé « artiste|titre » normalisée ; seules les correspondances sûres (≥ 0,7) et les choix manuels sont gardés. Réglages → « Oublier les correspondances d'import ».
+- **Cache des correspondances** (`MatchCache`, `Application Support/match-cache.json`, 20 000 entrées au plus) : clé « artiste|titre » normalisée ; seules les correspondances sûres (≥ 0,7) et les choix manuels sont gardés. Réglages → Avancé → « Oublier les correspondances d'import ».
 - **Synchronisation** : une playlist importée depuis un lien garde ce lien (`StoredPlaylist.sourceLink`, migration SwiftData automatique). Menu « … » → « Synchroniser avec la source » : relit le lien et n'ajoute que les nouveaux titres.
 - **Arrière-plan** (`ImportBackgroundRunner`) : `beginBackgroundTask` pendant la recherche (iOS accorde environ 30 s, parfois plus), puis notification locale « Import terminé » si l'app n'est plus au premier plan. Autorisation demandée au premier import.
 
@@ -313,9 +328,9 @@ Menu « … » d'une playlist (`LocalPlaylistView`, logique pure dans `Support/P
   - `NowPlayingWidget` : petit (pochette plein cadre), moyen (pochette, progression, commandes), grand (avec 3 titres récents), et écran verrouillé (rond, rectangle, ligne de texte).
   - `RecentsWidget` : 4 dernières pochettes, un toucher relance le titre.
   - `NowPlayingLiveActivity` : écran verrouillé et Dynamic Island, avec pochette, progression et précédent / lecture / suivant.
-  - `WidgetDesign.swift` : couleurs, polices, formes et fonds des 8 thèmes. Les couleurs sont recopiées de l'app : les modifier aux deux endroits.
+  - `WidgetDesign.swift` : couleurs, polices, formes et fonds des 8 thèmes d'origine. Les couleurs sont recopiées de l'app : les modifier aux deux endroits.
   - Pochettes : `LiveActivityController` les réduit à 400 px dans le groupe d'app (un widget ne télécharge pas d'image pendant son rendu) et supprime les anciennes. Mise à jour seulement sur un changement visible (titre, lecture/pause, écart > 2 s, pochette).
-- ⚠️ **SideStore et groupes d'app** : SideStore lit les entitlements dans la signature de l'IPA, puis renomme le groupe en y ajoutant l'identifiant d'équipe. `build-ipa.sh` pose donc une signature ad hoc avec les entitlements, et `Shared/AppGroup.swift` lit le vrai nom du groupe dans `embedded.mobileprovision`. Ne jamais écrire le nom du groupe en dur ailleurs. État visible dans Réglages → « Partage avec les widgets ».
+- ⚠️ **SideStore et groupes d'app** : SideStore lit les entitlements dans la signature de l'IPA, puis renomme le groupe en y ajoutant l'identifiant d'équipe. `build-ipa.sh` pose donc une signature ad hoc avec les entitlements, et `Shared/AppGroup.swift` lit le vrai nom du groupe dans `embedded.mobileprovision`. Ne jamais écrire le nom du groupe en dur ailleurs. État visible dans Réglages → Avancé → « Partage avec les widgets ».
 
 ## Conventions
 
