@@ -19,6 +19,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.8.0",
+          "buildVersion": "14",
+          "date": "2026-12-25",
+          "localizedDescription": "Clips vidéo YouTube dans le grand lecteur, premier lancement en 3 étapes et réglages plus simples.",
+          "downloadURL": "https://github.com/toussaintrgn/Melo/releases/download/v0.8.0/Melo.ipa",
+          "size": 5110060,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.7.2",
           "buildVersion": "13",
           "date": "2026-12-24",
