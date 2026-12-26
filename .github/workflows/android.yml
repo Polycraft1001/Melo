@@ -1,0 +1,56 @@
+name: Android
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - "MeloTests/Fixtures/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche remplace l'exécution en cours.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Tests, lint et APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+
+      # Même version que gradle/gradle-daemon-jvm.properties.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+
+      - name: Installer la plateforme Android
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"'
+
+      # LiveTest est ignoré ici : il interroge YouTube, Spotify et Deezer.
+      - name: Tests, lint et compilation
+        run: ./gradlew --console=plain testDebugUnitTest lintDebug assembleDebug
+
+      - name: APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: melo-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-android
+          path: android/app/build/reports/
