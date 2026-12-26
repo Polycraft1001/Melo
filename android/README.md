@@ -95,7 +95,10 @@ Comparaison avec Melo 0.8.0 sur iPhone. Cocher une ligne quand la fonction arriv
 
 ### Thèmes et réglages
 
-- [ ] Les 17 autres thèmes (Android n'a que Vinyle, dans une version simplifiée) et le choix du thème
+> Pour l'instant, **Hardtekk** est le seul thème prévu sur Android. Les autres viendront peut-être plus tard.
+
+- [ ] Thème **Hardtekk**
+- [ ] Plus tard : les 16 autres thèmes et le choix du thème (Android n'a que Vinyle, dans une version simplifiée)
 - [ ] Éditeur de thèmes
 - [ ] Partage d'un thème par fichier, lien ou QR code, et galerie de thèmes
 - [ ] Thème automatique selon l'heure
