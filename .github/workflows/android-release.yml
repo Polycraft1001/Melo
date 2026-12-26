@@ -1,0 +1,68 @@
+name: Release Android
+
+# Publie l'APK signé quand un tag android-v* est poussé (voir android/README.md).
+on:
+  push:
+    tags:
+      - "android-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: APK signé
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Vérifier que le tag correspond à la version
+        run: |
+          version=$(sed -n 's/^val appVersion = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          if [ "$GITHUB_REF_NAME" != "android-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, mais appVersion vaut « $version »"
+            exit 1
+          fi
+
+      # Même version que gradle/gradle-daemon-jvm.properties.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Installer la plateforme Android
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"'
+
+      - name: Tests et lint
+        run: ./gradlew --console=plain testDebugUnitTest lintDebug
+
+      - name: Compiler et signer
+        env:
+          MELO_KEYSTORE: ${{ runner.temp }}/melo-release.p12
+          MELO_KEYSTORE_BASE64: ${{ secrets.MELO_KEYSTORE_BASE64 }}
+          MELO_KEYSTORE_PASSWORD: ${{ secrets.MELO_KEYSTORE_PASSWORD }}
+        run: |
+          trap 'rm -f "$MELO_KEYSTORE"' EXIT
+          printf '%s' "$MELO_KEYSTORE_BASE64" | base64 --decode > "$MELO_KEYSTORE"
+          ./gradlew --console=plain assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Melo.apk"
+
+      # Une autre clé empêcherait la mise à jour des apps déjà installées.
+      - name: Vérifier la signature
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/Melo.apk" | tee "$RUNNER_TEMP/certs.txt"
+          grep -q f7bac4f26bba72a4d0d409d1a40a9b2ae28687592cd88837be4a8f301f4fdde5 "$RUNNER_TEMP/certs.txt"
+
+      # Préversion : la release iPhone doit rester « latest », scripts/release.sh s'appuie dessus.
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/Melo.apk" \
+            --verify-tag --prerelease \
+            --title "Melo Android ${GITHUB_REF_NAME#android-v}" \
+            --notes "APK pour Android 8.0 ou plus récent : télécharge \`Melo.apk\` et ouvre-le sur le téléphone. Android demandera d'autoriser l'installation depuis le navigateur. Version de test."

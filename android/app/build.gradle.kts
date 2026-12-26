@@ -4,6 +4,9 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// The release workflow compares it with the android-v* tag.
+val appVersion = "0.1.0"
+
 android {
     namespace = "org.francestudent.melo"
     compileSdk {
@@ -14,15 +17,26 @@ android {
         applicationId = "org.francestudent.melo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // 1.2.3 gives 10203, so each new version can replace the previous one.
+        versionCode = appVersion.split(".").fold(0) { code, part -> code * 100 + part.toInt() }
+        versionName = appVersion
+    }
+
+    // The key lives outside the repository: see README.md.
+    System.getenv("MELO_KEYSTORE")?.let { path ->
+        signingConfigs.create("release") {
+            storeFile = file(path)
+            storePassword = System.getenv("MELO_KEYSTORE_PASSWORD")
+            keyAlias = "melo"
+            keyPassword = System.getenv("MELO_KEYSTORE_PASSWORD")
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Temporary: a real key is needed before publishing (step 5).
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key, the release APK stays unsigned.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

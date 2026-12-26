@@ -2,6 +2,8 @@ name: Android
 
 on:
   push:
+    # Les tags android-v* sont traités par android-release.yml.
+    branches: ["**"]
     paths:
       - "android/**"
       - "MeloTests/Fixtures/**"

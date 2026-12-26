@@ -35,3 +35,19 @@ Les tests du parseur utilisent les réponses de `MeloTests/Fixtures`, partagées
 ## GitHub Actions
 
 `.github/workflows/android.yml` lance les tests et lint, puis compile l'APK à chaque push qui touche `android/`. L'APK se télécharge dans l'onglet Actions, en bas de la page d'une exécution (`melo-android-debug`).
+
+## Publier une version
+
+1. Changer `appVersion` dans `app/build.gradle.kts` et pousser le commit.
+2. Pousser le tag du même numéro : `git tag android-v0.2.0 && git push origin android-v0.2.0`.
+
+`.github/workflows/android-release.yml` lance les tests, signe l'APK et le publie dans les releases GitHub. La release est une préversion, pour que celle de l'iPhone reste la dernière version du dépôt.
+
+La clé de signature n'est pas dans Git. Elle se trouve dans `~/.melo-android/` et dans les secrets GitHub `MELO_KEYSTORE_BASE64` et `MELO_KEYSTORE_PASSWORD`. **Si elle est perdue, les apps installées ne pourront plus être mises à jour.**
+
+Pour signer en local, avant `./gradlew assembleRelease` :
+
+```bash
+export MELO_KEYSTORE="$HOME/.melo-android/melo-release.p12"
+export MELO_KEYSTORE_PASSWORD="$(cat ~/.melo-android/password.txt)"
+```
